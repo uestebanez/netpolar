@@ -9,7 +9,7 @@ import { parseIp } from '../engine/ip.js';
 import { DROP_TYPES } from '../engine/network.js';
 
 /** First words, always all of them: leaving one out would give away what a challenge needs. */
-const COMMANDS = ['ip', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
+const COMMANDS = ['ip', 'nmap', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
 const ROUTE_VERBS = ['show', 'add', 'del', 'replace', 'get'];
 /** Always the same tables and priorities, needed or not, so they give nothing away. */
 const TABLES = ['main', '100', '200', '300'];
@@ -143,6 +143,8 @@ export function nextWords(words, context) {
     case 'traceroute':
     case 'ssh':
       return words.length === 1 ? context.addresses : [];
+    case 'nmap':
+      return [['-sn'], context.addresses, MASKS][words.length - 1] ?? [];
     case 'sysctl':
       if (second === undefined) {
         return [FORWARD_KEY, '-w'];

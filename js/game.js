@@ -7,13 +7,14 @@
 
 import { parseIp } from './engine/ip.js';
 import { createNetwork, cloneNetwork, getHost, isLocalAddress, ping, trace, hasRoute, hasRule, hasAddress } from './engine/network.js';
+import { knownSegments } from './engine/discovery.js';
 import * as linux from './shell/linux.js';
 import * as windows from './shell/windows.js';
 
 /** Progress of each system. The Linux key has no system in its name because it is older than Windows mode. */
-const PROGRESS_KEYS = { linux: 'netlab.progress.v1', windows: 'netlab.progress.windows.v1' };
-const LAST_LEVEL_KEY = 'netlab.lastLevel.v1';
-const SYSTEM_KEY = 'netlab.system.v1';
+const PROGRESS_KEYS = { linux: 'netpolar.progress.v1', windows: 'netpolar.progress.windows.v1' };
+const LAST_LEVEL_KEY = 'netpolar.lastLevel.v1';
+const SYSTEM_KEY = 'netpolar.system.v1';
 const DEFAULT_SYSTEM = 'linux';
 /** Console dialect of each system: every module offers execute(), prompt(), CONNECTION_LOST and PACKET_TTL. */
 const SHELLS = { linux, windows };
@@ -37,6 +38,8 @@ const SHELLS = { linux, windows };
 /**
  * Snapshot of the game handed to the UI after every action.
  * @typedef {Object} GameView
+ * @property {Object} template - Level file as stored, with its variables still by name.
+ * @property {Object<string, string>} values - Values of those variables in this attempt.
  * @property {import('./engine/network.js').Level} level - Current level definition.
  * @property {import('./engine/network.js').Network} network - Current network (read-only for the UI).
  * @property {boolean[]} goalStates - Whether each goal currently holds.
@@ -47,6 +50,7 @@ const SHELLS = { linux, windows };
  * @property {boolean} firstSolve - True only when that action solved the level for the first time in its system (not a re-solve).
  * @property {string} consoleHost - Name of the host the console is on now (the level's console host, or the last one entered with ssh).
  * @property {string[]} hiddenHosts - Names of the hosts marked `hidden` in the level that have not been discovered yet.
+ * @property {Set<string>} knownSegments - Ids of the segments the player knows exist.
  */
 
 /**
@@ -107,11 +111,15 @@ async function defaultFetchJson(url) {
  * @param {import('./engine/network.js').Goal} goal - Goal definition.
  * @param {{command: string, dst: (string|null), src: (string|null|undefined), table: (string|undefined), ok: (boolean|undefined), drop: (string|null|undefined), host: string}[]} [ranCommands] - "ran" effects collected in this level, with the host whose console ran each command.
  * @param {number[]} [triedMasks] - Prefix lengths chosen in the mask control of this level.
+ * @param {Set<string>} [discovered] - Names of the hosts discovered in this level.
  * @returns {boolean} True when the goal holds now.
  */
-export function evaluateGoal(network, goal, ranCommands = [], triedMasks = []) {
+export function evaluateGoal(network, goal, ranCommands = [], triedMasks = [], discovered = new Set()) {
   if (goal.type === 'all') {
-    return goal.goals.every((part) => evaluateGoal(network, part, ranCommands, triedMasks));
+    return goal.goals.every((part) => evaluateGoal(network, part, ranCommands, triedMasks, discovered));
+  }
+  if (goal.type === 'hostsFound') {
+    return goal.hosts.every((name) => discovered.has(name));
   }
   if (goal.type === 'maskTried') {
     return triedMasks.some((prefixLen) => prefixLen >= (goal.min ?? 0) && prefixLen <= (goal.max ?? 32));
@@ -201,8 +209,41 @@ export function answeringHosts(effects) {
     if (effect.type === 'trace') {
       return effect.answers.map((answer) => effect.request.hops[answer.hop].host);
     }
+    if (effect.type === 'scan') {
+      return effect.found.map(({ host }) => host);
+    }
     return effect.type === 'session' && effect.action === 'push' ? [effect.host] : [];
   });
+}
+
+/**
+ * Chooses the values of the variables of a level for one attempt.
+ * @param {Object<string, string>} [variables] - Variables of the level file; "[a-b]" stands for a number from a to b.
+ * @returns {Object<string, string>} A value for each variable.
+ */
+function drawValues(variables = {}) {
+  return Object.fromEntries(Object.entries(variables).map(([name, pattern]) => [
+    name,
+    pattern.replace(/\[(\d+)-(\d+)\]/g, (match, first, last) => String(Number(first) + Math.floor(Math.random() * (last - first + 1)))),
+  ]));
+}
+
+/**
+ * Writes the values of the variables in every text of some data.
+ * @param {*} data - Data of a level file.
+ * @param {Object<string, string>} values - Value of each variable.
+ * @returns {*} A copy with the values in place of "{name}".
+ */
+export function fillValues(data, values) {
+  if (typeof data === 'string') {
+    return data.replace(/\{(\w+)\}/g, (mark, name) => values[name] ?? mark);
+  }
+  if (Array.isArray(data)) {
+    return data.map((item) => fillValues(item, values));
+  }
+  return data !== null && typeof data === 'object'
+    ? Object.fromEntries(Object.entries(data).map(([key, value]) => [key, fillValues(value, values)]))
+    : data;
 }
 
 /**
@@ -216,6 +257,10 @@ export function createGame(options = {}) {
 
   /** @type {LevelIndex|null} */
   let index = null;
+  /** Level file as stored, before giving a value to its variables. */
+  let template = null;
+  /** Values of its variables in this attempt. */
+  let values = {};
   let level = null;
   let network = null;
   /** System of the level being played. */
@@ -312,7 +357,7 @@ export function createGame(options = {}) {
 
   /**
    * Tells whether the progress rule unlocks a group (independent of the group having levels or not).
-   * The first two groups ("Academia" and "Nivel 1") are always unlocked; every later group needs
+   * The first group is always unlocked; every later group needs
    * the previous one to have levels and to be fully solved.
    * @param {string} groupId - Group id.
    * @returns {boolean} True when the group is unlocked.
@@ -322,7 +367,7 @@ export function createGame(options = {}) {
     if (position < 0) {
       return false;
     }
-    if (position < 2) {
+    if (position === 0) {
       return true;
     }
     return isGroupComplete(index.groups[position - 1]);
@@ -347,7 +392,7 @@ export function createGame(options = {}) {
    * @returns {boolean} True when the level has just become solved.
    */
   function refreshGoals(record) {
-    goalStates = level.goals.map((goal) => evaluateGoal(network, goal, ranCommands, triedMasks));
+    goalStates = level.goals.map((goal) => evaluateGoal(network, goal, ranCommands, triedMasks, discovered));
     const allMet = goalStates.every(Boolean);
     if (allMet) {
       // Nothing is left to hide once the level is solved.
@@ -374,7 +419,10 @@ export function createGame(options = {}) {
    * @returns {GameView} The view.
    */
   function getView(justSolved = false) {
+    const hiddenHosts = level.hosts.filter((host) => host.hidden && !discovered.has(host.name)).map((host) => host.name);
     return {
+      template,
+      values,
       level,
       network,
       goalStates: goalStates.slice(),
@@ -384,15 +432,18 @@ export function createGame(options = {}) {
       justSolved,
       firstSolve: justSolved && lastSolveWasFirst,
       consoleHost: sessions[sessions.length - 1].host,
-      hiddenHosts: level.hosts.filter((host) => host.hidden && !discovered.has(host.name)).map((host) => host.name),
+      hiddenHosts,
+      knownSegments: knownSegments(level, hiddenHosts),
     };
   }
 
   /**
-   * Rebuilds the network of the current level, puts the console back on the level's host and clears undo and counters.
+   * Starts a new attempt: chooses the values of the variables, rebuilds the network of the level, puts the console back on the level's host and clears undo and counters.
    * @returns {void}
    */
   function startFresh() {
+    values = drawValues(template.variables);
+    level = fillValues(template, values);
     network = createNetwork(level);
     sessions = [{ host: level.console, ip: null }];
     undoStack = [];
@@ -440,7 +491,7 @@ export function createGame(options = {}) {
       if (!isWanted()) {
         return null;
       }
-      level = definition;
+      template = definition;
       system = nextSystem;
       startFresh();
       if (storage !== null) {

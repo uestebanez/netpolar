@@ -88,6 +88,7 @@ const MAX_TRACE_STEPS = 80;
  * A machine of the lab: an end host or a router.
  * @typedef {Object} Host
  * @property {string} name - Host name ("A", "R1").
+ * @property {boolean} refusesSsh - True when nothing listens for `ssh` on it.
  * @property {Interface[]} interfaces - Network interfaces, without the loopback.
  * @property {Route[]} routes - Main routing table, connected routes included.
  * @property {Object<string, Route[]>} tables - The other routing tables, by name. One exists once a route was added to it.
@@ -174,8 +175,9 @@ const MAX_TRACE_STEPS = 80;
 /**
  * A goal of a level.
  * @typedef {Object} Goal
- * @property {string} type - "ping", "noPing", "noLoop", "routeExists", "routeAbsent", "addressExists", "addressAbsent", "maxStaticRoutes", "forwardingOff", "ruleExists", "commandRun", "all" (every one of its `goals` holds) or "maskTried" (a mask between `min` and `max` was chosen in the mask control).
+ * @property {string} type - "ping", "noPing", "noLoop", "routeExists", "routeAbsent", "addressExists", "addressAbsent", "maxStaticRoutes", "forwardingOff", "ruleExists", "commandRun", "hostsFound" (every one of its `hosts` has been discovered), "all" (every one of its `goals` holds) or "maskTried" (a mask between `min` and `max` was chosen in the mask control).
  * @property {string|string[]} [command] - Command that must have run successfully in this level: "ip-addr", "ip-route-show", "ip-rule-show", "ip-route-get", "ip-route-add", "ip-route-del", "ip-route-replace", "tracert", "traceroute", "ping", "ssh" or "exit", or a list of which any one is enough (commandRun). Unlike the other goals it looks at what the player typed, not at the network state.
+ * @property {string[]} [hosts] - Machines to discover (hostsFound).
  * @property {string} [dst] - Prefix text, "default" or CIDR (routeExists, routeAbsent); for commandRun, the destination IP the command must have targeted, or the prefix it must have changed (optional).
  * @property {boolean} [ok] - True when the ping must have been answered (commandRun).
  * @property {string} [drop] - Type the route must have been written with, "blackhole", "prohibit" or "unreachable" (commandRun).
@@ -202,7 +204,7 @@ const MAX_TRACE_STEPS = 80;
  * @property {string} title - Level title (Spanish).
  * @property {string} console - Name of the host whose console the player uses.
  * @property {{id: string, label: string, from: number[], to: number[]}[]} segments - Segments with drawing coordinates.
- * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is drawn as "???" until it is discovered.
+ * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline.
  *   An interface without `address` starts without one. A route may end in "table 100"; `rules` are written like the arguments of
  *   `ip rule add`, with their priority. `system` fixes the operating system of a host whatever the player chose.
  * @property {{title: string, body: string}[]} intro - Intro cards (basic HTML bodies).
@@ -214,6 +216,9 @@ const MAX_TRACE_STEPS = 80;
  * @property {{text: string, waiting: string, done: string[]}} [task] - What the player is trying to do in the story:
  *   the task, why it is stuck and what happens, line by line, when the goals are met.
  * @property {string} [logTitle] - Small title over the text of the log in the victory card ("Registro recuperado" by default).
+ * @property {number} [timeLimit] - Seconds the player has. When they run out, the attempt is lost.
+ * @property {Object<string, string>} [variables] - Values chosen again in every attempt, so that the answer cannot be learnt by heart. Each one
+ *   is a text in which "[a-b]" becomes a number from a to b; `{name}` anywhere else in the file is replaced with it.
  * @property {number} optimal - Minimum number of state-changing commands (unused by the game).
  * @property {boolean} [optional] - True for tutorial levels the player may skip (the intro then offers "Ir al <next group tab>").
  */
@@ -301,6 +306,7 @@ export function createNetwork(level) {
     /** @type {Host} */
     const host = {
       name: def.name,
+      refusesSsh: def.ssh === false,
       interfaces: [],
       routes: [],
       tables: {},

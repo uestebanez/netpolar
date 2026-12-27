@@ -12,7 +12,7 @@ import { INITIAL_TTL, getHost, errorSource, sourceFor, findHostByIp, interfaceIp
 /**
  * Side effect requested by a command, interpreted by the game and the UI.
  * @typedef {Object} Effect
- * @property {string} type - "clear" (empty the console), "mutate" (routes, rules, addresses or forwarding changed), "animate" (draw a packet path), "trace" (draw what a tool that follows a path found out), "lookup" (draw which way a machine would send a packet, without sending it), "ran" (a command ran successfully, used by commandRun goals) "session" (the console moves to another host) or "dim" (some lines of the output matter less and are shown greyed out).
+ * @property {string} type - "clear" (empty the console), "mutate" (routes, rules, addresses or forwarding changed), "animate" (draw a packet path), "trace" (draw what a tool that follows a path found out), "lookup" (draw which way a machine would send a packet, without sending it), "ran" (a command ran successfully, used by commandRun goals) "session" (the console moves to another host) or "scan" (a search for machines found some) or "dim" (some lines of the output matter less and are shown greyed out).
  * @property {string} [command] - For "mutate": "add", "del", "replace", "rule", "address" or "forward". For "ran": "ip-addr", "ip-route-show", "ip-rule-show", "ip-route-get", "ip-route-add", "ip-route-del", "ip-route-replace", "tracert", "traceroute", "ping", "ssh" or "exit".
  * @property {number[]} [lines] - For "dim": positions of those lines in the output, from 0.
  * @property {string|null} [dst] - For "ran": destination IP text (normalised) for "ip-route-get", "tracert", "traceroute", "ping" and "ssh", prefix changed for "ip-route-add", "ip-route-del" and "ip-route-replace", otherwise null. The game adds the `host` that ran the command when it stores it.
@@ -22,6 +22,8 @@ import { INITIAL_TTL, getHost, errorSource, sourceFor, findHostByIp, interfaceIp
  * @property {string|null} [failure] - For "lookup": trace outcome a packet would end with, or null when it would go out.
  * @property {string} [action] - For "session": "push" (enter a host, as `ssh` does) or "pop" (leave the current one, as `exit` does).
  * @property {string} [host] - For "session" with action "push": name of the host entered. For "lookup": host whose table was read.
+ * @property {{host: string, request: Object, reply: Object}[]} [found] - For "scan": machines that answered, with the paths of the packet and of its reply.
+ * @property {boolean} [refused] - For "animate": true when the machine answered that it does not accept the connection.
  * @property {boolean} [local] - For "lookup": true when the destination is an address of that same host.
  * @property {string|null} [dev] - For "lookup": interface the packet would leave through, or null when there is no route or it is local.
  * @property {string|null} [via] - For "lookup": gateway it would be handed to (IP text), or null when there is none.
@@ -309,6 +311,11 @@ export function runSsh(args, ctx, knowsProhibited = false) {
   const owner = findHostByIp(ctx.network, dstIp);
   // A loopback address is not owned by an interface: it enters the current host again.
   const hostName = owner === null ? ctx.hostName : owner.host.name;
+  if (owner !== null && owner.host.refusesSsh) {
+    // The machine answers, but to say no: it is drawn as any other failed ssh.
+    effects[0] = { ...effects[0], refused: true };
+    return result(`ssh: connect to host ${dstText} port 22: Connection refused`, effects);
+  }
   effects.push({ type: 'session', action: 'push', host: hostName, ip: dstText });
   effects.push({ type: 'ran', command: 'ssh', dst: dstText });
   return result('', effects);

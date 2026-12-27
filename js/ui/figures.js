@@ -9,7 +9,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
  * Outline of a machine.
- * @typedef {'terminal'|'router'|'server'|'corporate'} Shape
+ * @typedef {'terminal'|'router'|'server'|'corporate'|'unknown'} Shape - "unknown" is a machine that answers, but nobody knows yet what it is.
  */
 
 /** Half width and half height of each outline: links start at its edge and the name goes under (or over) it. */
@@ -18,6 +18,7 @@ const HALF_SIZES = {
   router: [42, 33],
   server: [23, 37],
   corporate: [26, 36],
+  unknown: [27, 27],
 };
 
 /** Machines that are neither a router nor a server without emblem, by host name. */
@@ -94,10 +95,13 @@ function path(d, className) {
 
 /**
  * Tells the outline of a machine. A server that forwards packets keeps its own.
- * @param {{name: string, forward: boolean}} host - Host as defined in the level.
+ * @param {{name: string, forward: boolean, shape: (Shape|undefined)}} host - Host as defined in the level.
  * @returns {Shape} Outline to draw.
  */
 export function shapeOf(host) {
+  if (host.shape !== undefined) {
+    return host.shape;
+  }
   const machine = MACHINES[host.name];
   if (machine !== undefined) {
     return machine.shape || 'server';
@@ -147,6 +151,12 @@ export function drawFigure(host) {
       path('M-42 -8H34L42 0V30H-34L-42 22Z', 'figure-body'),
       path('M-29 6H-25M-15 6H-11M-1 6H3M13 6H17', 'figure-lights figure-traffic'),
       path('M-29 19H29', 'figure-detail'),
+    );
+  } else if (shape === 'unknown') {
+    group.append(
+      path('M-26 -26H17L26 -17V26H-17L-26 17Z', 'figure-body'),
+      path('M-8 -8A8 8 0 1 1 3 -1Q0 1 0 6', 'figure-mark'),
+      path('M0 13V13.500', 'figure-mark'),
     );
   } else if (shape === 'corporate') {
     group.append(

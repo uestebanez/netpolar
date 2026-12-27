@@ -6,6 +6,7 @@
 
 import { t } from '../i18n.js';
 import { formatIp } from '../engine/ip.js';
+import { knownSegments } from '../engine/discovery.js';
 import { drawFigure, halfSize, shapeOf } from './figures.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -20,8 +21,11 @@ const ARROW_SIZE = 12;
 const DRAWN_PROBES = 6;
 /** Share of the usual time of a packet that the ones of a trace take, because there are many of them. */
 const TRACE_PACE = 0.55;
-/** Half width and half height of the box of a machine not discovered yet: the same for all, so it gives no kind away. */
-const UNKNOWN_HALF = [30, 22];
+/** Time between two machines found by a scan, in ms, and share of the usual time their packets take. */
+const SCAN_GAP_MS = 170;
+const SCAN_PACE = 0.3;
+/** Time the sound of the scan gets before the first packet leaves, in ms. */
+const SOUND_LEAD_MS = 250;
 /** Time a looping packet gets for the laps played one hop at a time, and for all the remaining hops, in ms. */
 const LOOP_SLOW_MS = 5500;
 const LOOP_RUSH_MS = 1800;
@@ -110,7 +114,7 @@ function kindKey(shape, forward) {
   if (forward || shape === 'router') {
     return 'topology.router';
   }
-  return shape === 'terminal' ? 'topology.terminal' : 'topology.server';
+  return { terminal: 'topology.terminal', unknown: 'topology.unknown' }[shape] ?? 'topology.server';
 }
 
 /**
@@ -170,13 +174,15 @@ export function createTopology(root) {
   let hostGroups = {};
   /** What is drawn for each host, by name: its groups and links, and whether it forwards. */
   let hostViews = {};
-  /** Bar and label of each segment, with the names of the hosts attached to it. */
+  /** Bar and label of each segment. */
   let segmentViews = [];
   /** Names of the hosts the drawing hides now. */
   let hidden = new Set();
   /** Names of the hosts it has to hide once no animation is playing. */
   let hiddenDue = new Set();
   let playing = false;
+  /** Level drawn. */
+  let drawn = null;
   /** Mark with text on screen, with the function that draws it again in another language (null when there is none). */
   let mark = null;
   /** Whether that mark is the answer of a lookup. */
@@ -287,6 +293,7 @@ export function createTopology(root) {
     hostGroups = {};
     hostViews = {};
     segmentViews = [];
+    drawn = level;
     hidden = new Set(level.hosts.filter((host) => host.hidden).map((host) => host.name));
     hiddenDue = new Set(hidden);
 
@@ -317,9 +324,7 @@ export function createTopology(root) {
         x1: segment.from[0], y1: segment.from[1], x2: segment.to[0], y2: segment.to[1], class: 'segment-bar',
       });
       const labels = svgEl('g');
-      const names = level.hosts.filter((host) => host.interfaces.some((iface) => iface.segment === segment.id))
-        .map((host) => host.name);
-      segmentViews.push({ segment, bar, labels, names });
+      segmentViews.push({ segment, bar, labels });
       segmentLayer.append(bar);
       labelLayer.append(labels);
     }
@@ -351,7 +356,7 @@ export function createTopology(root) {
   }
 
   /**
-   * Draws a machine and the labels of its links, or the "???" box while it is hidden. A hidden machine
+   * Draws a machine and the labels of its links, or nothing while it is hidden. A hidden machine
    * leaves nothing in the page that tells its name, kind or addresses.
    * @param {string} name - Host name.
    * @returns {void}
@@ -364,35 +369,14 @@ export function createTopology(root) {
     labels.textContent = '';
     group.classList.toggle('unknown', unknown);
     group.classList.toggle(`shape-${shapeOf(host)}`, !unknown);
-    for (const { line } of links) {
-      line.classList.toggle('unknown', unknown);
-    }
+    paintLinks(view);
     if (unknown) {
-      drawUnknown(view);
+      view.write = () => {};
     } else {
       drawMachine(view);
     }
     setForwardClasses(view);
     view.write();
-  }
-
-  /**
-   * Draws the box of a machine not discovered yet.
-   * @param {Object} view - Entry of hostViews; its `write` is set to the function that writes its texts.
-   * @returns {void}
-   */
-  function drawUnknown(view) {
-    const [x, y] = view.host.pos;
-    const [halfWidth, halfHeight] = UNKNOWN_HALF;
-    const caption = svgEl('text', { x, y: y + halfHeight + 14, 'text-anchor': 'middle', class: 'unknown-caption' });
-    view.group.append(
-      svgEl('rect', { x: x - halfWidth, y: y - halfHeight, width: 2 * halfWidth, height: 2 * halfHeight, rx: 2, class: 'unknown-box' }),
-      svgEl('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'unknown-mark' }, '???'),
-      caption,
-    );
-    view.write = () => {
-      caption.textContent = t('topology.undiscovered');
-    };
   }
 
   /**
@@ -414,12 +398,17 @@ export function createTopology(root) {
     group.append(figure, svgEl('text', { x, y: nameY, 'text-anchor': 'middle', class: 'host-name' }, host.name), kind, caption);
     view.write = () => {
       labels.textContent = '';
-      for (const { edge, anchor, iface } of links) {
+      kind.textContent = t(kindKey(shapeOf(host), view.forward));
+      caption.textContent = t('topology.console');
+      if (shapeOf(host) === 'unknown') {
+        // Its name already is its address, the only thing known about it.
+        return;
+      }
+      const known = knownSegments(drawn, hidden);
+      for (const { edge, anchor, iface } of links.filter((link) => known.has(link.iface.segment))) {
         const addresses = view.addresses[iface.name] ?? [];
         drawLinkLabel(labels, edge, anchor, iface.name, addresses.length > 0 ? addresses : [t('topology.noAddress')]);
       }
-      kind.textContent = t(kindKey(shapeOf(host), view.forward));
-      caption.textContent = t('topology.console');
     };
   }
 
@@ -435,16 +424,40 @@ export function createTopology(root) {
   }
 
   /**
-   * Draws a segment: dimmed and without its label while every host on it is hidden.
+   * Draws a segment, or nothing while the player does not know that it exists.
    * @param {Object} view - Entry of segmentViews.
    * @returns {void}
    */
-  function paintSegment({ segment, bar, labels, names }) {
-    const unknown = names.length > 0 && names.every((name) => hidden.has(name));
+  function paintSegment({ segment, bar, labels }) {
+    const unknown = !knownSegments(drawn, hidden).has(segment.id);
     bar.classList.toggle('unknown', unknown);
     labels.textContent = '';
     if (!unknown) {
       drawSegmentLabel(labels, segment);
+    }
+  }
+
+  /**
+   * Shows the cables of a machine that lead to a known segment.
+   * @param {Object} view - Entry of hostViews.
+   * @returns {void}
+   */
+  function paintLinks({ host, links }) {
+    const known = knownSegments(drawn, hidden);
+    for (const { line, iface } of links) {
+      line.classList.toggle('unknown', hidden.has(host.name) || !known.has(iface.segment));
+    }
+  }
+
+  /**
+   * Redraws what depends on which machines are known besides the machines themselves: segments, cables and their labels.
+   * @returns {void}
+   */
+  function paintNetwork() {
+    segmentViews.forEach(paintSegment);
+    for (const view of Object.values(hostViews)) {
+      paintLinks(view);
+      view.write();
     }
   }
 
@@ -459,7 +472,7 @@ export function createTopology(root) {
     }
     hidden = new Set(hiddenDue);
     changed.forEach(paintHost);
-    segmentViews.forEach(paintSegment);
+    paintNetwork();
   }
 
   /**
@@ -470,7 +483,7 @@ export function createTopology(root) {
   function reveal(name) {
     if (hidden.delete(name)) {
       paintHost(name);
-      segmentViews.forEach(paintSegment);
+      paintNetwork();
     }
   }
 
@@ -950,14 +963,15 @@ export function createTopology(root) {
    * @param {number} end - Position in the path of the machine where the dot stops.
    * @param {string} kind - "request" or "reply" (CSS class of the dot).
    * @param {number} token - Animation token.
+   * @param {number} [pace] - Share of the usual time it takes.
    * @returns {Promise<void>} Resolves when the dot gets there or the animation is cancelled.
    */
-  async function travel(hops, end, kind, token) {
+  async function travel(hops, end, kind, token, pace = TRACE_PACE) {
     const [x, y] = hostPos[hops[0].host];
     const dot = svgEl('circle', { cx: x, cy: y, r: 7, class: `packet ${kind}` });
     overlay.append(dot);
     for (let i = 0; i < end && token === runToken; i += 1) {
-      await moveAlong(dot, linkPoints(hops[i], hops[i + 1]), token, { pace: TRACE_PACE });
+      await moveAlong(dot, linkPoints(hops[i], hops[i + 1]), token, { pace });
     }
     dot.remove();
   }
@@ -1029,5 +1043,35 @@ export function createTopology(root) {
     await sleep(600);
   }
 
-  return { render, animate, showTrace, clearAnimation, setConsoleHost, setRouters, setAddresses, setHidden, showLookup, clearLookup, relabel };
+  /**
+   * Plays a search for machines: a packet goes to each one that answered and comes back, one shortly after another, and the
+   * machine appears when its answer arrives.
+   * @param {import('../shell/common.js').Effect} effect - The "scan" effect.
+   * @param {{onEvent?: function(PacketEvent): void}} [options] - onEvent is told what happens when it happens.
+   * @returns {Promise<void>} Resolves when the animation ends or is cancelled.
+   */
+  function showScan({ found }, { onEvent = () => {} } = {}) {
+    return play(async (token) => {
+      onEvent('hop');
+      await sleep(SOUND_LEAD_MS);
+      await Promise.all(found.map(async ({ host, request, reply }, index) => {
+        await sleep(index * SCAN_GAP_MS);
+        if (token === runToken) {
+          await travel(request.hops, request.hops.length - 1, 'request', token, SCAN_PACE);
+        }
+        if (token === runToken) {
+          reveal(host);
+          hostGroups[host].classList.add('hit');
+          onEvent('returned');
+          await travel(reply.hops, reply.hops.length - 1, 'reply', token, SCAN_PACE);
+        }
+      }));
+      if (found.length === 0) {
+        onEvent('lost');
+      }
+      await sleep(400);
+    });
+  }
+
+  return { render, animate, showTrace, showScan, clearAnimation, setConsoleHost, setRouters, setAddresses, setHidden, showLookup, clearLookup, relabel };
 }

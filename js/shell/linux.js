@@ -55,6 +55,7 @@ import {
   runSsh,
   runExit,
 } from './common.js';
+import { runNmap } from './nmap.js';
 
 /** @typedef {import('./common.js').ShellResult} ShellResult */
 /** @typedef {import('./common.js').ShellContext} ShellContext */
@@ -174,6 +175,8 @@ export function execute(line, ctx) {
       return runPing(args, ctx);
     case 'traceroute':
       return runTraceroute(args, ctx);
+    case 'nmap':
+      return runNmap(args, ctx);
     case 'sysctl':
       return runSysctl(args, ctx);
     case 'ssh':
