@@ -15,9 +15,9 @@ what is a draft and what is open.
 | Shared code | Starts as a copy of netlab's code, without its levels. No submodule for now: the shared part (engine, shell) is what changes most. To be reconsidered if the same fixes keep being made twice. |
 | Web address | `netpolar.estebanez.me` (planned). |
 | Player data | Own prefix for the saved data instead of `netlab.`, and a GoatCounter site of its own. |
-| Link with netlab | netpolar links to netlab, in the footer. netlab is not touched any more, so whether its ending links here is open. |
+| Link with netlab | netpolar links to netlab, at the start of the story and in the top bar. netlab is not touched any more, so whether its ending links here is open. |
 | Publishing | The repository is private and there is no website yet. Nothing is published until Unai says so. |
-| Usage statistics | None for now. |
+| Usage statistics | GoatCounter, like netlab: visits and challenges started and solved, without cookies (`js/stats.js`). It has a site of its own, `netpolar.goatcounter.com`, still to be created by Unai. Copies on a development computer send nothing. |
 | Player | Has just learnt the basics of networks: no big jumps. One new idea per level. |
 | Realism | As close as possible to what the player will find in the real world. |
 | Addresses | "Internet" uses the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), so nobody scans a real network by copying a command. |

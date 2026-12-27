@@ -25,6 +25,8 @@ const STRINGS = {
     'language.code': 'EN',
     'language.switch': 'Switch to English',
 
+    'stats.notice': 'Se cuentan las visitas y los retos empezados y superados, sin cookies. Lo que escribes en el terminal no se envía.',
+    'stats.link': 'Más información (en inglés)',
     'prequel.part': '1.ª parte:',
     'prequel.story': '¿No has jugado a la primera parte?',
     'prequel.play': 'Empieza por netlab ↗',
@@ -356,6 +358,8 @@ const STRINGS = {
     'language.code': 'ES',
     'language.switch': 'Cambiar a español',
 
+    'stats.notice': 'Visits and challenges started and solved are counted, without cookies. What you type in the terminal is never sent.',
+    'stats.link': 'More information',
     'prequel.part': 'Part 1:',
     'prequel.story': 'Have you not played the first part?',
     'prequel.play': 'Start with netlab ↗',

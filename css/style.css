@@ -1699,6 +1699,18 @@ html[lang="en"] .flag-uk {
   }
 }
 
+/* What the usage statistics count, under the whole game. */
+.stats-notice {
+  flex: 0 0 auto;
+  padding: 4px 18px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.stats-notice a {
+  color: inherit;
+}
+
 /* ---------- one screen (phones with the keypad) ----------
    Nothing is typed, so there is no on-screen keyboard and the game fits without scrolling the page:
    location, goal, diagram, terminal and keypad. The class is set in js/main.js (applyInputMode). */
@@ -1746,7 +1758,8 @@ html[lang="en"] .flag-uk {
 }
 
 .one-screen:not(.menu-open) .topbar > :not(.menu-button, .location, .clock),
-.one-screen:not(.menu-open) .system-bar {
+.one-screen:not(.menu-open) .system-bar,
+.one-screen:not(.menu-open) .stats-notice {
   display: none;
 }
 

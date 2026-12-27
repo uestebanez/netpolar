@@ -18,6 +18,7 @@ import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
 import { showAccount } from './ui/account.js';
 import { getHall, beginAttempt, addTime, claimTime, signTime } from './hall-of-fame.js';
+import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
 import { isSoundOn, setSoundOn, playSound } from './sounds.js';
 import { isMusicOn, setMusicOn, playSong, hurrySong, initMusic } from './music.js';
 import {
@@ -669,6 +670,7 @@ function applyView(view, options = {}) {
   tutor.setGoals(view.goalStates);
   tutor.setStatus({ canUndo: view.canUndo });
   if (view.justSolved) {
+    countLevelSolved(view.level.id, game.getSystem());
     recordTime(view.level.id);
     playSong('explore');
   }
@@ -921,6 +923,9 @@ async function startLevel(id, page = 0) {
     renderLocation(cachedIndex);
     renderTabs(cachedIndex);
     document.title = `netpolar - ${shownLevel.title}`;
+    if (game.getProgress().solved[view.level.id] === undefined) {
+      countLevelStarted(view.level.id, game.getSystem());
+    }
     terminal.focus();
     if (language !== getLanguage()) {
       refreshTexts();
@@ -1074,4 +1079,5 @@ for (const button of document.querySelectorAll('.system-option')) {
 renderSystemSwitch();
 
 initMusic();
+countVisit();
 boot();
