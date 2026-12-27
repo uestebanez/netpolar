@@ -3,7 +3,7 @@
  * @module main
  */
 
-import { createGame, fillValues } from './game.js';
+import { createGame } from './game.js';
 import { formatIp } from './engine/ip.js';
 import { isForwarding } from './engine/network.js';
 import { createConsole } from './ui/console.js';
@@ -288,7 +288,7 @@ function handleDefeat() {
 }
 
 /**
- * Starts another attempt at the level, straight at the goal and with the clock running. The addresses are not the same as before.
+ * Starts another attempt at the level, straight at the goal and with the clock running.
  * @returns {void}
  */
 function restartLevel() {
@@ -310,12 +310,12 @@ function restartLevel() {
 }
 
 /**
- * Puts the texts and the values of the attempt on the level of a view.
+ * Puts the texts of the current language and system on the level of a view.
  * @param {import('./game.js').GameView} view - View returned by the game.
  * @returns {import('./engine/network.js').Level} The level to show.
  */
 function shownLevelOf(view) {
-  return fillValues(localizeLevel(view.template, shownTexts), view.values);
+  return localizeLevel(view.level, shownTexts);
 }
 
 /**

@@ -40,7 +40,7 @@ How the sketch does it:
 - The clock starts when the player leaves the intro or runs the first command, and does not stop until the challenge is solved. Challenges
   without a limit count up, so every one has a time.
 - A level with `timeLimit` (seconds) counts down. The first challenge has 180 as a test, although it is not the last of its level.
-- Each attempt has other addresses (`variables` in the level file). Otherwise the best time would go to whoever pastes a known answer.
+- The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The times are kept in the browser. A list shared by all players needs a server, and one that does not trust the time the
   browser sends. `js/hall-of-fame.js` is the only file that would change.
 - There are two songs: `explore`, and `countdown`, which speeds up in the last 30 seconds. They are scores in `js/music/songs.js`.

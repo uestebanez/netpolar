@@ -3,20 +3,10 @@
   "title": "¿Quién hay ahí?",
   "console": "bunker",
   "timeLimit": 180,
-  "variables": {
-    "near": "10.90.[1-99]",
-    "far": "10.90.[101-199]",
-    "me": "[10-19]",
-    "a": "[20-90]",
-    "b": "[91-250]",
-    "c": "[10-80]",
-    "d": "[81-160]",
-    "e": "[161-250]"
-  },
   "segments": [
     {
       "id": "near",
-      "label": "{near}.0/24",
+      "label": "10.90.1.0/24",
       "from": [
         215,
         40
@@ -28,7 +18,7 @@
     },
     {
       "id": "far",
-      "label": "{far}.0/24",
+      "label": "10.90.2.0/24",
       "from": [
         560,
         40
@@ -51,16 +41,16 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{near}.{me}/24",
+          "address": "10.90.1.10/24",
           "segment": "near"
         }
       ],
       "routes": [
-        "{far}.0/24 via {near}.1"
+        "10.90.2.0/24 via 10.90.1.1"
       ]
     },
     {
-      "name": "{near}.1",
+      "name": "10.90.1.1",
       "pos": [
         395,
         200
@@ -71,19 +61,19 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{near}.1/24",
+          "address": "10.90.1.1/24",
           "segment": "near"
         },
         {
           "name": "eth1",
-          "address": "{far}.1/24",
+          "address": "10.90.2.1/24",
           "segment": "far"
         }
       ],
       "routes": []
     },
     {
-      "name": "{near}.{a}",
+      "name": "10.90.1.34",
       "shape": "unknown",
       "pos": [
         330,
@@ -95,16 +85,16 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{near}.{a}/24",
+          "address": "10.90.1.34/24",
           "segment": "near"
         }
       ],
       "routes": [
-        "default via {near}.1"
+        "default via 10.90.1.1"
       ]
     },
     {
-      "name": "{near}.{b}",
+      "name": "10.90.1.121",
       "shape": "unknown",
       "pos": [
         330,
@@ -116,16 +106,16 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{near}.{b}/24",
+          "address": "10.90.1.121/24",
           "segment": "near"
         }
       ],
       "routes": [
-        "default via {near}.1"
+        "default via 10.90.1.1"
       ]
     },
     {
-      "name": "{far}.{c}",
+      "name": "10.90.2.17",
       "shape": "unknown",
       "pos": [
         690,
@@ -137,16 +127,16 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{far}.{c}/24",
+          "address": "10.90.2.17/24",
           "segment": "far"
         }
       ],
       "routes": [
-        "default via {far}.1"
+        "default via 10.90.2.1"
       ]
     },
     {
-      "name": "{far}.{d}",
+      "name": "10.90.2.88",
       "shape": "unknown",
       "pos": [
         690,
@@ -158,16 +148,16 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{far}.{d}/24",
+          "address": "10.90.2.88/24",
           "segment": "far"
         }
       ],
       "routes": [
-        "default via {far}.1"
+        "default via 10.90.2.1"
       ]
     },
     {
-      "name": "{far}.{e}",
+      "name": "10.90.2.203",
       "shape": "unknown",
       "pos": [
         690,
@@ -179,12 +169,12 @@
       "interfaces": [
         {
           "name": "eth0",
-          "address": "{far}.{e}/24",
+          "address": "10.90.2.203/24",
           "segment": "far"
         }
       ],
       "routes": [
-        "default via {far}.1"
+        "default via 10.90.2.1"
       ]
     }
   ],
@@ -199,24 +189,24 @@
     },
     {
       "title": "¿Y qué red pregunto?",
-      "body": "<p><code>ip addr</code> te dice tu dirección, y con ella la red de tu cable.</p><p><code>ip route</code> te dice las redes a las que sabes llegar. Si hay una con <code>via</code>, está al otro lado de un router: también se puede explorar.</p><p>Las direcciones cambian en cada intento, así que no vale aprendérselas.</p><p class=\"card-note\">En una red de verdad, usa <code>nmap</code> solo si tienes permiso de su dueño.</p>"
+      "body": "<p><code>ip addr</code> te dice tu dirección, y con ella la red de tu cable.</p><p><code>ip route</code> te dice las redes a las que sabes llegar. Si hay una con <code>via</code>, está al otro lado de un router: también se puede explorar.</p><p class=\"card-note\">En una red de verdad, usa <code>nmap</code> solo si tienes permiso de su dueño.</p>"
     }
   ],
   "goals": [
     {
       "type": "hostsFound",
       "hosts": [
-        "{near}.1",
-        "{near}.{a}",
-        "{near}.{b}"
+        "10.90.1.1",
+        "10.90.1.34",
+        "10.90.1.121"
       ]
     },
     {
       "type": "hostsFound",
       "hosts": [
-        "{far}.{c}",
-        "{far}.{d}",
-        "{far}.{e}"
+        "10.90.2.17",
+        "10.90.2.88",
+        "10.90.2.203"
       ]
     }
   ],

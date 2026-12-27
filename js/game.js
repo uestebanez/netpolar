@@ -38,8 +38,6 @@ const SHELLS = { linux, windows };
 /**
  * Snapshot of the game handed to the UI after every action.
  * @typedef {Object} GameView
- * @property {Object} template - Level file as stored, with its variables still by name.
- * @property {Object<string, string>} values - Values of those variables in this attempt.
  * @property {import('./engine/network.js').Level} level - Current level definition.
  * @property {import('./engine/network.js').Network} network - Current network (read-only for the UI).
  * @property {boolean[]} goalStates - Whether each goal currently holds.
@@ -217,36 +215,6 @@ export function answeringHosts(effects) {
 }
 
 /**
- * Chooses the values of the variables of a level for one attempt.
- * @param {Object<string, string>} [variables] - Variables of the level file; "[a-b]" stands for a number from a to b.
- * @returns {Object<string, string>} A value for each variable.
- */
-function drawValues(variables = {}) {
-  return Object.fromEntries(Object.entries(variables).map(([name, pattern]) => [
-    name,
-    pattern.replace(/\[(\d+)-(\d+)\]/g, (match, first, last) => String(Number(first) + Math.floor(Math.random() * (last - first + 1)))),
-  ]));
-}
-
-/**
- * Writes the values of the variables in every text of some data.
- * @param {*} data - Data of a level file.
- * @param {Object<string, string>} values - Value of each variable.
- * @returns {*} A copy with the values in place of "{name}".
- */
-export function fillValues(data, values) {
-  if (typeof data === 'string') {
-    return data.replace(/\{(\w+)\}/g, (mark, name) => values[name] ?? mark);
-  }
-  if (Array.isArray(data)) {
-    return data.map((item) => fillValues(item, values));
-  }
-  return data !== null && typeof data === 'object'
-    ? Object.fromEntries(Object.entries(data).map(([key, value]) => [key, fillValues(value, values)]))
-    : data;
-}
-
-/**
  * Creates the game controller.
  * @param {GameOptions} [options] - Optional storage and loader overrides (useful outside the browser).
  * @returns {Object} Controller with loadIndex, loadLevel, run, tryMask, undo, reset, getView, getSystem, getPrompt, getProgress, getSharedProgress, isGroupUnlocked, groupState, isLevelUnlocked, firstUnsolvedLevelOf, nextLevelId, firstLevelOfNextGroup and lastLevelId.
@@ -257,10 +225,6 @@ export function createGame(options = {}) {
 
   /** @type {LevelIndex|null} */
   let index = null;
-  /** Level file as stored, before giving a value to its variables. */
-  let template = null;
-  /** Values of its variables in this attempt. */
-  let values = {};
   let level = null;
   let network = null;
   /** System of the level being played. */
@@ -421,8 +385,6 @@ export function createGame(options = {}) {
   function getView(justSolved = false) {
     const hiddenHosts = level.hosts.filter((host) => host.hidden && !discovered.has(host.name)).map((host) => host.name);
     return {
-      template,
-      values,
       level,
       network,
       goalStates: goalStates.slice(),
@@ -438,12 +400,10 @@ export function createGame(options = {}) {
   }
 
   /**
-   * Starts a new attempt: chooses the values of the variables, rebuilds the network of the level, puts the console back on the level's host and clears undo and counters.
+   * Starts a new attempt: rebuilds the network of the level, puts the console back on the level's host and clears undo and counters.
    * @returns {void}
    */
   function startFresh() {
-    values = drawValues(template.variables);
-    level = fillValues(template, values);
     network = createNetwork(level);
     sessions = [{ host: level.console, ip: null }];
     undoStack = [];
@@ -491,7 +451,7 @@ export function createGame(options = {}) {
       if (!isWanted()) {
         return null;
       }
-      template = definition;
+      level = definition;
       system = nextSystem;
       startFresh();
       if (storage !== null) {

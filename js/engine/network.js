@@ -217,8 +217,6 @@ const MAX_TRACE_STEPS = 80;
  *   the task, why it is stuck and what happens, line by line, when the goals are met.
  * @property {string} [logTitle] - Small title over the text of the log in the victory card ("Registro recuperado" by default).
  * @property {number} [timeLimit] - Seconds the player has. When they run out, the attempt is lost.
- * @property {Object<string, string>} [variables] - Values chosen again in every attempt, so that the answer cannot be learnt by heart. Each one
- *   is a text in which "[a-b]" becomes a number from a to b; `{name}` anywhere else in the file is replaced with it.
  * @property {number} optimal - Minimum number of state-changing commands (unused by the game).
  * @property {boolean} [optional] - True for tutorial levels the player may skip (the intro then offers "Ir al <next group tab>").
  */
