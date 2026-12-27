@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="700" viewBox="0 0 680 700" font-family="Segoe UI, Arial, sans-serif"><rect width="680" height="700" fill="#fff"/>
+<line x1="140" y1="96" x2="140" y2="130" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="140" y1="186" x2="140" y2="264" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="140" y1="320" x2="140" y2="354" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="140" y1="410" x2="140" y2="444" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="140" y1="500" x2="140" y2="578" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="40" y1="240" x2="640" y2="240" stroke="#878787" stroke-width="4" stroke-dasharray=""/>
+<line x1="40" y1="554" x2="640" y2="554" stroke="#878787" stroke-width="4" stroke-dasharray=""/>
+<line x1="327" y1="240" x2="327" y2="264" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="452" y1="240" x2="452" y2="264" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="577" y1="240" x2="577" y2="264" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="345" y1="554" x2="345" y2="578" stroke="#878787" stroke-width="1.5" stroke-dasharray=""/>
+<line x1="540" y1="554" x2="540" y2="578" stroke="#878787" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="40" y="40" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="2" stroke-dasharray=""/>
+<text x="140.0" y="64" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Tu terminal</text>
+<text x="140.0" y="83" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">10.0.1.10</text>
+<text x="270" y="72" font-size="13" font-weight="400" fill="#2C2C2C" text-anchor="start">Estás aquí, dentro de la red interna</text>
+<rect x="40" y="130" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray=""/>
+<text x="140.0" y="154" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Router corporación</text>
+<text x="140.0" y="173" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">fuera es 203.0.113.70</text>
+<text x="270" y="162" font-size="13" font-weight="400" fill="#2C2C2C" text-anchor="start">Hace NAT y no te deja entrar</text>
+<text x="270" y="228" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="start">Bloque 1 de la corporación: 203.0.113.64/27</text>
+<rect x="40" y="264" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="140.0" y="288" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Router proveedor A</text>
+<text x="140.0" y="307" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">203.0.113.65</text>
+<rect x="270" y="264" width="114" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray=""/>
+<text x="327.0" y="288" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Cámara</text>
+<text x="327.0" y="307" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">203.0.113.72</text>
+<rect x="395" y="264" width="114" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray=""/>
+<text x="452.0" y="288" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Correo</text>
+<text x="452.0" y="307" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">203.0.113.80</text>
+<rect x="520" y="264" width="114" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="2" stroke-dasharray=""/>
+<text x="577.0" y="288" font-size="14" font-weight="600" fill="#04342C" text-anchor="middle">Reto 1</text>
+<text x="577.0" y="307" font-size="12" font-weight="400" fill="#0F6E56" text-anchor="middle">203.0.113.85</text>
+<rect x="40" y="354" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="140.0" y="378" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Router proveedor B</text>
+<text x="140.0" y="397" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">192.0.2.9</text>
+<text x="270" y="386" font-size="13" font-weight="400" fill="#2C2C2C" text-anchor="start">Red del proveedor: es de otra empresa, no se explora</text>
+<rect x="40" y="444" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray=""/>
+<text x="140.0" y="468" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Router de la sede</text>
+<text x="140.0" y="487" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">192.0.2.10</text>
+<text x="270" y="542" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="start">Bloque 2 de la corporación: 198.51.100.128/26</text>
+<rect x="40" y="578" width="200" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1" stroke-dasharray=""/>
+<text x="140.0" y="602" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Servidor conocido</text>
+<text x="140.0" y="621" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">198.51.100.150</text>
+<rect x="270" y="578" width="150" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="2" stroke-dasharray=""/>
+<text x="345.0" y="602" font-size="14" font-weight="600" fill="#26215C" text-anchor="middle">Reto 2</text>
+<text x="345.0" y="621" font-size="12" font-weight="400" fill="#534AB7" text-anchor="middle">198.51.100.161</text>
+<rect x="446" y="578" width="188" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="540.0" y="602" font-size="14" font-weight="600" fill="#4A1B0C" text-anchor="middle">Reto 3: no contesta</text>
+<text x="540.0" y="621" font-size="12" font-weight="400" fill="#993C1D" text-anchor="middle">198.51.100.180</text>
+<text x="40" y="666" font-size="12" font-weight="400" fill="#2C2C2C" text-anchor="start">En color, la máquina que buscas en cada reto. Borde gris discontinuo: routers del proveedor.</text>
+</svg>
