@@ -1,15 +1,16 @@
 /**
- * Window over the whole game with a title, some content and one button.
+ * Window over the whole game with a title, some content and a button to close it.
  * @module ui/dialog
  */
 
 /**
  * Shows the window until the player presses its button or Escape.
- * @param {{kind: string, title: string, content: HTMLElement, buttonLabel: string, holdMs?: number, onClose: function(): void}} options - kind: CSS class that
- *   gives it its look; holdMs: time it cannot be closed, for a window that opens while the player is typing; onClose: called once it is closed.
- * @returns {void}
+ * @param {{kind: string, title: string, content: HTMLElement, buttonLabel: string, holdMs?: number, focus?: HTMLElement, onClose: function(): void}} options - kind: CSS class that
+ *   gives it its look; holdMs: time it cannot be closed, for a window that opens while the player is typing; focus: element focused at the start, the button by default;
+ *   onClose: called once it is closed.
+ * @returns {function(): void} Closes the window.
  */
-export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, onClose }) {
+export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, focus, onClose }) {
   const backdrop = document.createElement('div');
   backdrop.className = `dialog-backdrop ${kind}`;
   const dialog = document.createElement('div');
@@ -49,8 +50,10 @@ export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, onCl
     if (event.key === 'Escape' && !button.disabled) {
       close();
     } else if (event.key === 'Tab') {
+      const stops = [...dialog.querySelectorAll('button, input')].filter((element) => !element.disabled);
+      const next = stops.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
       event.preventDefault();
-      button.focus();
+      stops.at(next % stops.length)?.focus();
     }
   }
 
@@ -65,6 +68,7 @@ export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, onCl
       button.focus();
     }, holdMs);
   } else {
-    button.focus();
+    (focus ?? button).focus();
   }
+  return close;
 }

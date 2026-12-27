@@ -2216,6 +2216,38 @@ input.hall-name {
   font: inherit;
 }
 
+.account-field {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.account-field input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  background: #04070a;
+  color: var(--ink);
+  font: 16px var(--mono);
+}
+
+.account-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-message {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+}
+
+.card-save {
+  margin-top: 10px;
+}
+
 .card-times {
   margin: 0 0 14px;
 }

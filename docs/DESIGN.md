@@ -41,9 +41,27 @@ How the sketch does it:
   without a limit count up, so every one has a time.
 - A level with `timeLimit` (seconds) counts down. The first challenge has 180 as a test, although it is not the last of its level.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
-- The times are kept in the browser. A list shared by all players needs a server, and one that does not trust the time the
-  browser sends. `js/hall-of-fame.js` is the only file that would change.
+- The hall of fame is shared by all players (see below). Without a server the times stay in the browser.
 - There are two songs: `explore`, and `countdown`, which speeds up in the last 30 seconds. They are scores in `js/music/songs.js`.
+
+## Players and shared times
+
+Decided by Unai on 2026-12-27: the hall of fame is shared, players log in with a user name, and their privacy is kept.
+
+- **Nobody has to log in to play.** The victory card offers to save the time, and only then a player is needed.
+- **What is stored**: user name, best time of each level and a fingerprint of the password. No email, no real name, no address. The
+  price is that a forgotten password cannot be recovered. Players can delete themselves with everything about them.
+- **The password never leaves the browser.** The browser turns it into a key with a slow calculation (PBKDF2, 600,000 rounds) and the
+  server only keeps a salted SHA-256 of that key. It also keeps the server within the 10 ms of processor of the free plan.
+- **The server measures the time**, between the start and the end of the attempt, so the browser cannot choose it. It does not check that
+  the challenge was solved: whoever studies the requests can still cheat. The remedy would be to send the commands typed and
+  repeat them on the server with the same engine.
+- The session is a cookie that scripts cannot read, only for this site and only to stay logged in.
+
+It is written for Cloudflare Workers (the program) and D1 (the database): `server/worker.js`, `server/schema.sql` and
+`wrangler.jsonc`. It serves the page too, and `.assetsignore` says which files are public. **Nothing is deployed yet**, and the provider
+is proposed, not decided. To deploy it, the database must be created in the EU, which cannot be changed later:
+`npx wrangler d1 create netpolar --jurisdiction=eu`.
 
 ## Levels
 
@@ -213,6 +231,6 @@ A short card, the first time each tool appears, says how to get it on a real com
 3. Level 6.
 4. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
 5. Whether there is an Academy, or each level explains its own tools. The sketch has none.
-6. Whether the hall of fame is shared through a server, and which one.
+6. Where the server of the hall of fame runs (Cloudflare is proposed), and at which address.
 7. How long each countdown lasts, and which challenges have one.
 8. English texts: the language button is hidden until the Spanish ones are approved.

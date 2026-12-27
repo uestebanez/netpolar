@@ -16,7 +16,8 @@ import { showStory } from './ui/story.js';
 import { showDialog } from './ui/dialog.js';
 import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
-import { getTimes, addTime, signTime } from './hall-of-fame.js';
+import { showAccount } from './ui/account.js';
+import { getHall, beginAttempt, addTime, claimTime, signTime } from './hall-of-fame.js';
 import { isSoundOn, setSoundOn, playSound } from './sounds.js';
 import { isMusicOn, setMusicOn, playSong, hurrySong, initMusic } from './music.js';
 import {
@@ -61,10 +62,12 @@ let shownTexts = [];
 /** True when the time ran out, until the player tries again. */
 let defeated = false;
 /**
- * Time of the attempt that solved the level and the list it went to (null until then).
- * @type {{ms: number, entries: import('./hall-of-fame.js').HallEntry[], id: (string|null)}|null}
+ * Time of the attempt that solved the level and what came of it (null until then).
+ * @type {import('./hall-of-fame.js').TimeResult|null}
  */
 let lastTimes = null;
+/** Id of the attempt in the server, null when there is none. It is a promise because the game does not wait for it. */
+let attemptId = Promise.resolve(null);
 /** Why the game could not be loaded, kept to show the message again in another language. */
 let loadError = null;
 /** Grows on every text refresh, so a slower, older one is discarded. */
@@ -254,6 +257,7 @@ function startClock() {
     return;
   }
   clock.start();
+  attemptId = beginAttempt(currentView.level.id);
   if (currentView.level.timeLimit !== undefined) {
     playSong('countdown');
   }
@@ -325,13 +329,60 @@ function shownLevelOf(view) {
  */
 async function recordTime(levelId) {
   const ms = clock.stop();
-  lastTimes = { ms, entries: [], id: null };
-  const attempt = lastTimes;
-  const { entries, id } = await addTime(levelId, ms);
-  if (attempt === lastTimes) {
-    Object.assign(attempt, { entries, id });
+  lastTimes = { ms, entries: [], id: null, shared: false, claim: null };
+  const pending = lastTimes;
+  showResult(pending, await addTime(levelId, ms, await attemptId));
+}
+
+/**
+ * Puts what came of a time on the victory card, unless the player has moved on.
+ * @param {import('./hall-of-fame.js').TimeResult} pending - Result on the card.
+ * @param {import('./hall-of-fame.js').TimeResult} result - Result that replaces it.
+ * @returns {void}
+ */
+function showResult(pending, result) {
+  if (pending === lastTimes) {
+    lastTimes = result;
     tutor.refreshOutro();
   }
+}
+
+/**
+ * Lets the player log in to save the time on the victory card.
+ * @returns {void}
+ */
+function logInToSave() {
+  const pending = lastTimes;
+  const levelId = currentView.level.id;
+  showAccount(null, async (changed) => {
+    if (changed) {
+      showResult(pending, await claimTime(levelId, pending.ms, pending.claim).catch(() => pending));
+    }
+  });
+}
+
+/**
+ * Opens the hall of fame.
+ * @returns {Promise<void>} Resolves when it is on screen.
+ */
+async function openHall() {
+  if (cachedIndex === null) {
+    return;
+  }
+  const { shared, user, times } = await getHall();
+  const levels = cachedIndex.groups.flatMap((group) =>
+    group.levels.map(({ id, title }) => ({ title: `${group.tab} · ${title}`, entries: times[id] ?? [] })),
+  );
+  let note = t('hall.local');
+  if (shared) {
+    note = user === null ? t('hall.guest') : t('account.who', { name: user });
+  }
+  showHall(levels, {
+    note,
+    action: shared ? t(user === null ? 'account.open' : 'account.manage') : null,
+    onAction: () => showAccount(user, openHall),
+    onClose: () => terminal.focus(),
+  });
 }
 
 /**
@@ -342,7 +393,7 @@ function createTimes() {
   if (lastTimes === null) {
     return null;
   }
-  const { ms, entries, id } = lastTimes;
+  const { ms, entries, id, shared, claim } = lastTimes;
   const levelId = currentView.level.id;
   const box = document.createElement('div');
   box.className = 'card-times';
@@ -355,7 +406,15 @@ function createTimes() {
     medal.textContent = place === 1 ? t('hall.record') : t('hall.place', { place });
     summary.append(' ', medal);
   }
-  box.append(summary, createTimesTable(entries, { id, onSign: (name) => signTime(levelId, id, name) }));
+  box.append(summary, createTimesTable(entries, { id, onSign: shared ? undefined : (name) => signTime(levelId, id, name) }));
+  if (claim !== null) {
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn card-save';
+    save.textContent = t('account.save');
+    save.addEventListener('click', logInToSave);
+    box.append(save);
+  }
   return box;
 }
 
@@ -970,13 +1029,9 @@ menuButton.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('
 
 const hallButton = document.getElementById('hall-button');
 hallButton.addEventListener('mousedown', (event) => event.preventDefault());
-hallButton.addEventListener('click', async () => {
+hallButton.addEventListener('click', () => {
   setMenuOpen(false);
-  if (cachedIndex !== null) {
-    const entries = cachedIndex.groups.flatMap((group) => group.levels.map(({ id, title }) => ({ id, title: `${group.tab} · ${title}` })));
-    const levels = await Promise.all(entries.map(async ({ id, title }) => ({ title, entries: await getTimes(id) })));
-    showHall(levels, () => terminal.focus());
-  }
+  openHall();
 });
 
 const storyButton = document.getElementById('story-button');
