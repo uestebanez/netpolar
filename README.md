@@ -22,6 +22,7 @@ Then open http://localhost:8001. There is nothing to build or install: plain HTM
 | `js/music/`, `js/music.js` | The songs, the synthesiser and the player. |
 | `js/sounds.js` | The sound effects. |
 | `js/hall-of-fame.js` | The best times. |
+| `art/` | The 3D scene behind the picture of the story. |
 | `js/ui/` | What is on screen. |
 | `docs/DESIGN.md` | Decisions and open points. |
 
