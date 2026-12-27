@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>netlab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="menu-button" type="button" class="topbar-btn menu-button" aria-expanded="false" data-i18n-label="topbar.menu">&#9776;</button>
+    <span class="brand"><span class="brand-mark">&#9679;</span> netlab</span>
+    <nav id="tabs" class="tabs" data-i18n-label="topbar.levels"></nav>
+    <button id="map-button" type="button" class="topbar-btn" data-i18n="topbar.map"></button>
+    <button id="story-button" type="button" class="topbar-btn" data-i18n="topbar.story"></button>
+    <button id="sound-button" type="button" class="topbar-btn sound-button" aria-pressed="false" data-i18n-label="topbar.sound" data-i18n-title="topbar.sound">
+      <svg class="sound-icon" viewBox="0 0 20 16" aria-hidden="true" focusable="false">
+        <path class="sound-speaker" d="M2 6V10H5L10 14V2L5 6Z"/>
+        <path class="sound-waves" d="M13 5.500Q15 8 13 10.500M15.500 3.500Q19 8 15.500 12.500"/>
+        <path class="sound-muted" d="M13 5.500L18 10.500M18 5.500L13 10.500"/>
+      </svg>
+    </button>
+    <button id="language-button" type="button" class="topbar-btn lang-button" data-i18n-label="language.switch" data-i18n-title="language.switch">
+      <!-- Flag of the language the button switches to; the style picks it from <html lang>. -->
+      <svg class="lang-flag flag-uk" viewBox="0 0 20 14" aria-hidden="true" focusable="false">
+        <rect width="20" height="14" fill="#012169"/>
+        <path d="M0 0L20 14M20 0L0 14" stroke="#ffffff" stroke-width="3"/>
+        <path d="M0 0L20 14M20 0L0 14" stroke="#c8102e" stroke-width="1.2"/>
+        <path d="M10 0V14M0 7H20" stroke="#ffffff" stroke-width="4.6"/>
+        <path d="M10 0V14M0 7H20" stroke="#c8102e" stroke-width="2.6"/>
+      </svg>
+      <svg class="lang-flag flag-es" viewBox="0 0 20 14" aria-hidden="true" focusable="false">
+        <rect width="20" height="14" fill="#aa151b"/>
+        <rect y="3.5" width="20" height="7" fill="#f1bf00"/>
+        <rect x="4.5" y="5" width="3" height="4" rx="1" fill="#aa151b"/>
+      </svg>
+      <span data-i18n="language.code"></span>
+    </button>
+    <span id="location" class="location" aria-live="polite"></span>
+  </header>
+  <main class="layout">
+    <section class="pane-console" data-i18n-label="pane.console">
+      <div class="system-bar">
+        <span class="pane-label" data-i18n="pane.console" aria-hidden="true"></span>
+        <div class="system-switch" role="group" data-i18n-label="system.label">
+          <button type="button" class="system-option" data-system="linux" aria-pressed="true">Linux</button>
+          <button type="button" class="system-option" data-system="windows" aria-pressed="false">Windows</button>
+        </div>
+      </div>
+      <div id="console"></div>
+      <div id="keypad" hidden></div>
+    </section>
+    <section class="pane-right">
+      <div id="topology" class="pane-topology" data-i18n-label="pane.topology">
+        <div id="topology-drawing"></div>
+      </div>
+      <div id="tutor" class="pane-tutor" data-i18n-label="pane.tutor"></div>
+    </section>
+  </main>
+  <footer class="stats-notice">
+    <span data-i18n="stats.notice"></span>
+    <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener" data-i18n="stats.link"></a>
+  </footer>
+  <!-- Shown by the style only on a phone held sideways. -->
+  <section id="rotate-notice" class="rotate-notice" data-i18n-label="rotate.title">
+    <svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="21" y="8" width="22" height="40" rx="3"/>
+      <path d="M29 43H35M9 34Q9 56 31 57M25 51L31 57L25 62"/>
+    </svg>
+    <p class="rotate-title" data-i18n="rotate.title"></p>
+    <p data-i18n="rotate.text"></p>
+    <button id="rotate-dismiss" type="button" class="btn" data-i18n="rotate.dismiss"></button>
+  </section>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

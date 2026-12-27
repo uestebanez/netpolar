@@ -1,0 +1,2401 @@
+/* netlab - own visual style: cyberpunk. Black panels in a dark gutter, each with its neon colour and a cut corner:
+   yellow for the bar, green for the console, cyan for the network and magenta for the explanations. */
+
+:root {
+  color-scheme: dark;
+  --void: #030507;
+  --signal: #f7e733;
+  --signal-ink: #101204;
+  --accent: #22e0ff;
+  --accent-soft: #0b2a38;
+  --accent-strong: #7cecff;
+  --tutor: #ff3d81;
+  /* Panel background, faint lines and text. */
+  --paper: #0b1118;
+  --paper-edge: #2a3b47;
+  --ink: #dce8ee;
+  --ink-soft: #97adb9;
+  --good: #5fe88a;
+  --bad: #ff6b7a;
+  /* Green phosphor console: near-black with a green tint, text in shades of green. */
+  --term-bg: #07120b;
+  --term-fg: #43d96c;
+  --term-bright: #9dffb8;
+  --term-prompt: #5fe88a;
+  --term-dim: #3a9a58;
+  --term-line: #2f9d55;
+  --term-glow: 0 0 4px rgba(67, 217, 108, 0.35);
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  /* Narrow technical lettering for bars, titles and buttons; no font is downloaded. */
+  --tech: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--void);
+}
+
+/* ---------- panel frame ---------- */
+
+/* A border in the colour of the panel, with the bottom right corner cut. */
+.pane-console,
+.pane-topology,
+.pane-tutor {
+  --cut: 16px;
+  position: relative;
+  border: 1.5px solid var(--frame);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+/* The slanted stroke of the cut corner. */
+.pane-console::after,
+.pane-topology::after,
+.pane-tutor::after {
+  content: "";
+  position: absolute;
+  right: -1.5px;
+  bottom: -1.5px;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to bottom right, transparent calc(50% - 2.5px), var(--frame) calc(50% - 2px), var(--frame) 50%, transparent 50%);
+  pointer-events: none;
+}
+
+/* Name tag of a panel. */
+.pane-label,
+.pane-topology::before {
+  padding: 4px 12px 2px 8px;
+  line-height: 1.15;
+  background: var(--frame);
+  color: #04090c;
+  font-family: var(--tech);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 8px 18px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--signal);
+  color: var(--ink);
+  font-family: var(--tech);
+  flex: 0 0 auto;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.brand-mark {
+  color: var(--tutor);
+  font-size: 12px;
+  margin-right: 2px;
+}
+
+.tabs {
+  /* Zero basis: when space is short the tabs wrap inside their area and the buttons keep their place. */
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  border: 1px solid #4b606d;
+  letter-spacing: 0.03em;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover:not(.active):not(.locked) {
+  border-color: var(--signal);
+  color: #ffffff;
+}
+
+.tab.active {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 700;
+  cursor: default;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+.tab.done:not(.active) {
+  color: var(--good);
+}
+
+.tab.locked {
+  border-style: dashed;
+  border-color: #34444e;
+  color: #7f929d;
+  cursor: not-allowed;
+}
+
+.location {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  min-height: 20px;
+}
+
+.location-dots {
+  display: flex;
+  gap: 9px;
+  padding-left: 4px;
+}
+
+.location-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  border: 1.5px solid var(--ink-soft);
+}
+
+.location-dot:hover {
+  border-color: #ffffff;
+}
+
+.location-dot.solved {
+  background: var(--good);
+  border-color: var(--good);
+}
+
+.location-dot.locked {
+  border-style: dashed;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.location-dot.locked:hover {
+  border-color: var(--ink-soft);
+}
+
+.location-dot.current {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--signal);
+}
+
+/* ---------- layout ---------- */
+
+.layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 40%) 1fr;
+  gap: 8px;
+  padding: 8px;
+}
+
+.pane-console {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--term-bg);
+  --frame: var(--term-line);
+}
+
+.pane-right {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pane-topology {
+  flex: 1 1 52%;
+  min-height: 180px;
+  background:
+    linear-gradient(#14232f 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, #14232f 1px, transparent 1px) 0 0 / 20px 20px,
+    #0a1118;
+  --frame: #1aa9c2;
+  padding: 6px 10px;
+}
+
+.pane-tutor {
+  flex: 1 1 48%;
+  min-height: 0;
+  background: var(--paper);
+  --frame: #c9326a;
+  display: flex;
+  flex-direction: column;
+}
+
+.pane-topology::before {
+  content: attr(aria-label);
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* ---------- console ---------- */
+
+/* System selector: a thin bar over the console, which is what it affects. */
+.system-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 8px 5px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--term-line);
+}
+
+.system-switch {
+  display: inline-flex;
+  margin-top: 5px;
+  border: 1px solid var(--term-line);
+  overflow: hidden;
+}
+
+.system-option {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--tech);
+  cursor: pointer;
+}
+
+.system-option + .system-option {
+  border-left: 1px solid var(--term-line);
+}
+
+.system-option[aria-pressed="true"] {
+  background: var(--term-prompt);
+  color: #04120a;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* The switch clips its corners, so the focus ring goes inside the button. */
+.system-option:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.console {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.console-screen {
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--term-fg);
+  text-shadow: var(--term-glow);
+  /* Very faint scanlines; static (no flicker, no animation). */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(120, 255, 160, 0.035) 0,
+    rgba(120, 255, 160, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  cursor: text;
+}
+
+.console-screen ::selection {
+  background: rgba(67, 217, 108, 0.3);
+  text-shadow: none;
+}
+
+.console-out {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.console-out.echo {
+  color: var(--term-bright);
+}
+
+.console-out.note {
+  color: var(--term-dim);
+  margin-bottom: 8px;
+}
+
+.console-out .dim {
+  color: #777777;
+}
+
+.console-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.console-prompt {
+  color: var(--term-prompt);
+  white-space: pre;
+}
+
+.console-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--term-bright);
+  text-shadow: var(--term-glow);
+  font: inherit;
+  caret-color: var(--term-prompt);
+  padding: 0;
+}
+
+/* Commands tapped on the keypad: plain text that wraps, with a block cursor, instead of the input. */
+.console-draft {
+  display: none;
+}
+
+.touch-input .console-line {
+  display: block;
+}
+
+.touch-input .console-input {
+  display: none;
+}
+
+.touch-input .console-draft {
+  display: inline;
+  color: var(--term-bright);
+  word-break: break-word;
+}
+
+.touch-input .console-draft::after {
+  content: "\2588";
+  color: var(--term-prompt);
+}
+
+/* ---------- keypad (phones) ---------- */
+
+.keypad {
+  flex: 0 0 auto;
+  padding: 8px;
+  background: var(--paper);
+  border-top: 1px solid var(--term-line);
+}
+
+.keypad[hidden] {
+  display: none;
+}
+
+/* Fixed height: the buttons change on every tap and nothing else may move. Three rows and a half, so
+   a longer list visibly goes on. */
+.keypad-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 44px;
+  gap: 6px;
+  height: 172px;
+  overflow-y: auto;
+}
+
+.keypad-word {
+  padding: 0 4px;
+  border: 1px solid var(--term-line);
+  background: var(--term-bg);
+  color: var(--term-bright);
+  font-family: var(--mono);
+  font-size: 14px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.keypad-word.long {
+  grid-column: 1 / -1;
+}
+
+.keypad-word:active {
+  background: var(--term-line);
+}
+
+.keypad-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.keypad-actions .btn {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Windows mode: the console looks like cmd (light grey on black, no phosphor, no scanlines) and is
+   never narrower than a route table: tables keep their columns and the console scrolls sideways. */
+html[data-system="windows"] .pane-console {
+  --term-bg: #0c0c0c;
+  --term-fg: #cccccc;
+  --term-bright: #f2f2f2;
+  --term-prompt: #cccccc;
+  --term-dim: #8f8f8f;
+  --term-line: #8a8a8a;
+  --term-glow: none;
+  --mono: Consolas, "Cascadia Mono", "Lucida Console", "Liberation Mono", monospace;
+}
+
+html[data-system="windows"] .console-screen {
+  background-image: none;
+  color-scheme: dark;
+}
+
+/* Room for the 76 columns of a route table: a wider console and, below 1500px, smaller text. */
+@media (min-width: 801px) {
+  html[data-system="windows"] .layout {
+    grid-template-columns: max(40%, min(560px, 55%)) 1fr;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1499px) {
+  html[data-system="windows"] .console-screen {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1500px) {
+  html[data-system="windows"] .layout {
+    grid-template-columns: max(40%, 645px) 1fr;
+  }
+}
+
+html[data-system="windows"] .console-screen ::selection {
+  background: rgba(204, 204, 204, 0.3);
+}
+
+/* The welcome note is the game talking, not a program: it still wraps. */
+html[data-system="windows"] .console-out:not(.note) {
+  min-width: 76ch;
+  word-break: normal;
+}
+
+/* ---------- topology ---------- */
+
+/* Neon on black. Each kind of machine has its own outline (js/ui/figures.js) and its own colour. */
+.pane-topology {
+  --net-bg: #0a1118;
+  --net-text: #e3f1f7;
+  --net-dim: #93b2c2;
+  --net-terminal: #43d96c;
+  --net-router: #22e0ff;
+  --net-server: #ffb000;
+  --net-corporate: #ff4055;
+  --net-packet: #ff3d81;
+  --net-reply: #ffe14d;
+  --net-unknown: #4d6370;
+}
+
+.topo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.segment-bar {
+  stroke: #3f5b6d;
+  stroke-width: 7;
+}
+
+.segment-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--net-text);
+  paint-order: stroke;
+  stroke: var(--net-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.link-line {
+  stroke: #4f6f82;
+  stroke-width: 2;
+}
+
+.link-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--net-dim);
+  paint-order: stroke;
+  stroke: var(--net-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.link-label.link-ip {
+  fill: var(--net-text);
+}
+
+/* A machine not discovered yet, as on the colony map: a dashed "???" box, dashed cables and a dimmed segment. */
+.link-line.unknown {
+  stroke: var(--net-unknown);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.segment-bar.unknown {
+  stroke: var(--net-unknown);
+  stroke-dasharray: 10 6;
+  opacity: 0.6;
+}
+
+/* Filled, so the cables do not cross the box. */
+.unknown-box {
+  fill: var(--net-bg);
+  stroke: var(--net-unknown);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+
+.unknown-mark,
+.unknown-caption {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--net-dim);
+}
+
+.unknown-caption {
+  paint-order: stroke;
+  stroke: var(--net-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.host {
+  --neon: var(--net-server);
+  --neon-fill: #2b2008;
+}
+
+.host.shape-terminal {
+  --neon: var(--net-terminal);
+  --neon-fill: #123420;
+}
+
+.host.shape-corporate {
+  --neon: var(--net-corporate);
+  --neon-fill: #2b0a10;
+}
+
+/* Also a server that has started to forward packets. */
+.host.router {
+  --neon: var(--net-router);
+  --neon-fill: #0b2a38;
+}
+
+.figure path {
+  fill: none;
+  stroke: var(--neon);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.figure .figure-body {
+  fill: var(--neon-fill);
+  stroke-width: 2.2;
+}
+
+.figure .figure-screen {
+  fill: #07120b;
+  stroke-width: 1.2;
+}
+
+.figure .figure-detail {
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+
+.figure .figure-mark {
+  stroke-width: 2.4;
+}
+
+.figure .figure-antennas {
+  stroke-width: 4;
+}
+
+.shape-router .figure .figure-lights {
+  stroke-width: 5;
+}
+
+.figure .figure-keys {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linecap: butt;
+}
+
+.figure .figure-lights {
+  stroke: var(--net-packet);
+  stroke-width: 3;
+}
+
+.figure .figure-eye {
+  fill: var(--neon);
+}
+
+.figure .figure-pupil {
+  stroke: var(--neon-fill);
+  stroke-width: 4;
+}
+
+.host:not(.router) .figure-wings {
+  display: none;
+}
+
+/* A router that does not forward packets. */
+.host.shape-router:not(.router) {
+  --neon: #7d95a3;
+  --neon-fill: #17222b;
+}
+
+.host.shape-router:not(.router) .figure-traffic {
+  opacity: 0.35;
+}
+
+.figure .figure-focus {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.host:not(.console-host) .figure-focus,
+.host:not(.console-host) .console-caption,
+.host.console-host .host-kind {
+  display: none;
+}
+
+.host.hit .figure {
+  filter: drop-shadow(0 0 5px var(--neon));
+}
+
+.host.hit .figure-body {
+  fill: #14663a;
+  stroke: #9dffb8;
+  stroke-width: 3.5;
+}
+
+.host-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--net-text);
+}
+
+.host-kind,
+.console-caption {
+  font-family: var(--sans);
+  font-size: 11px;
+  fill: var(--neon);
+}
+
+.console-caption {
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+.packet {
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.packet.request {
+  fill: var(--net-packet);
+  filter: drop-shadow(0 0 5px var(--net-packet));
+}
+
+.packet.reply {
+  fill: var(--net-reply);
+  filter: drop-shadow(0 0 5px var(--net-reply));
+}
+
+/* TTL left to a packet caught in a routing loop. */
+.ttl-counter rect {
+  fill: var(--net-bg);
+  stroke: var(--net-packet);
+  stroke-width: 1.5;
+}
+
+.ttl-counter text {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--net-text);
+}
+
+.failure-pill {
+  fill: #3a0a12;
+  stroke: var(--net-corporate);
+  stroke-width: 1.5;
+}
+
+.failure-cross {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #ff8a97;
+}
+
+.failure-text {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  fill: #ffd3d8;
+}
+
+/* Hop number of a machine that answered traceroute or tracert. */
+.hop-badge circle {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.hop-badge text {
+  font-family: var(--sans);
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Which way a machine would send a packet (ip route get): an answer read from its table, so nothing moves. */
+.lookup-pill {
+  fill: #2a2606;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+
+.lookup-text {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  fill: #fff7b0;
+}
+
+.lookup-arrow {
+  stroke: var(--signal);
+  stroke-width: 3.5;
+}
+
+.lookup-head {
+  fill: var(--signal);
+}
+
+/* Phone controls of the diagram: see "one screen" at the end. */
+.topo-fold,
+.topo-zoom,
+.menu-button,
+.label-short {
+  display: none;
+}
+
+.topo-drawing {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- tutor ---------- */
+
+.tutor-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px 6px;
+  border-bottom: 1px solid var(--paper-edge);
+  flex: 0 0 auto;
+}
+
+.tutor-title {
+  margin: 0;
+  font-family: var(--tech);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: #ff7fab;
+}
+
+.tutor-meta {
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Pending task of the story, always in sight under the head. */
+.tutor-task {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 18px;
+  background: #171308;
+  border-bottom: 1px solid var(--paper-edge);
+  color: #ffd166;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.tutor-task[hidden] {
+  display: none;
+}
+
+.tutor-task-state {
+  color: #ff8787;
+  text-align: right;
+}
+
+.tutor-task:not(.done) .tutor-task-state {
+  animation: task-blink 1.6s ease-in-out infinite;
+}
+
+.tutor-task.done,
+.tutor-task.done .tutor-task-state {
+  color: #69db7c;
+}
+
+.task-result {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--good);
+}
+
+.task-result li {
+  padding: 2px 0;
+  animation: task-appear 0.5s ease-out both;
+  animation-delay: calc(var(--step) * 1.8s);
+}
+
+/* The lesson that closes the card after the recovered log. */
+.card-log + .card-body {
+  margin-top: 12px;
+}
+
+@keyframes task-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes task-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-task .tutor-task-state,
+  .task-result li {
+    animation: none !important;
+  }
+}
+
+.tutor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 18px;
+}
+
+.tutor-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--paper-edge);
+  background: #0f1821;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-family: var(--tech);
+  font-size: 17px;
+  color: var(--accent-strong);
+}
+
+.card-body {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.card-body p {
+  margin: 0 0 9px;
+}
+
+.card-body ul {
+  margin: 0 0 9px;
+  padding-left: 22px;
+}
+
+.card-body code,
+.hint code,
+.goal-text code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: #12232e;
+  border: 1px solid #2c4655;
+  border-radius: 2px;
+  color: var(--accent-strong);
+  padding: 0 4px;
+}
+
+.card-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.card-count {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.card-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--signal);
+}
+
+.card-warning {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--signal);
+}
+
+.card-warning p {
+  margin: 0;
+}
+
+.card-warning .card-pager {
+  justify-content: flex-end;
+}
+
+.card-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.card-stats {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+
+.card-win .card-title {
+  color: var(--good);
+}
+
+.goal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.goal {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  font-size: 14.5px;
+}
+
+.goal-tick {
+  flex: 0 0 18px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.goal.met .goal-tick {
+  color: var(--good);
+}
+
+.goal.met .goal-text {
+  color: var(--good);
+}
+
+.card-table {
+  border-collapse: collapse;
+  margin: 6px 0 10px;
+  font-size: 13.5px;
+}
+
+.card-table th,
+.card-table td {
+  border: 1px solid var(--paper-edge);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.card-table th {
+  background: var(--accent-soft);
+}
+
+/* An address over its mask, each number with its bits; the network part and the machine part in their own colour. */
+.mask-table td {
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.mask-table tr:first-child td {
+  border: 0;
+}
+
+.mask-table small {
+  display: block;
+  font-size: 11px;
+}
+
+.mask-table .mask-net {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  text-align: center;
+}
+
+.mask-table .mask-host {
+  background: #2b2008;
+  color: #ffc94d;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .mask-table th,
+  .mask-table td {
+    padding: 3px 4px;
+    font-size: 12px;
+  }
+
+  .mask-table small {
+    font-size: 10px;
+  }
+}
+
+/* Mask control: slider, and the bits of each address split in network and host part. */
+.mask-lab {
+  margin: 10px 0 0;
+}
+
+/* The addresses are compared with each other, so both must be in sight: the diagram gives way to the control. */
+.pane-right:has(.mask-lab) .pane-topology {
+  flex: 0 0 180px;
+}
+
+.pane-right:has(.mask-lab) .pane-tutor {
+  flex: 1 1 0;
+}
+
+.mask-lab-head,
+.mask-lab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.mask-lab-label {
+  display: block;
+}
+
+.mask-lab-value {
+  font-family: var(--mono);
+  color: var(--accent-strong);
+}
+
+.mask-lab-slider {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 2px 0 0;
+  accent-color: var(--accent-strong);
+  cursor: pointer;
+}
+
+.mask-lab-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.mask-lab-item {
+  margin-top: 10px;
+}
+
+.mask-lab-host,
+.mask-lab-range {
+  font-size: 13px;
+}
+
+.mask-lab-host {
+  font-family: var(--mono);
+}
+
+.mask-lab-bits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 3px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.mask-lab-byte {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.mask-lab-number {
+  grid-column: 1 / -1;
+}
+
+.mask-lab-bit {
+  background: #2b2008;
+  color: #ffc94d;
+}
+
+.mask-lab-bit.net {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.mask-lab-verdict {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.mask-aid {
+  margin-top: 10px;
+}
+
+.mask-aid summary {
+  padding: 4px 0;
+  color: var(--accent-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bit-table td {
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.goal-subtitle {
+  margin: 10px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.goal.constraint.broken .goal-tick,
+.goal.constraint.broken .goal-text {
+  color: var(--bad);
+}
+
+.hint {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid #ffb000;
+  background: #211a08;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.load-error {
+  margin: 18px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--bad);
+  background: #2b0a10;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  font-family: var(--tech);
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+  padding: 6px 14px;
+  border: 1px solid #56707f;
+  background: #13202a;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #fff79a;
+  border-color: #fff79a;
+  color: var(--signal-ink);
+}
+
+.btn:focus-visible,
+.tab:focus-visible,
+.topbar-btn:focus-visible,
+.location-dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+/* Story: top-bar button, opening transmission overlay and recovered log in the outro card. */
+.topbar-btn {
+  font: inherit;
+  font-size: 13px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  cursor: pointer;
+}
+
+.topbar-btn:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+/* Sound switch: a speaker with waves when it is on, crossed out when it is off. */
+.sound-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 8px;
+}
+
+.sound-button[aria-pressed="false"] {
+  border-color: #4b606d;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.sound-icon {
+  display: block;
+  width: 20px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound-speaker {
+  fill: currentColor;
+}
+
+.sound-button[aria-pressed="false"] .sound-waves,
+.sound-button[aria-pressed="true"] .sound-muted {
+  display: none;
+}
+
+/* Language switch: flag of the language it leads to, plus its code. */
+.lang-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lang-flag {
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+
+html[lang="es"] .flag-es,
+html[lang="en"] .flag-uk {
+  display: none;
+}
+
+/* The arrival at the colony: the text goes top left, over the dark wall, clear of the ship and the carrier. */
+.story-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: clamp(16px, 4vh, 48px) clamp(24px, 4vw, 80px);
+  background:
+    linear-gradient(90deg, rgba(2, 4, 6, 0.7), rgba(2, 4, 6, 0) 60%),
+    url("../img/story-hangar.webp") right center / cover no-repeat,
+    #020406;
+}
+
+.story {
+  max-width: min(520px, 46vw);
+  width: 100%;
+  padding: 24px 28px;
+  border: 1.5px solid var(--term-line);
+  border-top: 4px solid var(--signal);
+  background: color-mix(in srgb, var(--term-bg) 82%, transparent);
+  color: var(--term-fg);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.story-header {
+  margin: 0 0 16px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.story-text {
+  margin: 0 0 12px;
+}
+
+.story-signature {
+  margin: 16px 0 0;
+  color: var(--term-dim);
+  font-style: italic;
+}
+
+.story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.story-hide {
+  color: var(--term-dim);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Heading of a log, in the victory card and in the map: a solid bar across the top of its box. */
+.log-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 14px;
+  margin: -10px -12px 10px;
+  padding: 6px 12px;
+  background: var(--term-prompt);
+  color: #04120a;
+  font-family: var(--tech);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.log-head-origin {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.card-log {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--term-line);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.card-log-title {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.card-log-text {
+  margin: 0;
+}
+
+/* Fold toggle of the tutor head: only shown on narrow screens (see the media query below). */
+.tutor-toggle {
+  display: none;
+}
+
+/* ---------- narrow screens (phones) ----------
+   The page scrolls instead of fitting the viewport: tutor on top (foldable to its head line),
+   console below, then the topology at a readable fixed size that scrolls sideways.
+   Keep the breakpoint in sync with the matchMedia query in js/ui/tutor.js. */
+@media (max-width: 800px) {
+  html,
+  body {
+    height: auto;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  .topbar {
+    padding: 6px 10px;
+    gap: 6px 10px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+  }
+
+  .topbar-btn {
+    margin-left: 0;
+  }
+
+  .location {
+    font-size: 13px;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane-right {
+    display: contents;
+  }
+
+  .pane-tutor {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .pane-console {
+    order: 2;
+    height: 55dvh;
+  }
+
+  .pane-topology {
+    order: 3;
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow-x: auto;
+    padding-top: 22px;
+    clip-path: none;
+  }
+
+  /* This panel scrolls sideways: its corner would travel with the drawing. */
+  .pane-topology::after {
+    display: none;
+  }
+
+  .pane-topology .topo-svg {
+    width: 600px;
+    height: 316px;
+  }
+
+  .tutor-head {
+    cursor: pointer;
+    align-items: center;
+    padding: 10px 14px;
+    user-select: none;
+  }
+
+  .tutor-toggle {
+    display: inline;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .tutor-title {
+    flex: 1 1 auto;
+    font-size: 15px;
+  }
+
+  .tutor-body {
+    max-height: 45dvh;
+    padding: 10px 14px;
+  }
+
+  .tutor-actions {
+    padding: 8px 14px;
+  }
+
+  .tutor.collapsed .tutor-body,
+  .tutor.collapsed .tutor-actions {
+    display: none;
+  }
+
+  .system-option {
+    padding: 5px 16px;
+  }
+
+  /* Upright screens: the ship on top, fading into the text at the bottom. */
+  .story-backdrop {
+    padding: 16px;
+    background:
+      linear-gradient(rgba(2, 4, 6, 0) 25%, #020406 50%),
+      url("../img/story-hangar.webp") 74% top / auto 50% no-repeat,
+      #020406;
+  }
+
+  .story {
+    max-width: none;
+    margin-top: auto;
+    padding: 18px 18px;
+    font-size: 13px;
+  }
+}
+
+/* Colony map overlay: hand-drawn map, revealed by solved levels, plus the diary of logs. */
+.map-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 4, 6, 0.86);
+}
+
+.map-panel {
+  width: 100%;
+  max-width: 940px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px 22px;
+  border: 1.5px solid #1aa9c2;
+  border-top: 4px solid var(--signal);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.map-title {
+  margin: 0;
+  font-family: var(--tech);
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  color: var(--signal);
+}
+
+.map-count {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.map-drawing {
+  margin-top: 10px;
+  overflow-x: auto;
+  background:
+    linear-gradient(#14232f 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, #14232f 1px, transparent 1px) 0 0 / 20px 20px,
+    #0a1118;
+  border: 1px solid var(--paper-edge);
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.map-line {
+  stroke: #5f7f91;
+  stroke-width: 1.2;
+}
+
+.map-line-segment {
+  stroke: #4a6b7e;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.map-line-main {
+  stroke: #1c9fb6;
+  stroke-width: 1.6;
+}
+
+.map-line-emergency {
+  stroke: #ff8a3d;
+  stroke-width: 1.6;
+}
+
+.map-line.unknown {
+  stroke: #3d505c;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+/* Machines that are switched off in the current level group, and their cables. */
+.map-line.down {
+  stroke: var(--bad);
+  opacity: 0.4;
+}
+
+.map-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.map-node rect {
+  rx: 2px;
+  fill: #2b2008;
+  stroke: #ffb000;
+  stroke-width: 1.4;
+}
+
+.map-node.map-router rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.map-node.map-console rect {
+  fill: #123420;
+  stroke: var(--good);
+  stroke-width: 2;
+}
+
+/* The machines of the corporation. */
+.map-node[data-host^="hk-nodo"]:not(.unknown) rect {
+  fill: #2b0a10;
+  stroke: #ff4055;
+}
+
+.map-node.down rect {
+  fill: #2b0a10;
+  stroke: var(--bad);
+  stroke-width: 2;
+  /* Dashed, so it is not mistaken for the machine of the corporation. */
+  stroke-dasharray: 7 4;
+}
+
+.map-node.down .map-node-detail {
+  fill: var(--bad);
+}
+
+.map-node.unknown rect {
+  fill: transparent;
+  stroke: #4d6370;
+  stroke-dasharray: 4 3;
+}
+
+.map-node.known {
+  cursor: pointer;
+}
+
+.map-node.known:hover rect,
+.map-node.known:focus rect {
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.map-node.selected rect {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.map-node:focus {
+  outline: none;
+}
+
+.map-node-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.map-node-detail {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+.map-log {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--term-line);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.map-log-text,
+.map-log-empty {
+  margin: 0;
+}
+
+.map-log-empty {
+  color: var(--term-dim);
+}
+
+.map-about {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+}
+
+.map-about:not(:last-child) {
+  /* The heading of the log reaches the edges of the box with negative margins. */
+  margin-bottom: 20px;
+}
+
+.map-tip-name {
+  display: block;
+  color: var(--signal);
+}
+
+/* Description of a machine, next to it while the pointer or the keyboard focus is on it. */
+.map-tip {
+  position: fixed;
+  z-index: 1;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 8px 11px;
+  border: 1px solid var(--signal);
+  background: #101922;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Same colours as the machines and cables of the drawing. */
+.map-swatch {
+  width: 20px;
+  height: 13px;
+  border: 1.5px solid #ffb000;
+  background: #2b2008;
+}
+
+.map-swatch-console {
+  border-color: var(--good);
+  background: #123420;
+}
+
+.map-swatch-router {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.map-swatch-corporate {
+  border-color: #ff4055;
+  background: #2b0a10;
+}
+
+.map-swatch-down {
+  border: 1.5px dashed var(--bad);
+  background: #2b0a10;
+}
+
+.map-swatch-emergency {
+  height: 0;
+  border: 0;
+  border-top: 2px solid #ff8a3d;
+}
+
+.map-swatch-unknown {
+  border: 1.5px dashed #4d6370;
+  background: transparent;
+}
+
+.map-diary {
+  margin-top: 16px;
+}
+
+.map-diary-title {
+  margin: 0 0 6px;
+  font-family: var(--tech);
+  font-size: 16px;
+  color: var(--accent-strong);
+}
+
+.map-diary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--paper-edge);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.map-diary-item,
+.map-diary-missing {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.map-diary-source {
+  font-family: var(--mono);
+  color: var(--term-fg);
+}
+
+.map-diary-missing {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.map-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+@media (max-width: 800px) {
+  .map-backdrop {
+    padding: 8px;
+  }
+
+  .map-panel {
+    padding: 14px;
+  }
+}
+
+.topbar-btn + .topbar-btn {
+  margin-left: 0;
+}
+
+/* Narrow windows: tighter tabs, so they still fit in one row next to the buttons. */
+@media (min-width: 801px) and (max-width: 1100px) {
+  .topbar {
+    column-gap: 10px;
+  }
+
+  .tabs {
+    gap: 4px;
+  }
+
+  .tab {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+
+  .topbar-btn {
+    padding: 4px 8px;
+  }
+}
+
+/* Phones: brand and top-bar buttons share the first row, so the level tabs get a row of their own. */
+@media (max-width: 480px) {
+  .topbar {
+    column-gap: 6px;
+  }
+
+  .topbar-btn {
+    padding: 4px 7px;
+  }
+
+  /* The flag alone is enough. */
+  .lang-button span {
+    display: none;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .tabs {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .location {
+    order: 2;
+  }
+}
+
+/* What the usage statistics count, under the whole game. */
+.stats-notice {
+  flex: 0 0 auto;
+  padding: 4px 18px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.stats-notice a {
+  color: inherit;
+}
+
+/* ---------- one screen (phones with the keypad) ----------
+   Nothing is typed, so there is no on-screen keyboard and the game fits without scrolling the page:
+   location, goal, diagram, terminal and keypad. The class is set in js/main.js (applyInputMode). */
+
+.one-screen body {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.one-screen .topbar {
+  flex-wrap: nowrap;
+  padding: 4px 8px;
+}
+
+.one-screen .menu-button {
+  display: block;
+  order: -1;
+  min-width: 40px;
+  min-height: 32px;
+}
+
+.one-screen .location {
+  flex: 1 1 0;
+  min-width: 0;
+  order: -1;
+  justify-content: space-between;
+}
+
+.one-screen .location > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.one-screen.menu-open .topbar {
+  flex-wrap: wrap;
+}
+
+.one-screen.menu-open .location {
+  flex: 1 0 100%;
+  order: 2;
+}
+
+.one-screen.menu-open .brand {
+  flex: 1 0 auto;
+}
+
+.one-screen:not(.menu-open) .topbar > :not(.menu-button, .location),
+.one-screen:not(.menu-open) .system-bar,
+.one-screen:not(.menu-open) .stats-notice {
+  display: none;
+}
+
+/* Scrolls only when the screen is too short for everything, e.g. with the menu open. */
+.one-screen .layout {
+  gap: 5px;
+  padding: 5px;
+  overflow-y: auto;
+}
+
+/* The title is already in the location: the head of the goal keeps the progress and the buttons. */
+.one-screen .pane-tutor {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr);
+}
+
+.one-screen .tutor-title {
+  display: none;
+}
+
+.one-screen .tutor-head {
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 0;
+}
+
+.one-screen .tutor-actions {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px 5px 4px 0;
+  border-top: 0;
+  background: transparent;
+}
+
+.one-screen .tutor-actions .btn {
+  padding: 6px 6px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.one-screen .label-full {
+  display: none;
+}
+
+.one-screen .label-short {
+  display: inline;
+}
+
+.one-screen .tutor-task,
+.one-screen .tutor-body {
+  grid-column: 1 / -1;
+}
+
+.one-screen .tutor-task {
+  padding: 4px 10px;
+  border-top: 1px solid var(--paper-edge);
+}
+
+.one-screen .tutor-body {
+  max-height: none;
+  padding: 8px 12px;
+  border-top: 1px solid var(--paper-edge);
+}
+
+/* The way on is always in sight, however long the card is. */
+.one-screen .tutor-body > .card > .card-pager {
+  position: sticky;
+  bottom: -8px;
+  padding: 6px 0;
+  background: var(--paper);
+}
+
+/* The question before leaving scrolls into sight above those buttons, not behind them. */
+.one-screen .card-warning {
+  scroll-margin-bottom: 60px;
+}
+
+/* While playing: the goal takes little, and each button is where it is needed. */
+.one-screen .tutor[data-view="goal"] {
+  max-height: 26dvh;
+}
+
+.one-screen .tutor[data-view="goal"] .tutor-goal-button,
+.one-screen .tutor[data-view="goal"] .card-title,
+.one-screen .tutor[data-view="goal"] .card-note {
+  display: none;
+}
+
+.one-screen .tutor:not([data-view="goal"]) .tutor-actions .btn:not(.tutor-goal-button, .tutor-return) {
+  display: none;
+}
+
+/* On a visit to the Academia there is one button more, so they take a row of their own. */
+.one-screen .tutor[data-view="goal"]:has(.tutor-return:not([hidden])) .tutor-actions {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+/* While reading the introduction there is nothing to type: the card takes the room of the terminal. */
+.one-screen .tutor[data-view="intro"]:not(.collapsed) {
+  flex: 1 1 0;
+  min-height: 200px;
+}
+
+.one-screen .layout:has(.tutor[data-view="intro"]:not(.collapsed)) .pane-console,
+.one-screen .layout:has(.tutor:not(.collapsed) .mask-lab) .pane-console {
+  display: none;
+}
+
+/* Nor is there anything to type while the mask control is in use. */
+.one-screen .tutor[data-view="goal"]:not(.collapsed):has(.mask-lab) {
+  flex: 1 1 0;
+  max-height: none;
+}
+
+/* Result of a solved level (js/ui/result.js): from the top, as tall as its card. The backdrop is light,
+   so the last answer of the terminal can still be read under a short card. */
+.result-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  height: 100dvh;
+  padding: 8px;
+  background: rgba(2, 4, 6, 0.45);
+}
+
+.result {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 14px 14px 0;
+  border: 1.5px solid #c9326a;
+  border-top: 4px solid var(--good);
+  outline: 0;
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+
+/* The way on is always in sight, however long the card is. */
+.result .card-pager {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--paper-edge);
+  background: var(--paper);
+}
+
+.result .card-pager .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+.goal-result {
+  margin-bottom: 8px;
+}
+
+.one-screen .pane-topology {
+  order: 2;
+  padding: 0;
+  overflow: hidden;
+}
+
+.one-screen .pane-topology::before {
+  display: none;
+}
+
+.one-screen .topo-fold,
+.one-screen .topo-zoom:not([hidden]) {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 0;
+  background: #0f2a35;
+  color: #7fe6f7;
+  font-family: var(--tech);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.one-screen .topo-fold {
+  left: 0;
+}
+
+.one-screen .topo-zoom {
+  right: 0;
+}
+
+.one-screen .topo-drawing {
+  height: auto;
+  padding-top: 26px;
+}
+
+.one-screen .pane-topology .topo-svg {
+  width: 100%;
+  height: auto;
+  max-height: 21dvh;
+}
+
+/* Fitted to the width the drawing is small: larger addresses, and no interface names. */
+.one-screen .pane-topology:not(.enlarged) .link-label:not(.link-ip),
+.one-screen .pane-topology:not(.enlarged) .host-kind {
+  display: none;
+}
+
+.one-screen .pane-topology:not(.enlarged) .segment-label,
+.one-screen .pane-topology:not(.enlarged) .host-name {
+  font-size: 17px;
+}
+
+.one-screen .enlarged .topo-drawing {
+  height: calc(21dvh + 26px);
+  overflow: auto;
+  cursor: grab;
+  user-select: none;
+}
+
+.one-screen .enlarged .topo-svg {
+  max-height: none;
+}
+
+.one-screen .pane-topology:not(.enlarged) .link-ip,
+.one-screen .pane-topology:not(.enlarged) .console-caption {
+  font-size: 15px;
+}
+
+.one-screen .link-ip.lowered {
+  transform: translateY(23px);
+}
+
+.one-screen .folded {
+  height: 28px;
+}
+
+.one-screen .folded .topo-drawing {
+  display: none;
+}
+
+.one-screen .pane-console {
+  order: 3;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 255px;
+}
+
+.one-screen .console-screen {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* Two rows and a half of words, and the actions under them. */
+.one-screen .keypad {
+  padding: 6px;
+}
+
+.one-screen .keypad-choices {
+  grid-auto-rows: 40px;
+  height: 110px;
+}
+
+.one-screen .keypad-actions {
+  margin-top: 6px;
+}
+
+.one-screen .keypad-actions .btn {
+  min-height: 40px;
+}
+
+/* ---------- phone held sideways ---------- */
+
+.rotate-notice {
+  display: none;
+}
+
+/* The minimum width leaves out an upright phone made short by its keyboard; the maximum, the tablets. */
+@media (pointer: coarse) and (min-width: 540px) and (max-width: 1000px) and (max-height: 500px) {
+  .rotate-notice:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    text-align: center;
+  }
+}
+
+.rotate-notice p {
+  margin: 0;
+}
+
+.rotate-notice .rotate-title {
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.rotate-notice .btn {
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+.rotate-icon {
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
