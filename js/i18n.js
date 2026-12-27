@@ -25,7 +25,9 @@ const STRINGS = {
     'language.code': 'EN',
     'language.switch': 'Switch to English',
 
-    'footer.prequel': 'Esta historia empieza en',
+    'prequel.part': '1.ª parte:',
+    'prequel.story': '¿No has jugado a la primera parte?',
+    'prequel.play': 'Empieza por netlab ↗',
     'topbar.clock': 'Tiempo del reto',
     'topbar.music': 'Música',
     'topbar.fx': 'Efectos de sonido',
@@ -354,7 +356,9 @@ const STRINGS = {
     'language.code': 'ES',
     'language.switch': 'Cambiar a español',
 
-    'footer.prequel': 'This story starts in',
+    'prequel.part': 'Part 1:',
+    'prequel.story': 'Have you not played the first part?',
+    'prequel.play': 'Start with netlab ↗',
     'topbar.clock': 'Time of the challenge',
     'topbar.music': 'Music',
     'topbar.fx': 'Sound effects',

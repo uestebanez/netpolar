@@ -6,6 +6,9 @@
 
 import { t } from '../i18n.js';
 
+/** First part of the story. */
+const PREQUEL_URL = 'https://netlab.estebanez.me';
+
 /**
  * Story text, as stored in levels/story.json.
  * @typedef {Object} Story
@@ -30,6 +33,16 @@ export function showStory(story, options) {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', t('story.label'));
+
+  const prequel = document.createElement('a');
+  prequel.className = 'story-prequel';
+  prequel.href = PREQUEL_URL;
+  prequel.target = '_blank';
+  prequel.rel = 'noopener';
+  const play = document.createElement('strong');
+  play.textContent = t('prequel.play');
+  prequel.append(t('prequel.story'), ' ', play);
+  dialog.append(prequel);
 
   const header = document.createElement('p');
   header.className = 'story-header';
