@@ -4,8 +4,8 @@
  * @module player
  */
 
-/** Address of the server (server/worker.js). It is null until there is one on the internet. */
-const PUBLIC_SERVER = null;
+/** Address of the server (server/worker.js), which is not the one that gives the page. */
+const PUBLIC_SERVER = 'https://netpolar.netpolar.workers.dev';
 const LOCAL_SERVER = 'http://localhost:8002';
 const SERVER = ['localhost', '127.0.0.1'].includes(window.location.hostname) ? LOCAL_SERVER : PUBLIC_SERVER;
 const NAME_KEY = 'netpolar.playerName.v1';
@@ -40,9 +40,6 @@ async function send(path, body) {
   let response;
   let content;
   try {
-    if (SERVER === null) {
-      throw new Error('There is no server yet');
-    }
     // keepalive: the request ends even if the page is closed meanwhile.
     const options = body === undefined ? {} : { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
     response = await fetch(SERVER + path, options);

@@ -4,8 +4,8 @@
   "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
-  // The id is a placeholder until the database is created; the local server does not need it.
-  "d1_databases": [{ "binding": "DB", "database_name": "netpolar", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  // The database is in the European Union. Its id is not a secret: it is useless without the account.
+  "d1_databases": [{ "binding": "DB", "database_name": "netpolar", "database_id": "9cf29bc7-372b-470d-bd86-ba7e0450edd9" }],
   // Requests per minute with the name of one player, so that nobody can try passwords without end.
   "ratelimits": [{ "name": "PLAYER_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
 }

@@ -13,10 +13,10 @@ what is a draft and what is open.
 | Name | `netpolar`. `netrunner` and `netbreak` were dropped: other hacking games already use them. A quick web search found no game or program called netpolar; trademarks were not checked. |
 | Repository | A new one, separate from netlab, which is finished and publishes from its `main` branch. |
 | Shared code | Starts as a copy of netlab's code, without its levels. No submodule for now: the shared part (engine, shell) is what changes most. To be reconsidered if the same fixes keep being made twice. |
-| Web address | `netpolar.estebanez.me` (planned). |
+| Web address | `netpolar.estebanez.me`: a CNAME record in DreamHost that points to GitHub Pages. |
 | Player data | Own prefix for the saved data instead of `netlab.`, and a GoatCounter site of its own. |
 | Link with netlab | netpolar links to netlab, at the start of the story and in the top bar. netlab is not touched any more, so whether its ending links here is open. |
-| Publishing | The repository is private and there is no website yet. Nothing is published until Unai says so. |
+| Publishing | The repository is public and GitHub Pages publishes the `main` branch: whatever is pushed is online in minutes, so Unai is asked before pushing. |
 | Usage statistics | GoatCounter, like netlab: visits and challenges started and solved, without cookies (`js/stats.js`). It has a site of its own, `netpolar.goatcounter.com`. Copies on a development computer send nothing. |
 | Player | Has just learnt the basics of networks: no big jumps. One new idea per level. |
 | Realism | As close as possible to what the player will find in the real world. |
@@ -63,11 +63,13 @@ Decided by Unai on 2026-12-27: the simplest design that lets players go on where
 - When the progress cannot be saved, the button of the player shows a warning and the game keeps trying.
 
 `js/player.js` talks to the server. The server (`server/worker.js`, two tables in `server/schema.sql`) is written for Cloudflare Workers and
-D1, which is SQLite. The game itself would stay in GitHub Pages, like netlab. Supabase was left out because its free projects are paused
+D1, which is SQLite. The game itself stays in GitHub Pages, like netlab. Supabase was left out because its free projects are paused
 after a week with little activity, and a file in the repository because writing to it needs a key that every player would see.
 
-**Nothing is deployed yet.** To do it, Unai creates the Cloudflare account, the database is created in the EU, which cannot be changed later
-(`npx wrangler d1 create netpolar --jurisdiction=eu`), and its id goes to `wrangler.jsonc` and the address of the server to `PUBLIC_SERVER`.
+The server runs at `https://netpolar.netpolar.workers.dev`, in the Cloudflare account of Unai, with the free plan. The database is restricted to
+the EU, which cannot be changed later. A change in `server/worker.js` is published with `npx wrangler deploy`, apart from the game.
+
+The limit of attempts per player name (30 per minute) is approximate: Cloudflare takes some seconds to count, so a burst gets through.
 
 ## Levels
 
@@ -237,6 +239,5 @@ A short card, the first time each tool appears, says how to get it on a real com
 3. Level 6.
 4. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
 5. Whether there is an Academy, or each level explains its own tools. The sketch has none.
-6. The Cloudflare account and the address of the server.
-7. How long each countdown lasts, and which challenges have one.
-8. English texts: the language button is hidden until the Spanish ones are approved.
+6. How long each countdown lasts, and which challenges have one.
+7. English texts: the language button is hidden until the Spanish ones are approved.
