@@ -1,15 +1,11 @@
 {
-  // Server of the game: it serves the page and keeps the players and their times. See docs/DESIGN.md.
+  // Keeps the players and their best times. The game itself is published apart. See docs/DESIGN.md.
   "name": "netpolar",
   "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
-  // .assetsignore says which files are public.
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // The id is a placeholder until the database is created; the local server does not need it.
   "d1_databases": [{ "binding": "DB", "database_name": "netpolar", "database_id": "00000000-0000-0000-0000-000000000000" }],
-  "ratelimits": [
-    { "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
-    { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
-  ]
+  // Requests per minute with the name of one player, so that nobody can try passwords without end.
+  "ratelimits": [{ "name": "PLAYER_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
 }

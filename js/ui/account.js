@@ -1,14 +1,28 @@
 /**
- * Window of the player: log in, create a player, log out and delete it.
+ * Windows of the player: the one that lets them in before playing, and the one to leave or delete the player.
  * @module ui/account
  */
 
 import { t } from '../i18n.js';
-import { NAME_LENGTH } from '../hall-of-fame.js';
-import { HallError, createUser, logIn, logOut, deleteUser } from '../shared-hall.js';
+import { NAME_LENGTH, PlayerError, playerName, lastName, logIn, createPlayer, deletePlayer } from '../player.js';
 import { showDialog } from './dialog.js';
 
-const PASSWORD_LENGTH = 10;
+const PASSWORD_LENGTH = 6;
+/** Errors with a text of their own. */
+const KNOWN_ERRORS = ['bad-name', 'name-taken', 'wrong-login', 'too-many', 'no-server'];
+
+/**
+ * Creates a paragraph.
+ * @param {string} className - Class.
+ * @param {string} text - Text.
+ * @returns {HTMLElement} The paragraph.
+ */
+function createText(className, text) {
+  const paragraph = document.createElement('p');
+  paragraph.className = className;
+  paragraph.textContent = text;
+  return paragraph;
+}
 
 /**
  * Creates a button.
@@ -19,7 +33,7 @@ const PASSWORD_LENGTH = 10;
 function createButton(label, type) {
   const button = document.createElement('button');
   button.type = type;
-  button.className = 'btn';
+  button.className = type === 'submit' ? 'btn btn-primary' : 'btn';
   button.textContent = label;
   return button;
 }
@@ -34,93 +48,122 @@ function createField(label, properties) {
   const field = document.createElement('label');
   field.className = 'account-field';
   const input = document.createElement('input');
-  Object.assign(input, { spellcheck: false, required: true, ...properties });
+  Object.assign(input, { spellcheck: false, required: true, autocapitalize: 'none', ...properties });
   field.append(label, input);
   return { field, input };
 }
 
 /**
- * Shows the window.
- * @param {string|null} user - Player logged in, or null.
- * @param {function(boolean): void} onClose - Called when the window closes; true when the player changed.
+ * Runs an action with the buttons blocked, and says what went wrong if it fails.
+ * @param {HTMLElement} buttons - Box with the buttons.
+ * @param {HTMLElement} message - Where to say it.
+ * @param {function(): Promise<void>} action - Action.
+ * @returns {Promise<boolean>} True when it went well.
+ */
+async function run(buttons, message, action) {
+  const all = [...buttons.children];
+  all.forEach((button) => (button.disabled = true));
+  message.textContent = t('account.wait');
+  try {
+    await action();
+    return true;
+  } catch (error) {
+    const code = error instanceof PlayerError && KNOWN_ERRORS.includes(error.message) ? error.message : 'failed';
+    message.textContent = t(`account.${code}`);
+    all.forEach((button) => (button.disabled = false));
+    return false;
+  }
+}
+
+/**
+ * Shows the window that lets the player in.
+ * @param {{isStart: boolean, onClose: function(): void}} options - isStart: true when it opens before playing, over the picture of the
+ *   story; onClose: called when it closes, with the player already in or as a guest.
  * @returns {void}
  */
-export function showAccount(user, onClose) {
-  let changed = false;
+export function showLogin({ isStart, onClose }) {
   const form = document.createElement('form');
-  const message = document.createElement('p');
-  message.className = 'account-message';
-  message.setAttribute('role', 'alert');
+  const name = createField(t('account.name'), {
+    type: 'text',
+    name: 'username',
+    autocomplete: 'username',
+    minLength: 3,
+    maxLength: NAME_LENGTH,
+    value: lastName(),
+  });
+  const password = createField(t('account.password'), {
+    type: 'password',
+    name: 'password',
+    autocomplete: 'current-password',
+    minLength: PASSWORD_LENGTH,
+  });
+  const enter = createButton(t('account.logIn'), 'submit');
+  const create = createButton(t('account.create'), 'button');
   const buttons = document.createElement('div');
   buttons.className = 'account-buttons';
-  let close = () => {};
+  buttons.append(enter, create);
+  const message = createText('account-message', '');
+  message.setAttribute('role', 'alert');
+  form.append(createText('account-intro', t('account.intro')), name.field, password.field, buttons, message, createText('hall-note', t('account.privacy')));
+
+  const close = showDialog({
+    kind: isStart ? 'login login-start' : 'login',
+    title: isStart ? 'netpolar' : t('account.logIn'),
+    content: form,
+    buttonLabel: t(isStart ? 'account.guest' : 'story.close'),
+    isQuiet: true,
+    focus: name.input.value === '' ? name.input : password.input,
+    onClose,
+  });
 
   /**
-   * Runs an action with the buttons blocked and closes the window, or says what went wrong.
-   * @param {function(): Promise<void>} action - Action.
+   * Lets the player in and closes the window.
+   * @param {function(string, string): Promise<void>} action - Way in.
    * @returns {Promise<void>} Resolves when it ends.
    */
-  async function run(action) {
-    const all = [...buttons.children];
-    all.forEach((button) => (button.disabled = true));
-    message.textContent = t('account.wait');
-    try {
-      await action();
-      changed = true;
+  async function letIn(action) {
+    if (await run(buttons, message, () => action(name.input.value, password.input.value))) {
       close();
-    } catch (error) {
-      const code = error instanceof HallError ? error.message : 'failed';
-      const known = ['bad-name', 'name-taken', 'wrong-login', 'too-many', 'no-server'];
-      message.textContent = t(`account.${known.includes(code) ? code : 'failed'}`);
-      all.forEach((button) => (button.disabled = false));
     }
   }
 
-  const note = document.createElement('p');
-  note.className = 'hall-note';
-  let focus;
-  if (user === null) {
-    const name = createField(t('account.name'), { type: 'text', name: 'username', autocomplete: 'username', minLength: 3, maxLength: NAME_LENGTH });
-    const password = createField(t('account.password'), {
-      type: 'password',
-      name: 'password',
-      autocomplete: 'current-password',
-      minLength: PASSWORD_LENGTH,
-    });
-    const enter = createButton(t('account.logIn'), 'submit');
-    const create = createButton(t('account.create'), 'button');
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      run(() => logIn(name.input.value, password.input.value));
-    });
-    create.addEventListener('click', () => {
-      if (form.reportValidity()) {
-        run(() => createUser(name.input.value, password.input.value));
-      }
-    });
-    note.textContent = t('account.privacy');
-    buttons.append(enter, create);
-    form.append(name.field, password.field, buttons, message, note);
-    focus = name.input;
-  } else {
-    const leave = createButton(t('account.logOut'), 'button');
-    const remove = createButton(t('account.delete'), 'button');
-    let warned = false;
-    leave.addEventListener('click', () => run(logOut));
-    remove.addEventListener('click', () => {
-      if (warned) {
-        run(deleteUser);
-      } else {
-        warned = true;
-        remove.textContent = t('account.deleteSure');
-        message.textContent = t('account.deleteWarning');
-      }
-    });
-    const who = document.createElement('p');
-    who.textContent = t('account.who', { name: user });
-    note.textContent = t('account.kept');
-    buttons.append(leave, remove);
-    form.append(who, buttons, message, note);
-  }
-  close = showDialog({ kind: 'account', title: t('account.title'), content: form, buttonLabel: t('story.close'), focus, onClose: () => onClose(changed) });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    letIn(logIn);
+  });
+  create.addEventListener('click', () => {
+    if (form.reportValidity()) {
+      letIn(createPlayer);
+    }
+  });
+}
+
+/**
+ * Shows the window of the player logged in.
+ * @param {{onLeave: function(): void, onClose: function(): void}} options - onLeave: called when the player leaves or is deleted; onClose:
+ *   called when the window closes.
+ * @returns {void}
+ */
+export function showPlayer({ onLeave, onClose }) {
+  const content = document.createElement('div');
+  const leave = createButton(t('account.logOut'), 'button');
+  const remove = createButton(t('account.delete'), 'button');
+  const buttons = document.createElement('div');
+  buttons.className = 'account-buttons';
+  buttons.append(leave, remove);
+  const message = createText('account-message', '');
+  message.setAttribute('role', 'alert');
+  let warned = false;
+  leave.addEventListener('click', onLeave);
+  remove.addEventListener('click', async () => {
+    if (!warned) {
+      warned = true;
+      remove.textContent = t('account.deleteSure');
+      message.textContent = t('account.deleteWarning');
+    } else if (await run(buttons, message, deletePlayer)) {
+      onLeave();
+    }
+  });
+  content.append(createText('account-intro', t('account.who', { name: playerName() })), buttons, message, createText('hall-note', t('account.kept')));
+  showDialog({ kind: 'player', title: t('account.title'), content, buttonLabel: t('story.close'), onClose });
 }

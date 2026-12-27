@@ -5,12 +5,12 @@
 
 /**
  * Shows the window until the player presses its button or Escape.
- * @param {{kind: string, title: string, content: HTMLElement, buttonLabel: string, holdMs?: number, focus?: HTMLElement, onClose: function(): void}} options - kind: CSS class that
- *   gives it its look; holdMs: time it cannot be closed, for a window that opens while the player is typing; focus: element focused at the start, the button by default;
+ * @param {{kind: string, title: string, content: HTMLElement, buttonLabel: string, isQuiet?: boolean, holdMs?: number, focus?: HTMLElement, onClose: function(): void}} options - kind: CSS class that
+ *   gives it its look; isQuiet: true when the button is not the main one of the window; holdMs: time it cannot be closed, for a window that opens while the player is typing; focus: element focused at the start, the button by default;
  *   onClose: called once it is closed.
  * @returns {function(): void} Closes the window.
  */
-export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, focus, onClose }) {
+export function showDialog({ kind, title, content, buttonLabel, isQuiet = false, holdMs = 0, focus, onClose }) {
   const backdrop = document.createElement('div');
   backdrop.className = `dialog-backdrop ${kind}`;
   const dialog = document.createElement('div');
@@ -23,7 +23,7 @@ export function showDialog({ kind, title, content, buttonLabel, holdMs = 0, focu
   heading.textContent = title;
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'btn btn-primary';
+  button.className = isQuiet ? 'btn' : 'btn btn-primary';
   button.textContent = buttonLabel;
   const footer = document.createElement('div');
   footer.className = 'dialog-footer';

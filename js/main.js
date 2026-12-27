@@ -16,8 +16,8 @@ import { showStory } from './ui/story.js';
 import { showDialog } from './ui/dialog.js';
 import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
-import { showAccount } from './ui/account.js';
-import { getHall, beginAttempt, addTime, claimTime, signTime } from './hall-of-fame.js';
+import { showLogin, showPlayer } from './ui/account.js';
+import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
 import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
 import { isSoundOn, setSoundOn, playSound } from './sounds.js';
 import { isMusicOn, setMusicOn, playSong, hurrySong, initMusic } from './music.js';
@@ -52,7 +52,7 @@ const STORY_HIDDEN_KEY = 'netpolar.storyHidden.v1';
 /** Whether the story already opened by itself during this visit. */
 let storyAutoShown = false;
 
-const game = createGame();
+const game = createGame({ storage: playerStorage });
 let currentView = null;
 /** Number of ssh animations still on their way; while any runs, the console highlight waits for it to arrive. */
 let pendingHostMoves = 0;
@@ -64,11 +64,9 @@ let shownTexts = [];
 let defeated = false;
 /**
  * Time of the attempt that solved the level and what came of it (null until then).
- * @type {import('./hall-of-fame.js').TimeResult|null}
+ * @type {{level: string, ms: number, entries: {name: string, ms: number}[], state: ('saving'|'saved'|'guest'|'failed')}|null}
  */
 let lastTimes = null;
-/** Id of the attempt in the server, null when there is none. It is a promise because the game does not wait for it. */
-let attemptId = Promise.resolve(null);
 /** Why the game could not be loaded, kept to show the message again in another language. */
 let loadError = null;
 /** Grows on every text refresh, so a slower, older one is discarded. */
@@ -258,7 +256,6 @@ function startClock() {
     return;
   }
   clock.start();
-  attemptId = beginAttempt(currentView.level.id);
   if (currentView.level.timeLimit !== undefined) {
     playSong('countdown');
   }
@@ -326,40 +323,74 @@ function shownLevelOf(view) {
 /**
  * Stops the clock of a solved level and takes its time to the hall of fame.
  * @param {string} levelId - Level id.
- * @returns {Promise<void>} Resolves when the time is on the victory card.
+ * @returns {void}
  */
-async function recordTime(levelId) {
-  const ms = clock.stop();
-  lastTimes = { ms, entries: [], id: null, shared: false, claim: null };
-  const pending = lastTimes;
-  showResult(pending, await addTime(levelId, ms, await attemptId));
+function recordTime(levelId) {
+  lastTimes = { level: levelId, ms: clock.stop(), entries: [], state: 'saving' };
+  saveTime();
 }
 
 /**
- * Puts what came of a time on the victory card, unless the player has moved on.
- * @param {import('./hall-of-fame.js').TimeResult} pending - Result on the card.
- * @param {import('./hall-of-fame.js').TimeResult} result - Result that replaces it.
- * @returns {void}
+ * Saves the time on the victory card for the player logged in and shows the best ones next to it.
+ * @returns {Promise<void>} Resolves when the card is up to date.
  */
-function showResult(pending, result) {
-  if (pending === lastTimes) {
-    lastTimes = result;
+async function saveTime() {
+  const times = lastTimes;
+  times.state = 'saving';
+  const isGuest = playerName() === null;
+  try {
+    if (!isGuest) {
+      await saveRecord(times.level, times.ms);
+    }
+    times.entries = (await fetchRecords())[times.level] ?? [];
+    times.state = isGuest ? 'guest' : 'saved';
+  } catch {
+    times.state = isGuest ? 'guest' : 'failed';
+  }
+  // Unless the player has moved on.
+  if (times === lastTimes) {
     tutor.refreshOutro();
   }
 }
 
 /**
- * Lets the player log in to save the time on the victory card.
+ * Lets a guest log in without leaving the level, or shows the window of the player.
  * @returns {void}
  */
-function logInToSave() {
-  const pending = lastTimes;
-  const levelId = currentView.level.id;
-  showAccount(null, async (changed) => {
-    if (changed) {
-      showResult(pending, await claimTime(levelId, pending.ms, pending.claim).catch(() => pending));
-    }
+function openAccount() {
+  if (playerName() !== null) {
+    // Loading the page again goes back to the login window.
+    showPlayer({ onLeave: () => window.location.reload(), onClose: () => terminal.focus() });
+    return;
+  }
+  showLogin({
+    isStart: false,
+    onClose() {
+      renderPlayer();
+      if (playerName() !== null) {
+        if (cachedIndex !== null) {
+          renderLocation(cachedIndex);
+          renderTabs(cachedIndex);
+        }
+        if (lastTimes !== null) {
+          saveTime();
+        }
+      }
+      terminal.focus();
+    },
   });
+}
+
+/**
+ * Shows who is playing in the top bar.
+ * @param {boolean} [isSaved] - False when the progress could not be saved.
+ * @returns {void}
+ */
+function renderPlayer(isSaved = true) {
+  const button = document.getElementById('player-button');
+  const name = playerName() ?? t('account.logIn');
+  button.textContent = isSaved ? name : `${name} ⚠`;
+  button.title = isSaved ? t('account.title') : t('account.unsaved');
 }
 
 /**
@@ -370,20 +401,18 @@ async function openHall() {
   if (cachedIndex === null) {
     return;
   }
-  const { shared, user, times } = await getHall();
-  const levels = cachedIndex.groups.flatMap((group) =>
-    group.levels.map(({ id, title }) => ({ title: `${group.tab} · ${title}`, entries: times[id] ?? [] })),
-  );
-  let note = t('hall.local');
-  if (shared) {
-    note = user === null ? t('hall.guest') : t('account.who', { name: user });
+  const own = playerName();
+  let records = {};
+  let note = own === null ? t('hall.guest') : t('account.who', { name: own });
+  try {
+    records = await fetchRecords();
+  } catch {
+    note = t('account.no-server');
   }
-  showHall(levels, {
-    note,
-    action: shared ? t(user === null ? 'account.open' : 'account.manage') : null,
-    onAction: () => showAccount(user, openHall),
-    onClose: () => terminal.focus(),
-  });
+  const levels = cachedIndex.groups.flatMap((group) =>
+    group.levels.map(({ id, title }) => ({ title: `${group.tab} · ${title}`, entries: records[id] ?? [] })),
+  );
+  showHall(levels, { own, note, onClose: () => terminal.focus() });
 }
 
 /**
@@ -394,26 +423,27 @@ function createTimes() {
   if (lastTimes === null) {
     return null;
   }
-  const { ms, entries, id, shared, claim } = lastTimes;
-  const levelId = currentView.level.id;
+  const { ms, entries, state } = lastTimes;
+  const own = playerName();
   const box = document.createElement('div');
   box.className = 'card-times';
   const summary = document.createElement('p');
   summary.className = 'card-time';
-  const place = entries.findIndex((entry) => entry.id === id) + 1;
   summary.textContent = t('hall.yourTime', { time: formatTime(ms, 2) });
-  if (place > 0) {
+  const best = entries.findIndex((entry) => entry.name === own);
+  // The list keeps the best time of the player, which may be an older one.
+  if (state === 'saved' && best >= 0 && entries[best].ms === Math.max(1, Math.round(ms))) {
     const medal = document.createElement('span');
-    medal.textContent = place === 1 ? t('hall.record') : t('hall.place', { place });
+    medal.textContent = best === 0 ? t('hall.record') : t('hall.place', { place: best + 1 });
     summary.append(' ', medal);
   }
-  box.append(summary, createTimesTable(entries, { id, onSign: shared ? undefined : (name) => signTime(levelId, id, name) }));
-  if (claim !== null) {
+  box.append(summary, createTimesTable(entries, own));
+  if (state === 'guest' || state === 'failed') {
     const save = document.createElement('button');
     save.type = 'button';
     save.className = 'btn card-save';
-    save.textContent = t('account.save');
-    save.addEventListener('click', logInToSave);
+    save.textContent = t(state === 'guest' ? 'account.save' : 'account.retry');
+    save.addEventListener('click', state === 'guest' ? openAccount : saveTime);
     box.append(save);
   }
   return box;
@@ -1039,6 +1069,14 @@ hallButton.addEventListener('click', () => {
   openHall();
 });
 
+const playerButton = document.getElementById('player-button');
+playerButton.addEventListener('mousedown', (event) => event.preventDefault());
+playerButton.addEventListener('click', () => {
+  setMenuOpen(false);
+  openAccount();
+});
+watchSaving(renderPlayer);
+
 const storyButton = document.getElementById('story-button');
 storyButton.addEventListener('mousedown', (event) => event.preventDefault());
 storyButton.addEventListener('click', () => {
@@ -1080,4 +1118,11 @@ renderSystemSwitch();
 
 initMusic();
 countVisit();
-boot();
+// The progress of the player decides the first level, so the game waits for them.
+showLogin({
+  isStart: true,
+  onClose() {
+    renderPlayer();
+    boot();
+  },
+});

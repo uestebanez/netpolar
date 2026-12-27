@@ -2243,13 +2243,31 @@ html[lang="en"] .flag-uk {
   text-overflow: ellipsis;
 }
 
-input.hall-name {
-  width: 100%;
-  padding: 2px 6px;
-  border: 1px solid var(--accent);
-  background: #04070a;
-  color: var(--ink);
-  font: inherit;
+/* The first window, over the picture of the story. */
+.dialog-backdrop.login-start {
+  background:
+    linear-gradient(rgba(2, 4, 6, 0.35), rgba(2, 4, 6, 0.35)),
+    url("../img/story-domes.webp") 66% center / cover no-repeat,
+    #020406;
+}
+
+.login-start .dialog {
+  width: min(440px, 100%);
+}
+
+.login-start .dialog-title {
+  font-size: 30px;
+}
+
+.account-intro {
+  margin: 0 0 14px;
+}
+
+.player-button {
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .account-field {
