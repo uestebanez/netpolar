@@ -1,5 +1,5 @@
 /**
- * Clock of the attempt: it counts up, or down when the level has a limit.
+ * Clock of the attempt. It is only seen when the level has a limit, counting down; otherwise it measures the time out of sight.
  * @module ui/clock
  */
 
@@ -57,6 +57,7 @@ export function createClock(root, handlers) {
     const ms = elapsed();
     const left = limit === null ? null : limit - ms;
     // Rounded up: a countdown only shows zero when it is over.
+    root.hidden = limit === null;
     root.textContent = formatTime(left === null ? ms : Math.ceil(left / 100) * 100);
     root.classList.toggle('running', startedAt !== null && total === null);
     root.classList.toggle('countdown', left !== null);

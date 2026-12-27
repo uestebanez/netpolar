@@ -39,6 +39,9 @@ How the sketch does it:
 
 - The clock starts when the player leaves the intro or runs the first command, and does not stop until the challenge is solved. Challenges
   without a limit count up, so every one has a time.
+- A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
+  time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
+  challenges with a limit.
 - A level with `timeLimit` (seconds) counts down. The first challenge has 180 as a test, although it is not the last of its level.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).

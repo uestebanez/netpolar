@@ -181,7 +181,7 @@
   "intro": [
     {
       "title": "A ciegas",
-      "body": "<p>Tienes un terminal conectado a una red de la que no sabes nada: ni qué máquinas hay ni cuántas son. El dibujo está vacío porque lo vas a hacer tú.</p><p>En esa red hay <b>agentes de IA infiltrados</b>. Si no terminas a tiempo, nos detectan y morimos todos.</p>"
+      "body": "<p>Tienes un terminal conectado a una red de la que no sabes nada: ni qué máquinas hay ni cuántas son. El dibujo está vacío porque lo vas a hacer tú.</p>"
     },
     {
       "title": "Preguntar a toda una red",

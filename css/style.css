@@ -2102,6 +2102,11 @@ html[lang="en"] .flag-uk {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  cursor: pointer;
+}
+
+.clock:hover {
+  border-color: var(--signal);
 }
 
 .clock.running {
@@ -2185,6 +2190,14 @@ html[lang="en"] .flag-uk {
 
 .dialog-backdrop.defeat {
   background: radial-gradient(circle, rgba(74, 6, 16, 0.88), rgba(8, 0, 2, 0.97));
+}
+
+.agents .dialog {
+  border-color: var(--bad);
+}
+
+.agents .dialog-title {
+  color: var(--bad);
 }
 
 .defeat .dialog {

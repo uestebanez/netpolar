@@ -51,6 +51,10 @@ const DEFEAT_HOLD = 1500;
 const STORY_HIDDEN_KEY = 'netpolar.storyHidden.v1';
 /** Whether the story already opened by itself during this visit. */
 let storyAutoShown = false;
+/** Whether the warning about the AI agents already opened by itself during this visit. */
+let agentsAutoShown = false;
+/** Closes that warning (it does nothing when it is not open). */
+let closeAgents = () => {};
 
 const game = createGame({ storage: playerStorage });
 let currentView = null;
@@ -280,6 +284,7 @@ function handleSecond(left) {
  * @returns {void}
  */
 function handleDefeat() {
+  closeAgents();
   defeated = true;
   topology.clearAnimation();
   playSong(null);
@@ -287,6 +292,43 @@ function handleDefeat() {
   const text = document.createElement('p');
   text.textContent = t('defeat.text');
   showDialog({ kind: 'defeat', title: t('defeat.title'), content: text, buttonLabel: t('defeat.retry'), holdMs: DEFEAT_HOLD, onClose: restartLevel });
+}
+
+/**
+ * Explains what happens when the time of the clock runs out.
+ * @returns {void}
+ */
+function showAgents() {
+  closeAgents();
+  const content = document.createElement('div');
+  const isRunning = !clock.isPending() && !currentView.solved && !defeated;
+  for (const key of ['agents.watching', 'agents.clock', isRunning ? 'agents.running' : 'agents.again']) {
+    const text = document.createElement('p');
+    text.textContent = t(key);
+    content.append(text);
+  }
+  closeAgents = showDialog({
+    kind: 'agents',
+    title: t('agents.title'),
+    content,
+    buttonLabel: t('agents.close'),
+    onClose() {
+      closeAgents = () => {};
+      terminal.focus();
+    },
+  });
+}
+
+/**
+ * Opens the warning about the AI agents by itself, once per visit, on the first challenge.
+ * @returns {void}
+ */
+function introduceAgents() {
+  const isFirst = cachedIndex?.groups[0].levels[0].id === currentView.level.id;
+  if (isFirst && currentView.level.timeLimit !== undefined && !agentsAutoShown) {
+    agentsAutoShown = true;
+    showAgents();
+  }
 }
 
 /**
@@ -970,7 +1012,9 @@ async function startLevel(id, page = 0) {
   // reached in this visit, unless the player chose "No volver a mostrar".
   if (!currentView.level.optional && !storyAutoShown && !isStoryHidden()) {
     storyAutoShown = true;
-    openStory();
+    openStory(introduceAgents);
+  } else {
+    introduceAgents();
   }
 }
 
@@ -1023,11 +1067,13 @@ async function loadTransmission(file) {
 
 /**
  * Shows the story overlay; saves the "No volver a mostrar" choice on close.
+ * @param {function(): void} [onRead] - Called once it is closed, or when it could not be loaded.
  * @returns {Promise<void>} Resolves once the overlay is on screen (or the story could not be loaded).
  */
-async function openStory() {
+async function openStory(onRead = () => {}) {
   const story = await loadTransmission('story.json');
   if (story === null) {
+    onRead();
     return;
   }
   showStory(story, {
@@ -1044,6 +1090,7 @@ async function openStory() {
         // Storage blocked: the choice is simply not remembered.
       }
       terminal.focus();
+      onRead();
     },
   });
 }
@@ -1061,6 +1108,10 @@ function setMenuOpen(open) {
 const menuButton = document.getElementById('menu-button');
 menuButton.addEventListener('mousedown', (event) => event.preventDefault());
 menuButton.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true'));
+
+const clockButton = document.getElementById('clock');
+clockButton.addEventListener('mousedown', (event) => event.preventDefault());
+clockButton.addEventListener('click', showAgents);
 
 const hallButton = document.getElementById('hall-button');
 hallButton.addEventListener('mousedown', (event) => event.preventDefault());
