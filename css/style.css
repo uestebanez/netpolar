@@ -1,4 +1,4 @@
-/* netlab - own visual style: cyberpunk. Black panels in a dark gutter, each with its neon colour and a cut corner:
+/* netpolar - own visual style: cyberpunk. Black panels in a dark gutter, each with its neon colour and a cut corner:
    yellow for the bar, green for the console, cyan for the network and magenta for the explanations. */
 
 :root {
@@ -529,7 +529,6 @@ html[data-system="windows"] .console-out:not(.note) {
   --net-corporate: #ff4055;
   --net-packet: #ff3d81;
   --net-reply: #ffe14d;
-  --net-unknown: #4d6370;
 }
 
 .topo-svg {
@@ -573,39 +572,10 @@ html[data-system="windows"] .console-out:not(.note) {
   fill: var(--net-text);
 }
 
-/* A machine not discovered yet, as on the colony map: a dashed "???" box, dashed cables and a dimmed segment. */
-.link-line.unknown {
-  stroke: var(--net-unknown);
-  stroke-width: 1.2;
-  stroke-dasharray: 4 3;
-}
-
+/* What the player does not know about leaves no trace. */
+.link-line.unknown,
 .segment-bar.unknown {
-  stroke: var(--net-unknown);
-  stroke-dasharray: 10 6;
-  opacity: 0.6;
-}
-
-/* Filled, so the cables do not cross the box. */
-.unknown-box {
-  fill: var(--net-bg);
-  stroke: var(--net-unknown);
-  stroke-width: 1.4;
-  stroke-dasharray: 4 3;
-}
-
-.unknown-mark,
-.unknown-caption {
-  font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--net-dim);
-}
-
-.unknown-caption {
-  paint-order: stroke;
-  stroke: var(--net-bg);
-  stroke-width: 4px;
-  stroke-linejoin: round;
+  display: none;
 }
 
 .host {
@@ -616,6 +586,11 @@ html[data-system="windows"] .console-out:not(.note) {
 .host.shape-terminal {
   --neon: var(--net-terminal);
   --neon-fill: #123420;
+}
+
+.host.shape-unknown {
+  --neon: #c9a4ff;
+  --neon-fill: #21173a;
 }
 
 .host.shape-corporate {
@@ -1379,7 +1354,7 @@ html[lang="en"] .flag-uk {
   display: none;
 }
 
-/* The arrival at the colony: the text goes top left, over the dark wall, clear of the ship and the carrier. */
+/* Darkness and a green emergency light. */
 .story-backdrop {
   position: fixed;
   inset: 0;
@@ -1389,10 +1364,7 @@ html[lang="en"] .flag-uk {
   justify-content: flex-start;
   overflow-y: auto;
   padding: clamp(16px, 4vh, 48px) clamp(24px, 4vw, 80px);
-  background:
-    linear-gradient(90deg, rgba(2, 4, 6, 0.7), rgba(2, 4, 6, 0) 60%),
-    url("../img/story-hangar.webp") right center / cover no-repeat,
-    #020406;
+  background: radial-gradient(circle at 85% 15%, #0d4a2a, #03110a 45%, #020406 75%);
 }
 
 .story {
@@ -1419,10 +1391,19 @@ html[lang="en"] .flag-uk {
   margin: 0 0 12px;
 }
 
-.story-signature {
-  margin: 16px 0 0;
-  color: var(--term-dim);
-  font-style: italic;
+.story-message {
+  margin: 18px 0;
+  padding: 12px 16px 2px;
+  border: 1.5px solid var(--bad);
+  background: rgba(60, 6, 14, 0.45);
+  color: #ffb3bb;
+}
+
+.story-message-header {
+  margin: 0 0 10px;
+  color: var(--bad);
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .story-footer {
@@ -1439,7 +1420,7 @@ html[lang="en"] .flag-uk {
   cursor: pointer;
 }
 
-/* Heading of a log, in the victory card and in the map: a solid bar across the top of its box. */
+/* Heading of a log, in the victory card: a solid bar across the top of its box. */
 .log-head {
   display: flex;
   flex-wrap: wrap;
@@ -1609,13 +1590,8 @@ html[lang="en"] .flag-uk {
     padding: 5px 16px;
   }
 
-  /* Upright screens: the ship on top, fading into the text at the bottom. */
   .story-backdrop {
     padding: 16px;
-    background:
-      linear-gradient(rgba(2, 4, 6, 0) 25%, #020406 50%),
-      url("../img/story-hangar.webp") 74% top / auto 50% no-repeat,
-      #020406;
   }
 
   .story {
@@ -1623,341 +1599,6 @@ html[lang="en"] .flag-uk {
     margin-top: auto;
     padding: 18px 18px;
     font-size: 13px;
-  }
-}
-
-/* Colony map overlay: hand-drawn map, revealed by solved levels, plus the diary of logs. */
-.map-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(2, 4, 6, 0.86);
-}
-
-.map-panel {
-  width: 100%;
-  max-width: 940px;
-  max-height: 100%;
-  overflow-y: auto;
-  padding: 18px 22px;
-  border: 1.5px solid #1aa9c2;
-  border-top: 4px solid var(--signal);
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.map-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.map-title {
-  margin: 0;
-  font-family: var(--tech);
-  font-size: 19px;
-  letter-spacing: 0.02em;
-  color: var(--signal);
-}
-
-.map-count {
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.map-drawing {
-  margin-top: 10px;
-  overflow-x: auto;
-  background:
-    linear-gradient(#14232f 1px, transparent 1px) 0 0 / 20px 20px,
-    linear-gradient(90deg, #14232f 1px, transparent 1px) 0 0 / 20px 20px,
-    #0a1118;
-  border: 1px solid var(--paper-edge);
-}
-
-.map-svg {
-  display: block;
-  width: 100%;
-  min-width: 560px;
-  height: auto;
-}
-
-.map-line {
-  stroke: #5f7f91;
-  stroke-width: 1.2;
-}
-
-.map-line-segment {
-  stroke: #4a6b7e;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.map-line-main {
-  stroke: #1c9fb6;
-  stroke-width: 1.6;
-}
-
-.map-line-emergency {
-  stroke: #ff8a3d;
-  stroke-width: 1.6;
-}
-
-.map-line.unknown {
-  stroke: #3d505c;
-  stroke-width: 1.2;
-  stroke-dasharray: 4 3;
-}
-
-/* Machines that are switched off in the current level group, and their cables. */
-.map-line.down {
-  stroke: var(--bad);
-  opacity: 0.4;
-}
-
-.map-label {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--ink);
-}
-
-.map-node rect {
-  rx: 2px;
-  fill: #2b2008;
-  stroke: #ffb000;
-  stroke-width: 1.4;
-}
-
-.map-node.map-router rect {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-}
-
-.map-node.map-console rect {
-  fill: #123420;
-  stroke: var(--good);
-  stroke-width: 2;
-}
-
-/* The machines of the corporation. */
-.map-node[data-host^="hk-nodo"]:not(.unknown) rect {
-  fill: #2b0a10;
-  stroke: #ff4055;
-}
-
-.map-node.down rect {
-  fill: #2b0a10;
-  stroke: var(--bad);
-  stroke-width: 2;
-  /* Dashed, so it is not mistaken for the machine of the corporation. */
-  stroke-dasharray: 7 4;
-}
-
-.map-node.down .map-node-detail {
-  fill: var(--bad);
-}
-
-.map-node.unknown rect {
-  fill: transparent;
-  stroke: #4d6370;
-  stroke-dasharray: 4 3;
-}
-
-.map-node.known {
-  cursor: pointer;
-}
-
-.map-node.known:hover rect,
-.map-node.known:focus rect {
-  stroke: #ffffff;
-  stroke-width: 2;
-}
-
-.map-node.selected rect {
-  stroke: #ffffff;
-  stroke-width: 2.5;
-}
-
-.map-node:focus {
-  outline: none;
-}
-
-.map-node-name {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--ink);
-}
-
-.map-node-detail {
-  font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--ink-soft);
-}
-
-.map-log {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--term-line);
-  background: var(--term-bg);
-  color: var(--term-fg);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-
-.map-log-text,
-.map-log-empty {
-  margin: 0;
-}
-
-.map-log-empty {
-  color: var(--term-dim);
-}
-
-.map-about {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 13.5px;
-}
-
-.map-about:not(:last-child) {
-  /* The heading of the log reaches the edges of the box with negative margins. */
-  margin-bottom: 20px;
-}
-
-.map-tip-name {
-  display: block;
-  color: var(--signal);
-}
-
-/* Description of a machine, next to it while the pointer or the keyboard focus is on it. */
-.map-tip {
-  position: fixed;
-  z-index: 1;
-  max-width: min(300px, calc(100vw - 16px));
-  padding: 8px 11px;
-  border: 1px solid var(--signal);
-  background: #101922;
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.45;
-  pointer-events: none;
-}
-
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 16px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-}
-
-.map-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Same colours as the machines and cables of the drawing. */
-.map-swatch {
-  width: 20px;
-  height: 13px;
-  border: 1.5px solid #ffb000;
-  background: #2b2008;
-}
-
-.map-swatch-console {
-  border-color: var(--good);
-  background: #123420;
-}
-
-.map-swatch-router {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.map-swatch-corporate {
-  border-color: #ff4055;
-  background: #2b0a10;
-}
-
-.map-swatch-down {
-  border: 1.5px dashed var(--bad);
-  background: #2b0a10;
-}
-
-.map-swatch-emergency {
-  height: 0;
-  border: 0;
-  border-top: 2px solid #ff8a3d;
-}
-
-.map-swatch-unknown {
-  border: 1.5px dashed #4d6370;
-  background: transparent;
-}
-
-.map-diary {
-  margin-top: 16px;
-}
-
-.map-diary-title {
-  margin: 0 0 6px;
-  font-family: var(--tech);
-  font-size: 16px;
-  color: var(--accent-strong);
-}
-
-.map-diary-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--paper-edge);
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-
-.map-diary-item,
-.map-diary-missing {
-  padding: 7px 0;
-  border-bottom: 1px solid var(--paper-edge);
-}
-
-.map-diary-source {
-  font-family: var(--mono);
-  color: var(--term-fg);
-}
-
-.map-diary-missing {
-  color: var(--ink-soft);
-  font-style: italic;
-}
-
-.map-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-
-@media (max-width: 800px) {
-  .map-backdrop {
-    padding: 8px;
-  }
-
-  .map-panel {
-    padding: 14px;
   }
 }
 
@@ -2014,15 +1655,15 @@ html[lang="en"] .flag-uk {
   }
 }
 
-/* What the usage statistics count, under the whole game. */
-.stats-notice {
+/* Link to the first part, under the whole game. */
+.footer-note {
   flex: 0 0 auto;
   padding: 4px 18px;
   font-size: 11.5px;
   color: var(--ink-soft);
 }
 
-.stats-notice a {
+.footer-note a {
   color: inherit;
 }
 
@@ -2072,9 +1713,9 @@ html[lang="en"] .flag-uk {
   flex: 1 0 auto;
 }
 
-.one-screen:not(.menu-open) .topbar > :not(.menu-button, .location),
+.one-screen:not(.menu-open) .topbar > :not(.menu-button, .location, .clock),
 .one-screen:not(.menu-open) .system-bar,
-.one-screen:not(.menu-open) .stats-notice {
+.one-screen:not(.menu-open) .footer-note {
   display: none;
 }
 
@@ -2398,4 +2039,196 @@ html[lang="en"] .flag-uk {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ---------- clock, music and effects ---------- */
+
+[hidden] {
+  display: none !important;
+}
+
+.clock {
+  min-width: 5.2em;
+  padding: 1px 8px;
+  border: 1px solid var(--paper-edge);
+  background: #04070a;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.clock.running {
+  color: var(--good);
+}
+
+.clock.countdown.warning {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.clock.countdown.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.clock.running.danger {
+  animation: clock-alarm 1s steps(2, jump-none) infinite;
+}
+
+@keyframes clock-alarm {
+  to {
+    background: #4a0c16;
+    color: #ffffff;
+  }
+}
+
+.fx-button {
+  min-width: 34px;
+  min-height: 26px;
+  font-weight: 700;
+}
+
+.fx-button[aria-pressed="false"] {
+  border-color: #4b606d;
+  background: transparent;
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.card-limit {
+  margin: 12px 0 0;
+  color: var(--signal);
+  font-weight: 700;
+}
+
+/* ---------- windows: hall of fame and defeat ---------- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgba(2, 4, 6, 0.8);
+}
+
+.dialog {
+  width: min(520px, 100%);
+  margin: auto;
+  padding: 22px 26px;
+  border: 1.5px solid var(--signal);
+  border-top-width: 4px;
+  background: var(--paper);
+}
+
+.dialog-title {
+  margin: 0 0 14px;
+  color: var(--signal);
+  font-family: var(--tech);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dialog-footer {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.dialog-backdrop.defeat {
+  background: radial-gradient(circle, rgba(74, 6, 16, 0.88), rgba(8, 0, 2, 0.97));
+}
+
+.defeat .dialog {
+  border-color: var(--bad);
+  text-align: center;
+}
+
+.defeat .dialog-title {
+  color: var(--bad);
+  font-size: 30px;
+}
+
+.defeat .dialog-footer {
+  text-align: center;
+}
+
+.hall-level {
+  margin: 16px 0 6px;
+  font-size: 15px;
+}
+
+.hall-empty,
+.hall-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.hall-table {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.hall-table li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.hall-table li:first-child {
+  color: var(--signal);
+}
+
+.hall-table .own {
+  background: var(--accent-soft);
+}
+
+.hall-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+input.hall-name {
+  width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  background: #04070a;
+  color: var(--ink);
+  font: inherit;
+}
+
+.card-times {
+  margin: 0 0 14px;
+}
+
+.card-time {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.card-time span {
+  color: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .host:not(.unknown) .figure {
+    animation: host-appears 0.35s ease-out;
+  }
+}
+
+@keyframes host-appears {
+  from {
+    opacity: 0;
+  }
 }

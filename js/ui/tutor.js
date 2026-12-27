@@ -6,6 +6,7 @@
  */
 
 import { t } from '../i18n.js';
+import { formatTime } from './clock.js';
 import { createLogHead } from './log.js';
 import { createMaskLab } from './mask-lab.js';
 import { showResult } from './result.js';
@@ -17,7 +18,7 @@ import { showResult } from './result.js';
  * @property {function(): void} onReset - Restart the level.
  * @property {function(): void} onNext - Start the next level (or the first level of the next group).
  * @property {function(): void} onSkipGroup - Start the first level of the next group (used to skip optional levels).
- * @property {function(): void} onEnding - Show the final transmission of the campaign.
+ * @property {function(): void} onPlay - The player leaves the intro and starts to play.
  * @property {function(string, number): void} onOpenLesson - Open the Academia step a card links to; gets its level id and the page of that card.
  * @property {function(): void} onReturn - Go back from that step to the challenge the player came from.
  * @property {function(number): void} onTryMask - The player chose a mask in the mask control; gets its prefix length.
@@ -28,7 +29,7 @@ import { showResult } from './result.js';
  * What the victory card needs to know about the solved level.
  * @typedef {Object} OutroData
  * @property {boolean} hasNext - True when a playable next level exists.
- * @property {boolean} hasEnding - True when the solved level is the one that closes the campaign.
+ * @property {function(): (HTMLElement|null)} createTimes - Builds the time of the attempt and the best ones of the level.
  * @property {boolean} groupComplete - True when this solve finished the last unsolved level of its group.
  * @property {string} groupTab - Tab label of the group of the solved level.
  * @property {string|null} nextGroupTab - Tab label of the next group, or null when there is none.
@@ -74,7 +75,7 @@ function button(label, className, onClick) {
  * Creates the tutor panel inside a container.
  * @param {HTMLElement} root - Container element.
  * @param {TutorHandlers} handlers - Callbacks into the app.
- * @returns {{setLevel: function(Object, boolean, number=): void, setSkipTab: function((string|null)): void, setReturnTitle: function((string|null)): void, setGoals: function(boolean[]): void, setStatus: function(Object): void, showOutro: function(OutroData): void, setPopup: function(boolean): void, openResult: function(): void, maskNetworks: function(): string[], relabel: function(Object, Object): void}} Tutor controller.
+ * @returns {{setLevel: function(Object, boolean, number=): void, setSkipTab: function((string|null)): void, setReturnTitle: function((string|null)): void, setGoals: function(boolean[]): void, setStatus: function(Object): void, showOutro: function(OutroData): void, setPopup: function(boolean): void, openResult: function(): void, refreshOutro: function(): void, maskNetworks: function(): string[], relabel: function(Object, Object): void}} Tutor controller.
  */
 export function createTutor(root, handlers) {
   let level = null;
@@ -84,7 +85,7 @@ export function createTutor(root, handlers) {
   let goalStates = [];
   let status = { canUndo: false };
   /** @type {OutroData} */
-  let outro = { hasNext: false, hasEnding: false, groupComplete: false, groupTab: '', nextGroupTab: null, nextGroupState: null };
+  let outro = { hasNext: false, createTimes: () => null, groupComplete: false, groupTab: '', nextGroupTab: null, nextGroupState: null };
   /** True on phones: the victory card opens in its own window instead of taking the place of the goal. */
   let popup = false;
   /** True while the result of the solved level can be opened in that window. */
@@ -130,17 +131,13 @@ export function createTutor(root, handlers) {
 
   const hintButton = button('', 'btn', () => {
     hintVisible = !hintVisible;
-    if (view !== 'goal') {
-      view = 'goal';
-    }
-    render();
+    showGoal();
     handlers.onAfterAction();
   });
   const undoButton = button('', 'btn', () => run(handlers.onUndo));
   const resetButton = button('', 'btn', () => run(handlers.onReset));
   const goalButton = button('', 'btn', () => {
-    view = 'goal';
-    render();
+    showGoal();
     handlers.onAfterAction();
   });
   const introButton = button('', 'btn', () => {
@@ -171,6 +168,19 @@ export function createTutor(root, handlers) {
     );
   }
   labelActions();
+
+  /**
+   * Shows the goal. Coming from the intro, the player starts to play.
+   * @returns {void}
+   */
+  function showGoal() {
+    const leavesIntro = view === 'intro';
+    view = 'goal';
+    render();
+    if (leavesIntro) {
+      handlers.onPlay();
+    }
+  }
 
   /**
    * Runs a handler and then lets the app refocus the console.
@@ -304,6 +314,10 @@ export function createTutor(root, handlers) {
       box.append(createLeaveWarning());
     }
 
+    if (level.timeLimit !== undefined && page === cards.length - 1) {
+      box.append(el('p', 'card-limit', t('tutor.limit', { time: formatTime(level.timeLimit * 1000, 0) })));
+    }
+
     const pager = el('div', 'card-pager');
     pager.append(el('span', 'card-count', `${page + 1} / ${cards.length}`));
     if (level.optional && skipTab !== null && returnTitle === null) {
@@ -321,11 +335,11 @@ export function createTutor(root, handlers) {
     pager.append(button(t(isLast ? 'tutor.play' : 'tutor.next'), 'btn btn-primary', () => {
       pendingLesson = null;
       if (isLast) {
-        view = 'goal';
+        showGoal();
       } else {
         page += 1;
+        render();
       }
-      render();
       handlers.onAfterAction();
     }));
     box.append(pager);
@@ -435,6 +449,10 @@ export function createTutor(root, handlers) {
     const training = Boolean(level.optional);
     const box = el('div', 'card card-win');
     box.append(el('h3', 'card-title', t(training ? 'tutor.stepDone' : 'tutor.challengeDone')));
+    const times = outro.createTimes();
+    if (times !== null) {
+      box.append(times);
+    }
     if (level.task) {
       // What the player wanted to do happens now, line by line (the CSS staggers them).
       const result = el('ul', 'task-result');
@@ -486,11 +504,6 @@ export function createTutor(root, handlers) {
       pager.append(button(t('tutor.returnTo', { title: returnTitle }), 'btn btn-primary', () => {
         closeResult();
         run(handlers.onReturn);
-      }));
-    } else if (outro.hasEnding) {
-      pager.append(button(t('story.ending'), 'btn btn-primary', () => {
-        closeResult();
-        handlers.onEnding();
       }));
     } else if (nextOpen) {
       const nextLabel = t(training ? 'tutor.nextStep' : 'tutor.nextChallenge');
@@ -622,6 +635,16 @@ export function createTutor(root, handlers) {
     },
 
     openResult,
+
+    /**
+     * Draws the victory card again, if it is on screen.
+     * @returns {void}
+     */
+    refreshOutro() {
+      if (view === 'outro') {
+        render();
+      }
+    },
 
     /**
      * Lists the networks the mask control has shown in this level, so that the keypad can offer them.

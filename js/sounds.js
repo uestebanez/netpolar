@@ -1,18 +1,19 @@
 /**
  * Sound effects, made on the spot with the Web Audio API: there are no audio files. They start switched on;
- * the choice is remembered. A browser without audio just stays silent.
+ * the choice is remembered. The music has its own switch (js/music.js). A browser without audio just stays silent.
  * @module sounds
  */
 
-const SOUND_KEY = 'netlab.sound.v1';
+const SOUND_KEY = 'netpolar.fx.v1';
 const VOLUME = 0.3;
 /** How long the reverberation of the sonar takes to die out. */
 const WATER_SECONDS = 3.5;
 
 /**
  * Name of an effect: a ping leaves (sonar), its reply comes back (echo), something fails, a table
- * is read, a table is asked a question, a trace scans one more hop, its answer comes back, ssh calls a machine or gets in, a level is solved.
- * @typedef {'sent'|'returned'|'failed'|'listed'|'queried'|'scanned'|'located'|'dialing'|'connected'|'solved'} SoundName
+ * is read, a table is asked a question, a trace scans one more hop, its answer comes back, ssh calls a machine or gets in, a level is solved,
+ * one of the last seconds goes by, the time is over.
+ * @typedef {'sent'|'returned'|'failed'|'listed'|'queried'|'scanned'|'located'|'dialing'|'connected'|'solved'|'tick'|'detected'} SoundName
  */
 
 let enabled = loadEnabled();
@@ -188,6 +189,17 @@ const EFFECTS = {
     // The error of every command, like an access denied: two equal pulses, short and dry. A falling pitch would sound comical.
     playNote({ from: 370, length: 0.06, hold: 0.035, volume: 0.28, type: 'square' });
     playNote({ from: 370, length: 0.06, hold: 0.035, volume: 0.28, type: 'square', delay: 0.095 });
+  },
+  tick() {
+    playNote({ from: 1046, length: 0.06, hold: 0.02, volume: 0.16, type: 'square' });
+  },
+  detected() {
+    cutSignal();
+    // A siren that falls three times, and then a low tone that takes its time to die.
+    [0, 0.42, 0.84].forEach((delay) => {
+      playNote({ from: 980, to: 420, length: 0.4, hold: 0.3, volume: 0.24, type: 'sawtooth', delay });
+    });
+    playNote({ from: 82, to: 41, length: 2.6, hold: 0.5, volume: 0.6, type: 'triangle', delay: 1.3 });
   },
   solved() {
     const channel = openChannel();

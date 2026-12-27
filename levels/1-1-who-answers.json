@@ -1,0 +1,230 @@
+{
+  "id": "1-1-who-answers",
+  "title": "¿Quién hay ahí?",
+  "console": "bunker",
+  "timeLimit": 180,
+  "variables": {
+    "near": "10.90.[1-99]",
+    "far": "10.90.[101-199]",
+    "me": "[10-19]",
+    "a": "[20-90]",
+    "b": "[91-250]",
+    "c": "[10-80]",
+    "d": "[81-160]",
+    "e": "[161-250]"
+  },
+  "segments": [
+    {
+      "id": "near",
+      "label": "{near}.0/24",
+      "from": [
+        215,
+        40
+      ],
+      "to": [
+        215,
+        360
+      ]
+    },
+    {
+      "id": "far",
+      "label": "{far}.0/24",
+      "from": [
+        560,
+        40
+      ],
+      "to": [
+        560,
+        360
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "name": "bunker",
+      "shape": "terminal",
+      "pos": [
+        85,
+        200
+      ],
+      "forward": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{near}.{me}/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "{far}.0/24 via {near}.1"
+      ]
+    },
+    {
+      "name": "{near}.1",
+      "pos": [
+        395,
+        200
+      ],
+      "forward": true,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{near}.1/24",
+          "segment": "near"
+        },
+        {
+          "name": "eth1",
+          "address": "{far}.1/24",
+          "segment": "far"
+        }
+      ],
+      "routes": []
+    },
+    {
+      "name": "{near}.{a}",
+      "shape": "unknown",
+      "pos": [
+        330,
+        75
+      ],
+      "forward": false,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{near}.{a}/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "default via {near}.1"
+      ]
+    },
+    {
+      "name": "{near}.{b}",
+      "shape": "unknown",
+      "pos": [
+        330,
+        325
+      ],
+      "forward": false,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{near}.{b}/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "default via {near}.1"
+      ]
+    },
+    {
+      "name": "{far}.{c}",
+      "shape": "unknown",
+      "pos": [
+        690,
+        75
+      ],
+      "forward": false,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{far}.{c}/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via {far}.1"
+      ]
+    },
+    {
+      "name": "{far}.{d}",
+      "shape": "unknown",
+      "pos": [
+        690,
+        200
+      ],
+      "forward": false,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{far}.{d}/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via {far}.1"
+      ]
+    },
+    {
+      "name": "{far}.{e}",
+      "shape": "unknown",
+      "pos": [
+        690,
+        325
+      ],
+      "forward": false,
+      "hidden": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "{far}.{e}/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via {far}.1"
+      ]
+    }
+  ],
+  "intro": [
+    {
+      "title": "A ciegas",
+      "body": "<p>Tienes un terminal conectado a una red de la que no sabes nada: ni qué máquinas hay ni cuántas son. El dibujo está vacío porque lo vas a hacer tú.</p><p>En esa red hay <b>agentes de IA infiltrados</b>. Si no terminas a tiempo, nos detectan y morimos todos.</p>"
+    },
+    {
+      "title": "Preguntar a toda una red",
+      "body": "<p>Con <code>ping</code> preguntas a <b>una</b> dirección si hay alguien. Una red <code>/24</code> tiene 256: ir una a una no es plan.</p><p><code>nmap</code> es un programa que explora redes. Con la opción <code>-sn</code> pregunta a todas las direcciones de golpe y te dice cuáles contestan:</p><p><code>nmap -sn 192.168.5.0/24</code></p><p>Cada máquina que conteste aparecerá en el dibujo. No sabrás qué es, solo que está ahí.</p>"
+    },
+    {
+      "title": "¿Y qué red pregunto?",
+      "body": "<p><code>ip addr</code> te dice tu dirección, y con ella la red de tu cable.</p><p><code>ip route</code> te dice las redes a las que sabes llegar. Si hay una con <code>via</code>, está al otro lado de un router: también se puede explorar.</p><p>Las direcciones cambian en cada intento, así que no vale aprendérselas.</p><p class=\"card-note\">En una red de verdad, usa <code>nmap</code> solo si tienes permiso de su dueño.</p>"
+    }
+  ],
+  "goals": [
+    {
+      "type": "hostsFound",
+      "hosts": [
+        "{near}.1",
+        "{near}.{a}",
+        "{near}.{b}"
+      ]
+    },
+    {
+      "type": "hostsFound",
+      "hosts": [
+        "{far}.{c}",
+        "{far}.{d}",
+        "{far}.{e}"
+      ]
+    }
+  ],
+  "goalText": [
+    "Encuentra todas las máquinas que contestan en la red de tu cable.",
+    "Encuentra todas las que contestan al otro lado del router."
+  ],
+  "hint": "Mira tu tabla con ip route: cada línea empieza por una red, con su máscara. Pregunta a cada una de esas redes con nmap -sn <red>/<máscara>.",
+  "outro": "<p>Para saber quién hay en una red no hace falta que nadie te dé una lista: se pregunta a todas las direcciones y se apuntan las que contestan. Y tu tabla de rutas te dice por qué redes empezar.</p><p>Ya sabes <b>dónde</b> están esas máquinas. Todavía no sabes <b>qué</b> son.</p>",
+  "optimal": 0
+}

@@ -3,24 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>netlab</title>
+  <title>netpolar</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <button id="menu-button" type="button" class="topbar-btn menu-button" aria-expanded="false" data-i18n-label="topbar.menu">&#9776;</button>
-    <span class="brand"><span class="brand-mark">&#9679;</span> netlab</span>
+    <span class="brand"><span class="brand-mark">&#9679;</span> netpolar</span>
+    <span id="clock" class="clock" role="timer" data-i18n-title="topbar.clock"></span>
     <nav id="tabs" class="tabs" data-i18n-label="topbar.levels"></nav>
-    <button id="map-button" type="button" class="topbar-btn" data-i18n="topbar.map"></button>
+    <button id="hall-button" type="button" class="topbar-btn" data-i18n="hall.title"></button>
     <button id="story-button" type="button" class="topbar-btn" data-i18n="topbar.story"></button>
-    <button id="sound-button" type="button" class="topbar-btn sound-button" aria-pressed="false" data-i18n-label="topbar.sound" data-i18n-title="topbar.sound">
+    <button id="music-button" type="button" class="topbar-btn sound-button" aria-pressed="false" data-i18n-label="topbar.music" data-i18n-title="topbar.music">
       <svg class="sound-icon" viewBox="0 0 20 16" aria-hidden="true" focusable="false">
         <path class="sound-speaker" d="M2 6V10H5L10 14V2L5 6Z"/>
         <path class="sound-waves" d="M13 5.500Q15 8 13 10.500M15.500 3.500Q19 8 15.500 12.500"/>
         <path class="sound-muted" d="M13 5.500L18 10.500M18 5.500L13 10.500"/>
       </svg>
     </button>
-    <button id="language-button" type="button" class="topbar-btn lang-button" data-i18n-label="language.switch" data-i18n-title="language.switch">
+    <button id="fx-button" type="button" class="topbar-btn fx-button" aria-pressed="false" data-i18n-label="topbar.fx" data-i18n-title="topbar.fx">Fx</button>
+    <!-- Hidden until the levels have their English texts. -->
+    <button id="language-button" type="button" hidden class="topbar-btn lang-button" data-i18n-label="language.switch" data-i18n-title="language.switch">
       <!-- Flag of the language the button switches to; the style picks it from <html lang>. -->
       <svg class="lang-flag flag-uk" viewBox="0 0 20 14" aria-hidden="true" focusable="false">
         <rect width="20" height="14" fill="#012169"/>
@@ -42,7 +45,8 @@
     <section class="pane-console" data-i18n-label="pane.console">
       <div class="system-bar">
         <span class="pane-label" data-i18n="pane.console" aria-hidden="true"></span>
-        <div class="system-switch" role="group" data-i18n-label="system.label">
+        <!-- Hidden until it is decided whether this game has a Windows mode. -->
+        <div hidden class="system-switch" role="group" data-i18n-label="system.label">
           <button type="button" class="system-option" data-system="linux" aria-pressed="true">Linux</button>
           <button type="button" class="system-option" data-system="windows" aria-pressed="false">Windows</button>
         </div>
@@ -57,9 +61,9 @@
       <div id="tutor" class="pane-tutor" data-i18n-label="pane.tutor"></div>
     </section>
   </main>
-  <footer class="stats-notice">
-    <span data-i18n="stats.notice"></span>
-    <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener" data-i18n="stats.link"></a>
+  <footer class="footer-note">
+    <span data-i18n="footer.prequel"></span>
+    <a href="https://netlab.estebanez.me" target="_blank" rel="noopener">netlab</a>
   </footer>
   <!-- Shown by the style only on a phone held sideways. -->
   <section id="rotate-notice" class="rotate-notice" data-i18n-label="rotate.title">

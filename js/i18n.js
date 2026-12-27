@@ -10,7 +10,7 @@
  * @typedef {'es'|'en'} Language
  */
 
-const LANGUAGE_KEY = 'netlab.language.v1';
+const LANGUAGE_KEY = 'netpolar.language.v1';
 const DEFAULT_LANGUAGE = 'es';
 
 /**
@@ -19,23 +19,39 @@ const DEFAULT_LANGUAGE = 'es';
  */
 const STRINGS = {
   es: {
-    'app.title': 'netlab - aprende enrutamiento IP',
-    'app.loadError': 'No se pudo cargar el juego ({message}). Abre la página desde un servidor local: ejecuta "uv run serve.py" en la carpeta del proyecto y visita http://localhost:8000.',
+    'app.title': 'netpolar - explora una red desconocida',
+    'app.loadError': 'No se pudo cargar el juego ({message}). Abre la página desde un servidor local: ejecuta "uv run serve.py" en la carpeta del proyecto y visita http://localhost:8001.',
     // The language button offers the other language, in that language.
     'language.code': 'EN',
     'language.switch': 'Switch to English',
 
-    'stats.notice': 'Se cuentan las visitas y los retos empezados y superados, sin cookies. Lo que escribes en el terminal no se envía.',
-    'stats.link': 'Más información (en inglés)',
+    'footer.prequel': 'Esta historia empieza en',
+    'topbar.clock': 'Tiempo del reto',
+    'topbar.music': 'Música',
+    'topbar.fx': 'Efectos de sonido',
+    'hall.title': 'Hall of fame',
+    'hall.yourTime': 'Tu tiempo: {time}',
+    'hall.record': '¡Mejor tiempo!',
+    'hall.place': 'Puesto {place}',
+    'hall.yourName': 'Tu nombre',
+    'hall.nobody': 'sin firmar',
+    'hall.empty': 'Nadie lo ha superado todavía.',
+    'hall.local': 'De momento, los tiempos se guardan solo en este navegador.',
+    'defeat.title': 'Nos han detectado',
+    'defeat.text': 'Se ha acabado el tiempo. Los agentes de IA infiltrados en la red nos han encontrado. Morimos todos.',
+    'defeat.retry': 'Volver a intentarlo',
+    'tutor.limit': 'Tienes {time}. El tiempo empieza al pulsar «¡A jugar!».',
+    'topology.unknown': 'desconocida',
+    'nmap.badOption': '[netpolar] La opción "{option}" de nmap no está disponible en este laboratorio. De momento solo hay -sn y -n.',
+    'nmap.onlyDiscovery': '[netpolar] Sin -sn, nmap mira los servicios de cada máquina. Eso llegará más adelante.\nDe momento: nmap -sn <red>/<máscara>',
+    'nmap.tooMany': '[netpolar] Son {count} direcciones: tardarías demasiado. En este laboratorio, como mucho {max} por comando.',
 
     'topbar.levels': 'Niveles',
     'topbar.menu': 'Menú',
     'rotate.title': 'Gira el móvil',
     'rotate.text': 'En vertical cabe todo en una pantalla.',
     'rotate.dismiss': 'Seguir así',
-    'topbar.map': 'Mapa',
     'topbar.story': 'Historia',
-    'topbar.sound': 'Sonido',
     'pane.console': 'Terminal',
     'system.label': 'Sistema operativo',
     'pane.topology': 'Esquema de la red',
@@ -50,7 +66,7 @@ const STRINGS = {
     'tab.soon': 'Próximamente',
     'tab.lockedTip': 'Supera el {tab} para desbloquearlo',
 
-    'console.banner': 'netlab - terminal de {host}. Escribe "help" para ver los comandos disponibles.',
+    'console.banner': 'netpolar - terminal de {host}. Escribe "help" para ver los comandos disponibles.',
     'console.input': 'Terminal de comandos',
 
     'keypad.label': 'Palabras del comando',
@@ -76,6 +92,7 @@ const STRINGS = {
       '  ip rule                                     muestra las reglas que eligen la tabla',
       '  ip rule add from <prefijo> table <tabla>    añade una regla (opcional: priority <número>)',
       '  ip rule del from <prefijo> table <tabla>    borra una regla (o por su número: ip rule del priority <número>)',
+      '  nmap -sn <red>/<máscara>                    busca las máquinas encendidas de una red',
       '  ping [-c N] <ip>                            envia paquetes de prueba (eco ICMP)',
       '  traceroute <ip>                             muestra, salto a salto, por dónde va un paquete',
       '  sysctl net.ipv4.ip_forward                  dice si esta máquina reenvía paquetes de otras',
@@ -87,7 +104,7 @@ const STRINGS = {
     ].join('\n'),
 
     // Windows mode: the banner and the output of its programs, worded as a Spanish Windows prints them.
-    'win.banner': 'netlab - terminal de {host}, como administrador. Escribe "help" para ver los comandos disponibles.',
+    'win.banner': 'netpolar - terminal de {host}, como administrador. Escribe "help" para ver los comandos disponibles.',
     'win.help': [
       'Comandos disponibles en este laboratorio:',
       '  ipconfig                 muestra las interfaces y sus direcciones',
@@ -142,7 +159,7 @@ const STRINGS = {
     'win.route.notFound': 'No se encontró el elemento.',
     'win.route.exists': 'El objeto ya existe.',
     'win.route.conflict': [
-      '[netlab] Ya hay una ruta a esa red. Un Windows real admitiría las dos y',
+      '[netpolar] Ya hay una ruta a esa red. Un Windows real admitiría las dos y',
       'elegiría por la métrica; aquí, borra antes la que hay (route delete)',
       'o cámbiala (route change).',
     ].join('\n'),
@@ -279,28 +296,10 @@ const STRINGS = {
     'mask.different': 'Redes distintas: necesitan un router.',
     'mask.try': 'Elegir {mask}',
 
-    'map.label': 'Mapa',
-    'map.discovered': '{count} de {total} máquinas descubiertas',
-    'map.pickMachine': 'Pasa el ratón por una máquina para ver qué es. Púlsala para dejar aquí su descripción y su registro, si lo tiene.',
-    'map.legend': 'Leyenda de colores',
-    'map.legendConsole': 'Tu terminal',
-    'map.legendRouter': 'Router, o servidor que une dos redes',
-    'map.legendServer': 'Servidor',
-    'map.legendCorporate': 'Máquina de la sede',
-    'map.legendDown': 'Router apagado y sus cables',
-    'map.legendEmergency': 'Cable de la red de emergencia',
-    'map.legendUnknown': 'Por descubrir',
-    'map.logMark': 'registro',
-    'map.down': 'caído',
-    'map.diary': 'Diario · {count} de {total} registros',
-    'map.missingOne': '1 registro por recuperar',
-    'map.missingMany': '{count} registros por recuperar',
-    'map.close': 'Cerrar',
 
     'story.label': 'Historia',
     'story.hide': 'No volver a mostrar',
     'story.start': 'Empezar',
-    'story.ending': 'Transmisión final',
     'story.close': 'Cerrar',
 
     'topology.diagram': 'Esquema de red del reto {title}',
@@ -310,7 +309,6 @@ const STRINGS = {
     'topology.terminal': 'terminal',
     'topology.server': 'servidor',
     'topology.console': 'estás aquí',
-    'topology.undiscovered': 'sin descubrir',
     'topology.ttl': 'TTL {ttl}',
     'topology.noAddress': 'sin dirección',
     'topology.noRoute': 'sin ruta',
@@ -327,22 +325,38 @@ const STRINGS = {
     'topology.noAnswer': 'sin respuesta',
   },
   en: {
-    'app.title': 'netlab - learn IP routing',
-    'app.loadError': 'The game could not be loaded ({message}). Open the page from a local server: run "uv run serve.py" in the project folder and visit http://localhost:8000.',
+    'app.title': 'netpolar - explore an unknown network',
+    'app.loadError': 'The game could not be loaded ({message}). Open the page from a local server: run "uv run serve.py" in the project folder and visit http://localhost:8001.',
     'language.code': 'ES',
     'language.switch': 'Cambiar a español',
 
-    'stats.notice': 'Visits and challenges started and solved are counted, without cookies. What you type in the terminal is never sent.',
-    'stats.link': 'More information',
+    'footer.prequel': 'This story starts in',
+    'topbar.clock': 'Time of the challenge',
+    'topbar.music': 'Music',
+    'topbar.fx': 'Sound effects',
+    'hall.title': 'Hall of fame',
+    'hall.yourTime': 'Your time: {time}',
+    'hall.record': 'Best time!',
+    'hall.place': 'Place {place}',
+    'hall.yourName': 'Your name',
+    'hall.nobody': 'unsigned',
+    'hall.empty': 'Nobody has beaten it yet.',
+    'hall.local': 'For now, the times are kept in this browser only.',
+    'defeat.title': 'They have detected us',
+    'defeat.text': 'Time is up. The AI agents hidden in the network have found us. We all die.',
+    'defeat.retry': 'Try again',
+    'tutor.limit': 'You have {time}. The clock starts when you press "Play!".',
+    'topology.unknown': 'unknown',
+    'nmap.badOption': '[netpolar] The nmap option "{option}" is not available in this lab. For now there are only -sn and -n.',
+    'nmap.onlyDiscovery': '[netpolar] Without -sn, nmap looks at the services of each machine. That comes later.\nFor now: nmap -sn <network>/<mask>',
+    'nmap.tooMany': '[netpolar] That is {count} addresses: it would take too long. In this lab, {max} per command at most.',
 
     'topbar.levels': 'Levels',
     'topbar.menu': 'Menu',
     'rotate.title': 'Turn your phone',
     'rotate.text': 'Held upright, everything fits in one screen.',
     'rotate.dismiss': 'Continue anyway',
-    'topbar.map': 'Map',
     'topbar.story': 'Story',
-    'topbar.sound': 'Sound',
     'pane.console': 'Terminal',
     'system.label': 'Operating system',
     'pane.topology': 'Network diagram',
@@ -357,7 +371,7 @@ const STRINGS = {
     'tab.soon': 'Coming soon',
     'tab.lockedTip': 'Complete {tab} to unlock it',
 
-    'console.banner': 'netlab - terminal of {host}. Type "help" to see the available commands.',
+    'console.banner': 'netpolar - terminal of {host}. Type "help" to see the available commands.',
     'console.input': 'Command terminal',
 
     'keypad.label': 'Command words',
@@ -383,6 +397,7 @@ const STRINGS = {
       '  ip rule                                     shows the rules that choose the table',
       '  ip rule add from <prefix> table <table>     adds a rule (optional: priority <number>)',
       '  ip rule del from <prefix> table <table>     deletes a rule (or by its number: ip rule del priority <number>)',
+      '  nmap -sn <network>/<mask>                   looks for the machines of a network that are on',
       '  ping [-c N] <ip>                            sends test packets (ICMP echo)',
       '  traceroute <ip>                             shows, hop by hop, which way a packet goes',
       '  sysctl net.ipv4.ip_forward                  tells whether this host forwards the packets of others',
@@ -393,7 +408,7 @@ const STRINGS = {
       '  help                                        shows this help',
     ].join('\n'),
 
-    'win.banner': 'netlab - terminal of {host}, as administrator. Type "help" to see the available commands.',
+    'win.banner': 'netpolar - terminal of {host}, as administrator. Type "help" to see the available commands.',
     'win.help': [
       'Commands available in this lab:',
       '  ipconfig                 shows the interfaces and their addresses',
@@ -448,7 +463,7 @@ const STRINGS = {
     'win.route.notFound': 'Element not found.',
     'win.route.exists': 'The object already exists.',
     'win.route.conflict': [
-      '[netlab] There is already a route to that network. Real Windows would',
+      '[netpolar] There is already a route to that network. Real Windows would',
       'accept both and choose by metric; here, delete the existing one first',
       '(route delete) or change it (route change).',
     ].join('\n'),
@@ -585,28 +600,10 @@ const STRINGS = {
     'mask.different': 'Different networks: they need a router.',
     'mask.try': 'Choose {mask}',
 
-    'map.label': 'Map',
-    'map.discovered': '{count} of {total} hosts discovered',
-    'map.pickMachine': 'Hover over a machine to see what it is. Click it to keep its description here, with its log if it has one.',
-    'map.legend': 'Colour legend',
-    'map.legendConsole': 'Your terminal',
-    'map.legendRouter': 'Router, or server joining two networks',
-    'map.legendServer': 'Server',
-    'map.legendCorporate': 'Machine owned by HQ',
-    'map.legendDown': 'Router switched off, and its cables',
-    'map.legendEmergency': 'Emergency network cable',
-    'map.legendUnknown': 'Not discovered yet',
-    'map.logMark': 'log',
-    'map.down': 'down',
-    'map.diary': 'Diary · {count} of {total} logs',
-    'map.missingOne': '1 log still to recover',
-    'map.missingMany': '{count} logs still to recover',
-    'map.close': 'Close',
 
     'story.label': 'Story',
     'story.hide': 'Don\'t show again',
     'story.start': 'Start',
-    'story.ending': 'Final transmission',
     'story.close': 'Close',
 
     'topology.diagram': 'Network diagram of challenge {title}',
@@ -616,7 +613,6 @@ const STRINGS = {
     'topology.terminal': 'terminal',
     'topology.server': 'server',
     'topology.console': 'you are here',
-    'topology.undiscovered': 'undiscovered',
     'topology.ttl': 'TTL {ttl}',
     'topology.noAddress': 'no address',
     'topology.noRoute': 'no route',
@@ -795,23 +791,15 @@ export function overlayIndex(index, text) {
 }
 
 /**
- * Applies the English texts of a colony map (title, machine details and descriptions).
- * @param {Object} map - Spanish map file.
- * @param {Object|null} text - Contents of levels/en/map.json, or null to keep Spanish.
- * @returns {Object} Map with the translated texts (the same object when there is nothing to apply).
+ * Translates a paragraph of the story, or an intercepted message inside it.
+ * @param {string|{header: string, paragraphs: string[]}} base - Spanish paragraph.
+ * @param {*} translated - Value found in the translation file.
+ * @returns {string|{header: string, paragraphs: string[]}} The translation, or the base value.
  */
-export function overlayMap(map, text) {
-  if (!text) {
-    return map;
-  }
-  return {
-    ...map,
-    title: pickText(map.title, text.title),
-    nodes: map.nodes.map((node) => ({
-      ...node,
-      detail: pickText(node.detail, text.nodes?.[node.name]),
-      about: pickText(node.about, text.about?.[node.name]),
-    })),
+function overlayParagraph(base, translated) {
+  return typeof base === 'string' ? pickText(base, translated) : {
+    header: pickText(base.header, translated?.header),
+    paragraphs: overlayList(base.paragraphs, translated?.paragraphs, pickText),
   };
 }
 
@@ -828,7 +816,6 @@ export function overlayStory(story, text) {
   return {
     ...story,
     header: pickText(story.header, text.header),
-    paragraphs: overlayList(story.paragraphs, text.paragraphs, pickText),
-    signature: pickText(story.signature, text.signature),
+    paragraphs: overlayList(story.paragraphs, text.paragraphs, overlayParagraph),
   };
 }

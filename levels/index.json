@@ -1,0 +1,39 @@
+{
+  "groups": [
+    {
+      "id": "1",
+      "tab": "Nivel 1",
+      "title": "Nivel 1: ¿Quién hay ahí?",
+      "levels": [
+        {
+          "id": "1-1-who-answers",
+          "title": "¿Quién hay ahí?"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "tab": "Nivel 2",
+      "title": "Nivel 2: ¿Qué ofrece cada una?",
+      "levels": []
+    },
+    {
+      "id": "3",
+      "tab": "Nivel 3",
+      "title": "Nivel 3: ¿Con qué dirección salgo?",
+      "levels": []
+    },
+    {
+      "id": "4",
+      "tab": "Nivel 4",
+      "title": "Nivel 4: ¿Qué hay al otro lado?",
+      "levels": []
+    },
+    {
+      "id": "5",
+      "tab": "Nivel 5",
+      "title": "Nivel 5: Túneles",
+      "levels": []
+    }
+  ]
+}

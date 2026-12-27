@@ -1,9 +1,9 @@
 /**
- * Bootstraps netlab: creates the game, the console, the topology and the tutor and wires them together.
+ * Bootstraps netpolar: creates the game, the console, the topology and the tutor and wires them together.
  * @module main
  */
 
-import { createGame } from './game.js';
+import { createGame, fillValues } from './game.js';
 import { formatIp } from './engine/ip.js';
 import { isForwarding } from './engine/network.js';
 import { createConsole } from './ui/console.js';
@@ -13,9 +13,12 @@ import { createTopology } from './ui/topology.js';
 import { createDrawingView } from './ui/drawing-view.js';
 import { createTutor } from './ui/tutor.js';
 import { showStory } from './ui/story.js';
-import { showMap } from './ui/map.js';
+import { showDialog } from './ui/dialog.js';
+import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
+import { createTimesTable, showHall } from './ui/hall.js';
+import { getTimes, addTime, signTime } from './hall-of-fame.js';
 import { isSoundOn, setSoundOn, playSound } from './sounds.js';
-import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
+import { isMusicOn, setMusicOn, playSong, hurrySong, initMusic } from './music.js';
 import {
   t,
   getLanguage,
@@ -25,7 +28,6 @@ import {
   overlayLevel,
   overlayWindowsLevel,
   overlayIndex,
-  overlayMap,
   overlayStory,
 } from './i18n.js';
 
@@ -35,13 +37,16 @@ const READING_SOUNDS = { 'ip-addr': 'listed', 'ip-route-show': 'listed', 'ip-rul
 const PING_SOUNDS = { sent: 'sent', returned: 'returned', lost: 'failed' };
 const TRACE_SOUNDS = { hop: 'scanned', returned: 'located', lost: 'failed' };
 const SSH_SOUNDS = { sent: 'dialing', arrived: 'connected', lost: 'failed' };
+const REFUSED_SOUNDS = { sent: 'dialing', returned: 'failed' };
+/** Last seconds of a countdown, which are heard one by one. */
+const TICKING_SECONDS = 10;
 /** Pause between the sound of a command and the one of a solved level, in milliseconds. */
 const SOUND_PAUSE = 600;
 /** Time to see the answer of the last command before the result window opens on phones, in milliseconds. */
 const RESULT_PAUSE = 700;
-const STORY_HIDDEN_KEY = 'netlab.storyHidden.v1';
-/** Level that closes the campaign: solving it opens the final transmission. */
-const ENDING_LEVEL_ID = '7-3-no-reply-for-them';
+/** Time the defeat stays on screen before it can be closed, so that the Enter of a half-typed command does not skip it. */
+const DEFEAT_HOLD = 1500;
+const STORY_HIDDEN_KEY = 'netpolar.storyHidden.v1';
 /** Whether the story already opened by itself during this visit. */
 let storyAutoShown = false;
 
@@ -51,6 +56,15 @@ let currentView = null;
 let pendingHostMoves = 0;
 /** Level on screen with its texts in the current language and system (null until one is loaded). */
 let shownLevel = null;
+/** Texts of that level in the current language and system, as loadTexts returns them. */
+let shownTexts = [];
+/** True when the time ran out, until the player tries again. */
+let defeated = false;
+/**
+ * Time of the attempt that solved the level and the list it went to (null until then).
+ * @type {{ms: number, entries: import('./hall-of-fame.js').HallEntry[], id: (string|null)}|null}
+ */
+let lastTimes = null;
 /** Why the game could not be loaded, kept to show the message again in another language. */
 let loadError = null;
 /** Grows on every text refresh, so a slower, older one is discarded. */
@@ -80,6 +94,12 @@ setLanguage(loadStoredLanguage());
  * @returns {import('./ui/console.js').CommandResponse} What the console must print.
  */
 function handleCommand(line) {
+  if (line.trim() !== '' && !defeated) {
+    startClock();
+  }
+  if (clock.check() || defeated) {
+    return { output: '', clear: false, dimLines: [] };
+  }
   const hiddenBefore = currentView.hiddenHosts.length;
   const outcome = game.run(line);
   // The addresses of the help are made-up examples.
@@ -89,9 +109,11 @@ function handleCommand(line) {
   // A successful ssh: the packet travels to the new host first, then the console highlight moves there.
   const entering = outcome.effects.some((effect) => effect.type === 'session' && effect.action === 'push');
   const isSsh = /^\s*ssh(\.exe)?\s/i.test(line);
-  const isTrace = outcome.effects.some((effect) => effect.type === 'trace');
+  const isTrace = outcome.effects.some((effect) => effect.type === 'trace' || effect.type === 'scan');
   let sounds = PING_SOUNDS;
-  if (isSsh) {
+  if (outcome.effects.some((effect) => effect.refused)) {
+    sounds = REFUSED_SOUNDS;
+  } else if (isSsh) {
     sounds = SSH_SOUNDS;
   } else if (isTrace) {
     sounds = TRACE_SOUNDS;
@@ -123,6 +145,8 @@ function handleCommand(line) {
       topology.showLookup(effect);
     } else if (effect.type === 'trace') {
       animation = topology.showTrace(effect, { onEvent });
+    } else if (effect.type === 'scan') {
+      animation = topology.showScan(effect, { onEvent });
     } else if (effect.type === 'mutate') {
       // What a table answered before the change may no longer be true.
       topology.clearLookup();
@@ -152,6 +176,8 @@ function handleCommand(line) {
   return { output: outcome.output, clear, dimLines };
 }
 
+const clock = createClock(document.getElementById('clock'), { onSecond: handleSecond, onExpire: handleDefeat });
+
 applyStaticTexts();
 applySystemLook();
 
@@ -180,12 +206,7 @@ const tutor = createTutor(document.getElementById('tutor'), {
     }
   },
   onReset() {
-    topology.clearAnimation();
-    seenOutput = [];
-    applyView(game.reset(), { resetTutor: true });
-    drawingView.refit();
-    terminal.reset(bannerFor(game.getView().level));
-    keypad.clear();
+    restartLevel();
   },
   onNext() {
     const next = game.nextLevelId();
@@ -199,8 +220,8 @@ const tutor = createTutor(document.getElementById('tutor'), {
       startLevel(target);
     }
   },
-  onEnding() {
-    openEnding();
+  onPlay() {
+    startClock();
   },
   onOpenLesson(id, page) {
     detour = { to: id, from: currentView.level.id, page };
@@ -225,6 +246,120 @@ const tutor = createTutor(document.getElementById('tutor'), {
 });
 
 /**
+ * Starts the clock of the attempt, if it is not running yet, and with it the music of the hurry.
+ * @returns {void}
+ */
+function startClock() {
+  if (currentView === null || !clock.isPending() || currentView.solved) {
+    return;
+  }
+  clock.start();
+  if (currentView.level.timeLimit !== undefined) {
+    playSong('countdown');
+  }
+}
+
+/**
+ * Raises the tension as a countdown gets to its end.
+ * @param {number} left - Whole seconds left.
+ * @returns {void}
+ */
+function handleSecond(left) {
+  if (left === HURRY_SECONDS) {
+    hurrySong();
+  }
+  if (left <= TICKING_SECONDS) {
+    playSound('tick');
+  }
+}
+
+/**
+ * Ends an attempt whose time is over: the only way on is another one.
+ * @returns {void}
+ */
+function handleDefeat() {
+  defeated = true;
+  topology.clearAnimation();
+  playSong(null);
+  playSound('detected');
+  const text = document.createElement('p');
+  text.textContent = t('defeat.text');
+  showDialog({ kind: 'defeat', title: t('defeat.title'), content: text, buttonLabel: t('defeat.retry'), holdMs: DEFEAT_HOLD, onClose: restartLevel });
+}
+
+/**
+ * Starts another attempt at the level, straight at the goal and with the clock running. The addresses are not the same as before.
+ * @returns {void}
+ */
+function restartLevel() {
+  topology.clearAnimation();
+  seenOutput = [];
+  defeated = false;
+  lastTimes = null;
+  const view = game.reset();
+  currentView = view;
+  shownLevel = shownLevelOf(view);
+  topology.render(shownLevel);
+  clock.reset(view.level.timeLimit);
+  applyView(view, { resetTutor: true });
+  drawingView.refit();
+  terminal.reset(bannerFor(view.level));
+  keypad.clear();
+  startClock();
+  terminal.focus();
+}
+
+/**
+ * Puts the texts and the values of the attempt on the level of a view.
+ * @param {import('./game.js').GameView} view - View returned by the game.
+ * @returns {import('./engine/network.js').Level} The level to show.
+ */
+function shownLevelOf(view) {
+  return fillValues(localizeLevel(view.template, shownTexts), view.values);
+}
+
+/**
+ * Stops the clock of a solved level and takes its time to the hall of fame.
+ * @param {string} levelId - Level id.
+ * @returns {Promise<void>} Resolves when the time is on the victory card.
+ */
+async function recordTime(levelId) {
+  const ms = clock.stop();
+  lastTimes = { ms, entries: [], id: null };
+  const attempt = lastTimes;
+  const { entries, id } = await addTime(levelId, ms);
+  if (attempt === lastTimes) {
+    Object.assign(attempt, { entries, id });
+    tutor.refreshOutro();
+  }
+}
+
+/**
+ * Builds what the victory card says about the time.
+ * @returns {HTMLElement|null} The time and the best ones, or null when there is no time.
+ */
+function createTimes() {
+  if (lastTimes === null) {
+    return null;
+  }
+  const { ms, entries, id } = lastTimes;
+  const levelId = currentView.level.id;
+  const box = document.createElement('div');
+  box.className = 'card-times';
+  const summary = document.createElement('p');
+  summary.className = 'card-time';
+  const place = entries.findIndex((entry) => entry.id === id) + 1;
+  summary.textContent = t('hall.yourTime', { time: formatTime(ms, 2) });
+  if (place > 0) {
+    const medal = document.createElement('span');
+    medal.textContent = place === 1 ? t('hall.record') : t('hall.place', { place });
+    summary.append(' ', medal);
+  }
+  box.append(summary, createTimesTable(entries, { id, onSign: (name) => signTime(levelId, id, name) }));
+  return box;
+}
+
+/**
  * Builds the welcome line shown at the top of the console.
  * @param {import('./engine/network.js').Level} level - Current level.
  * @returns {string} Note of the current system in the current language.
@@ -243,7 +378,7 @@ function applySystemLook() {
 
 /**
  * Lists what the keypad can offer: only addresses already in sight (network diagram, goal, mask control and answers of
- * the terminal), so it never gives away one that is still to be found, such as those of a "???" machine.
+ * the terminal), so it never gives away one that is still to be found.
  * @returns {import('./ui/command-tree.js').CommandContext} Addresses and interfaces on offer.
  */
 function keypadContext() {
@@ -252,12 +387,11 @@ function keypadContext() {
   }
   const { hosts } = currentView.network;
   const known = shownLevel.hosts.filter((host) => !currentView.hiddenHosts.includes(host.name));
-  const links = known.flatMap((host) => host.interfaces.map((iface) => iface.segment));
   const drawn = [
-    // As in the drawing: a segment has no label while every machine on it is hidden.
-    ...shownLevel.segments.filter((segment) => links.includes(segment.id)).map((segment) => segment.label),
+    // As in the drawing: nothing of a segment nobody knows about, not even the address a router has there.
+    ...shownLevel.segments.filter((segment) => currentView.knownSegments.has(segment.id)).map((segment) => segment.label),
     ...hosts.filter((host) => known.some(({ name }) => name === host.name))
-      .flatMap((host) => host.interfaces.flatMap((iface) => iface.addresses.map(({ ip }) => formatIp(ip)))),
+      .flatMap((host) => host.interfaces.filter((iface) => currentView.knownSegments.has(iface.segment)).flatMap((iface) => iface.addresses.map(({ ip }) => formatIp(ip)))),
   ];
   return {
     addresses: findAddresses([...drawn, ...tutor.maskNetworks(), ...shownLevel.goalText, ...seenOutput]),
@@ -323,7 +457,7 @@ function applyStaticTexts() {
   for (const node of document.querySelectorAll('[data-i18n-title]')) {
     node.title = t(node.dataset.i18nTitle);
   }
-  document.title = shownLevel === null ? t('app.title') : `netlab - ${shownLevel.title}`;
+  document.title = shownLevel === null ? t('app.title') : `netpolar - ${shownLevel.title}`;
 }
 
 /**
@@ -417,7 +551,8 @@ async function refreshTexts() {
   }
   if (levelId !== null) {
     cachedIndex = localizeIndex(baseIndex, indexTexts);
-    shownLevel = localizeLevel(currentView.level, levelTexts);
+    shownTexts = levelTexts;
+    shownLevel = shownLevelOf(currentView);
   }
   applyStaticTexts();
   terminal.relabel();
@@ -475,7 +610,8 @@ function applyView(view, options = {}) {
   tutor.setGoals(view.goalStates);
   tutor.setStatus({ canUndo: view.canUndo });
   if (view.justSolved) {
-    countLevelSolved(view.level.id, game.getSystem());
+    recordTime(view.level.id);
+    playSong('explore');
   }
   if (view.justSolved && cachedIndex !== null) {
     tutor.showOutro(buildOutroData(cachedIndex, view));
@@ -586,7 +722,7 @@ function buildOutroData(index, view) {
   const next = position >= 0 ? index.groups[position + 1] : undefined;
   return {
     hasNext: game.nextLevelId() !== null,
-    hasEnding: view.level.id === ENDING_LEVEL_ID,
+    createTimes,
     groupComplete: view.firstSolve && group !== undefined && isGroupSolved(group),
     groupTab: group === undefined ? '' : group.tab,
     nextGroupTab: next === undefined ? null : next.tab,
@@ -704,8 +840,13 @@ async function startLevel(id, page = 0) {
     }
     currentView = view;
     cachedIndex = localizeIndex(index, indexTexts);
-    shownLevel = localizeLevel(view.level, levelTexts);
+    shownTexts = levelTexts;
+    shownLevel = shownLevelOf(view);
     seenOutput = [];
+    defeated = false;
+    lastTimes = null;
+    clock.reset(view.level.timeLimit);
+    playSong('explore');
     setMenuOpen(false);
     applySystemLook();
     topology.render(shownLevel);
@@ -720,10 +861,7 @@ async function startLevel(id, page = 0) {
     applyView(view);
     renderLocation(cachedIndex);
     renderTabs(cachedIndex);
-    document.title = `netlab - ${shownLevel.title}`;
-    if (game.getProgress().solved[view.level.id] === undefined) {
-      countLevelStarted(view.level.id, game.getSystem());
-    }
+    document.title = `netpolar - ${shownLevel.title}`;
     terminal.focus();
     if (language !== getLanguage()) {
       refreshTexts();
@@ -770,7 +908,7 @@ function isStoryHidden() {
 }
 
 /**
- * Loads one of the transmissions of the story in the current language.
+ * Loads a text of the story in the current language.
  * @param {string} file - File name inside levels/.
  * @returns {Promise<import('./ui/story.js').Story|null>} The text, or null when it is missing or broken: the game works without it.
  */
@@ -790,19 +928,7 @@ async function loadTransmission(file) {
 }
 
 /**
- * Shows the final transmission of the campaign.
- * @returns {Promise<void>} Resolves once the overlay is on screen (or the text could not be loaded).
- */
-async function openEnding() {
-  const ending = await loadTransmission('ending.json');
-  if (ending !== null) {
-    showStory(ending, { startLabel: t('story.close'), onClose: () => terminal.focus() });
-  }
-}
-
-/**
- * Shows the story overlay; saves the "No volver a mostrar" choice on close. Once the campaign is finished, the final
- * transmission can be opened from here.
+ * Shows the story overlay; saves the "No volver a mostrar" choice on close.
  * @returns {Promise<void>} Resolves once the overlay is on screen (or the story could not be loaded).
  */
 async function openStory() {
@@ -813,7 +939,6 @@ async function openStory() {
   showStory(story, {
     hidden: isStoryHidden(),
     startLabel: t('story.start'),
-    onEnding: game.getSharedProgress().solved[ENDING_LEVEL_ID] === undefined ? undefined : openEnding,
     onClose(hidden) {
       try {
         if (hidden) {
@@ -830,38 +955,6 @@ async function openStory() {
 }
 
 /**
- * Opens the colony map. It shows the levels of every group up to the current one, plus any later level
- * already solved, so nothing discovered is ever lost. The level files are loaded too: they hold the logs.
- * @returns {Promise<void>} Resolves once the overlay is on screen (or nothing could be loaded).
- */
-async function openMap() {
-  try {
-    const index = await fetchIndexOnce();
-    const levelId = currentView === null ? '' : currentView.level.id;
-    // The training academy is not on the map: from there it opens as in the first group of the story.
-    const position = Math.max(1, groupPositionOf(index, levelId));
-    const { solved } = game.getSharedProgress();
-    const shown = index.groups.flatMap((g, i) => g.levels.filter((l) => i <= position || solved[l.id] !== undefined));
-    let map;
-    let levels;
-    let language;
-    let system;
-    // Loaded again if the language or the system changes on the way.
-    do {
-      language = getLanguage();
-      system = wantedSystem;
-      [map, ...levels] = await Promise.all([
-        loadLocalized('map.json', (base, [english]) => overlayMap(base, english)),
-        ...shown.map((l) => loadLocalized(`${l.id}.json`, localizeLevel, system)),
-      ]);
-    } while (language !== getLanguage() || system !== wantedSystem);
-    showMap({ map, levels, solved, groupId: index.groups[position].id, onClose: () => terminal.focus() });
-  } catch {
-    // A missing map file only disables the map; the game itself keeps working.
-  }
-}
-
-/**
  * Unfolds or folds the top bar on phones, where only the location is always in sight.
  * @param {boolean} open - True to show the levels, the buttons and the system selector.
  * @returns {void}
@@ -875,11 +968,15 @@ const menuButton = document.getElementById('menu-button');
 menuButton.addEventListener('mousedown', (event) => event.preventDefault());
 menuButton.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true'));
 
-const mapButton = document.getElementById('map-button');
-mapButton.addEventListener('mousedown', (event) => event.preventDefault());
-mapButton.addEventListener('click', () => {
+const hallButton = document.getElementById('hall-button');
+hallButton.addEventListener('mousedown', (event) => event.preventDefault());
+hallButton.addEventListener('click', async () => {
   setMenuOpen(false);
-  openMap();
+  if (cachedIndex !== null) {
+    const entries = cachedIndex.groups.flatMap((group) => group.levels.map(({ id, title }) => ({ id, title: `${group.tab} · ${title}` })));
+    const levels = await Promise.all(entries.map(async ({ id, title }) => ({ title, entries: await getTimes(id) })));
+    showHall(levels, () => terminal.focus());
+  }
 });
 
 const storyButton = document.getElementById('story-button');
@@ -889,12 +986,20 @@ storyButton.addEventListener('click', () => {
   openStory();
 });
 
-const soundButton = document.getElementById('sound-button');
-soundButton.setAttribute('aria-pressed', String(isSoundOn()));
-soundButton.addEventListener('mousedown', (event) => event.preventDefault());
-soundButton.addEventListener('click', () => {
+const musicButton = document.getElementById('music-button');
+musicButton.setAttribute('aria-pressed', String(isMusicOn()));
+musicButton.addEventListener('mousedown', (event) => event.preventDefault());
+musicButton.addEventListener('click', () => {
+  setMusicOn(!isMusicOn());
+  musicButton.setAttribute('aria-pressed', String(isMusicOn()));
+});
+
+const fxButton = document.getElementById('fx-button');
+fxButton.setAttribute('aria-pressed', String(isSoundOn()));
+fxButton.addEventListener('mousedown', (event) => event.preventDefault());
+fxButton.addEventListener('click', () => {
   setSoundOn(!isSoundOn());
-  soundButton.setAttribute('aria-pressed', String(isSoundOn()));
+  fxButton.setAttribute('aria-pressed', String(isSoundOn()));
   // Lets the player hear what was switched on, and check the volume.
   playSound('sent');
 });
@@ -913,5 +1018,5 @@ for (const button of document.querySelectorAll('.system-option')) {
 }
 renderSystemSwitch();
 
-countVisit();
+initMusic();
 boot();

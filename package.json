@@ -1,7 +1,7 @@
 {
-  "name": "netlab",
-  "version": "1.0.0",
+  "name": "netpolar",
+  "version": "0.1.0",
   "private": true,
-  "description": "Local web game to learn IP routing on Linux.",
+  "description": "Browser game to learn how to discover and explore networks. Second part of netlab.",
   "type": "module"
 }
