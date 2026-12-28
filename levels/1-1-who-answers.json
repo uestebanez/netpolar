@@ -46,6 +46,7 @@
         }
       ],
       "routes": [
+        "default via 10.90.1.1",
         "10.90.2.0/24 via 10.90.1.1"
       ]
     },
@@ -214,7 +215,7 @@
     "Encuentra todas las máquinas que contestan en la red de tu cable.",
     "Encuentra todas las que contestan al otro lado del router."
   ],
-  "hint": "Mira tu tabla con ip route: cada línea empieza por una red, con su máscara. Pregunta a cada una de esas redes con nmap -sn <red>/<máscara>.",
+  "hint": "Mira tu tabla con ip route: dos líneas empiezan por una red, con su máscara. Pregunta a cada una de esas dos redes con nmap -sn <red>/<máscara>.",
   "outro": "<p>Para saber quién hay en una red no hace falta que nadie te dé una lista: se pregunta a todas las direcciones y se apuntan las que contestan. Y tu tabla de rutas te dice por qué redes empezar.</p><p>Ya sabes <b>dónde</b> están esas máquinas. Todavía no sabes <b>qué</b> son.</p>",
   "optimal": 0
 }

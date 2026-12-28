@@ -75,7 +75,7 @@ The limit of attempts per player name (30 per minute) is approximate: Cloudflare
 
 | Level | What the player learns | What the player does | New commands | Status |
 |---|---|---|---|---|
-| 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Topic agreed |
+| 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
 | 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `curl` | Topic agreed |
 | 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Compares the own address with the one an outside server sees | none | Topic agreed |
 | 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Agreed, with its three challenges |
@@ -90,6 +90,14 @@ sometimes it cannot. The player discovers NAT but never configures it.
 Challenge 1, sketched. The player only knows the own terminal. `ip route` shows two networks, the one of the own cable and another one
 behind a router. `nmap -sn` on each one finds the machines that answer, and they appear in the drawing. Nothing says how many there are.
 They are drawn as unknown machines, named by their address: what each one is belongs to level 2.
+
+Challenge 2, sketched. In a drawer of the desk with the terminal there was a note with an address, 10.90.7.20. Nobody knows who wrote it or why:
+that machine may be important (decided by Unai on 2026-12-28; what it is stays open). The table only has a default route for it.
+`traceroute` shows the way, which gives away two things: 10.90.2.203, one of the unknown machines of challenge 1, is a router, and there is a
+network in between, 10.90.5.0/24. Exploring that one and the one of the note completes the drawing. Lesson: the own table does not tell
+everything that exists. The size of those networks is a guess (`/24`), and the game says so; level 4 shows how to find it out.
+
+A bigger mask than `/24` was dropped as an idea for a challenge: copying the line of the table solves it.
 
 ### Level 3
 
@@ -244,7 +252,8 @@ A short card, the first time each tool appears, says how to get it on a real com
 
 ## Open points
 
-1. The challenges of levels 1, 2, 3 and 5.
+1. The challenges of levels 2, 3 and 5, and whether level 1 needs a third one.
+   What the machine of the note (10.90.7.20) is.
 2. How the story fits each level. Levels 4 and 5 were designed before the polar base existed: they assume a router and two
    blocks that belong to the corporation and an account given by it. That has to be reconciled with a base of unknown owner.
 3. Level 6.

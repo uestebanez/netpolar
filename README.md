@@ -2,7 +2,7 @@
 
 Browser game to learn how to explore an unknown network. It continues the story of [netlab](https://netlab.estebanez.me).
 
-Work in progress: there is a sketch of the first challenge, in Spanish.
+Work in progress: there is a sketch of the two challenges of level 1, in Spanish.
 
 ## Run it
 
