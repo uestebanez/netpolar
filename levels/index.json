@@ -1,5 +1,5 @@
 {
-  "map": "1-2-the-note",
+  "map": "map",
   "groups": [
     {
       "id": "1",
@@ -20,7 +20,16 @@
       "id": "2",
       "tab": "Nivel 2",
       "title": "Nivel 2: ¿Qué ofrece cada una?",
-      "levels": []
+      "levels": [
+        {
+          "id": "2-1-the-logbook",
+          "title": "La máquina de la nota"
+        },
+        {
+          "id": "2-2-the-generator",
+          "title": "El generador"
+        }
+      ]
     },
     {
       "id": "3",

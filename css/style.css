@@ -2273,6 +2273,89 @@ html[lang="en"] .flag-uk {
   height: auto;
 }
 
+.reactor .dialog {
+  width: min(1040px, 100%);
+}
+
+.reactor-view {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.reactor-view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reactor-on {
+  opacity: 0;
+}
+
+/* It flickers a little before it stays lit. */
+.reactor-view.running .reactor-on {
+  opacity: 1;
+  animation: reactor-start 2.4s ease-in;
+}
+
+@keyframes reactor-start {
+  0% { opacity: 0; }
+  12% { opacity: 0.35; }
+  18% { opacity: 0.08; }
+  34% { opacity: 0.5; }
+  40% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+.reactor-screen {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 4%;
+  color: #5dff8f;
+  font: 700 clamp(14px, 2.1vw, 24px) / 1.5 var(--mono);
+  text-shadow: 0 0 10px rgba(60, 255, 130, 0.75), 0 0 2px #000, 0 2px 6px #000;
+}
+
+.reactor-line {
+  width: fit-content;
+  margin: 4px 0 0;
+  padding: 1px 10px;
+  background: rgba(0, 8, 3, 0.72);
+}
+
+.reactor-line::before {
+  content: "> ";
+}
+
+.reactor-line.writing::after {
+  content: "\2588";
+}
+
+.reactor-ok {
+  white-space: nowrap;
+  color: #d6ffe2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactor-view.running .reactor-on {
+    animation: none;
+  }
+}
+
+/* On a phone the picture is shown upright, with the pool in the middle. */
+@media (max-width: 700px) {
+  .reactor-view {
+    aspect-ratio: 4 / 5;
+  }
+}
+
 .agents .dialog {
   border-color: var(--bad);
 }

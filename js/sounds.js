@@ -13,7 +13,7 @@ const WATER_SECONDS = 3.5;
  * Name of an effect: a ping leaves (sonar), its reply comes back (echo), something fails, a table
  * is read, a table is asked a question, a trace scans one more hop, its answer comes back, ssh calls a machine or gets in, a level is solved,
  * one of the last seconds goes by, the time is over.
- * @typedef {'sent'|'returned'|'failed'|'listed'|'queried'|'scanned'|'located'|'dialing'|'connected'|'solved'|'tick'|'detected'} SoundName
+ * @typedef {'sent'|'returned'|'failed'|'listed'|'queried'|'scanned'|'located'|'dialing'|'connected'|'solved'|'tick'|'detected'|'reactor'} SoundName
  */
 
 let enabled = loadEnabled();
@@ -200,6 +200,13 @@ const EFFECTS = {
       playNote({ from: 980, to: 420, length: 0.4, hold: 0.3, volume: 0.24, type: 'sawtooth', delay });
     });
     playNote({ from: 82, to: 41, length: 2.6, hold: 0.5, volume: 0.6, type: 'triangle', delay: 1.3 });
+  },
+  reactor() {
+    cutSignal();
+    // Something very big wakes up: two low tones that climb together, and a thin one far above them.
+    playNote({ from: 38, to: 110, length: 4.2, hold: 2.4, volume: 0.6, type: 'triangle' });
+    playNote({ from: 39, to: 113, length: 4.2, hold: 2.4, volume: 0.2, type: 'sawtooth' });
+    playNote({ from: 300, to: 1200, length: 3, hold: 1.2, volume: 0.05, delay: 0.5 });
   },
   solved() {
     const channel = openChannel();

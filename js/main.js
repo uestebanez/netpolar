@@ -9,7 +9,7 @@ import { isForwarding } from './engine/network.js';
 import { createConsole } from './ui/console.js';
 import { addressText, createAddressPicker } from './ui/address-picker.js';
 import { createKeypad } from './ui/keypad.js';
-import { findAddresses } from './ui/command-tree.js';
+import { findAddresses, findServices } from './ui/command-tree.js';
 import { createTopology } from './ui/topology.js';
 import { createDrawingView } from './ui/drawing-view.js';
 import { createTutor } from './ui/tutor.js';
@@ -18,6 +18,7 @@ import { showDialog } from './ui/dialog.js';
 import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
 import { showMap } from './ui/map.js';
+import { preloadReactor, showReactor } from './ui/reactor.js';
 import { showLogin, showPlayer } from './ui/account.js';
 import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
 import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
@@ -143,6 +144,7 @@ function handleCommand(line) {
   // ip route get sends nothing: it fails when its table has no route.
   const noRoute = outcome.effects.some((effect) => effect.type === 'lookup' && effect.dev === null && !effect.local);
   let animation = Promise.resolve();
+  const startsReactor = outcome.effects.some((effect) => effect.type === 'event' && effect.name === 'reactor');
   let clear = false;
   let dimLines = [];
   for (const effect of outcome.effects) {
@@ -178,6 +180,9 @@ function handleCommand(line) {
   applyView(outcome.view);
   if (outcome.view.hiddenHosts.length !== hiddenBefore) {
     animation.then(() => drawingView.refit());
+  }
+  if (startsReactor) {
+    animation = animation.then(() => showReactor({ onStart: () => playSound('reactor'), onLine: () => playSound('located') }));
   }
   if (outcome.view.justSolved) {
     animation.then(() => {
@@ -562,6 +567,7 @@ function keypadContext() {
       .flatMap((host) => host.interfaces.filter((iface) => currentView.knownSegments.has(iface.segment)).flatMap((iface) => iface.addresses.map(({ ip }) => formatIp(ip)))),
   ];
   return {
+    ...findServices(seenOutput),
     addresses: findAddresses([...drawn, ...tutor.maskNetworks(), ...shownLevel.goalText, ...seenOutput]),
     devices: hosts.find((host) => host.name === currentView.consoleHost).interfaces.map((iface) => iface.name),
   };
@@ -1027,6 +1033,9 @@ async function startLevel(id, page = 0) {
     }
     tutor.setReturnTitle(returnTitleFor(cachedIndex));
     tutor.setLevel(shownLevel, !view.kept, page, view.kept ? { hasNext: game.nextLevelId() !== null } : null);
+    if (view.level.hosts.some((host) => host.services?.some((service) => service.http?.actions !== undefined))) {
+      preloadReactor();
+    }
     applyView(view);
     // A solved level shows machines that were hidden when it was drawn.
     drawingView.refit();
