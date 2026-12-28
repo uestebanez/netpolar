@@ -47,7 +47,7 @@ How the sketch does it:
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
-- A level with `timeLimit` (seconds) counts down. The challenges of levels 1 and 2 have 180.
+- A level with `timeLimit` (seconds) counts down. The challenges of levels 1 and 2 have 180, and the last one of level 2, which is longer, 240.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).
 - Every level has music of its own (decided by Unai on 2026-12-28): a calm song and another one for the countdown, which speeds up in the last
@@ -84,7 +84,7 @@ The limit of attempts per player name (30 per minute) is approximate: Cloudflare
 | Level | What the player learns | What the player does | New commands | Status |
 |---|---|---|---|---|
 | 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
-| 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `curl` | Two challenges made |
+| 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `nmap -sV`, `curl` | Two challenges made |
 | 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Compares the own address with the one an outside server sees | none | Topic agreed |
 | 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Agreed, with its three challenges |
 | 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and reads the archive from the own terminal | `ssh -L` | Topic agreed |
@@ -116,13 +116,14 @@ Nearly all of it is blacked out. The only line that can be read says that the nu
 without saying which one. The other lines stay covered until Unai decides what they say.
 
 Challenge 2, "El generador". The player looks at the ports of the unknown machines, and each one turns into what it is. One of them, 10.90.2.88,
-answers but shows no open port: `nmap` only looks at the 1000 most usual ones. `nmap -p-` looks at all of them and finds 41730. There is a REST
-API there: `curl` asks for the state of the generator and `curl -X POST` with `/start` switches it on. Lesson: an unusual port hides nothing.
+answers but shows no open port: `nmap` only looks at the 1000 most usual ones. `nmap -p-` looks at all of them and finds 41730, but calls it
+`unknown`. `nmap -sV` asks the program behind the port (decided by Unai): it is a web server, so `curl` can talk to it. There is a REST API there: `curl` asks for the state of the generator and `curl -X POST` with `/start` switches it on. Lesson: an unusual port hides nothing.
 
 Switching it on opens a window with a photorealistic picture of the reactor that lights up, and three messages in green terminal letters over it
 (`js/ui/reactor.js`; the scene is in `art/reactor/`).
 
-- `nmap -p-` takes one machine at a time: otherwise a single command would solve the challenge.
+- `nmap -p-` takes one machine at a time. It is a limit of the game: the real one accepts a whole network, but takes long. Without the limit a
+  single command would find the generator, and nobody would have to notice the machine that answers and shows nothing.
 - What the other machines are was chosen to fill the network and means nothing in the story: printer, database, files, mail, remote desktop
   and telephony. Unai has not confirmed it.
 - Rejected: `lynx`, a browser for the terminal, because nobody uses it in reality. `curl` is more realistic.
@@ -250,7 +251,7 @@ netlab's packets only carry addresses. Needed, by level:
 | Level | New in the engine and the shell |
 |---|---|
 | 1 | Done: `nmap -sn` and machines that appear out of nothing. |
-| 2 | Done: services with ports on each machine; `nmap` for ports; `curl`, also with `-X POST`. |
+| 2 | Done: services with ports on each machine; `nmap` for ports and for the programs behind them; `curl`, also with `-X POST`. |
 | 3 | NAT: the router changes the source address and remembers each connection to return the replies. |
 | 4 | `whois`; a router that refuses `ssh`; machines that do not answer `ping`; `nmap -Pn`. |
 | 5 | Accounts in `ssh`; tunnels with `-L`. |
