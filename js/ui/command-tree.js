@@ -9,7 +9,7 @@ import { parseIp } from '../engine/ip.js';
 import { DROP_TYPES } from '../engine/network.js';
 
 /** First words, always all of them: leaving one out would give away what a challenge needs. */
-const COMMANDS = ['ip', 'nmap', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
+const COMMANDS = ['ip', 'nmap', 'curl', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
 const ROUTE_VERBS = ['show', 'add', 'del', 'replace', 'get'];
 /** Always the same tables and priorities, needed or not, so they give nothing away. */
 const TABLES = ['main', '100', '200', '300'];
@@ -24,6 +24,8 @@ const FORWARD_KEY = 'net.ipv4.ip_forward';
  * What the player can choose from in the current level.
  * @typedef {Object} CommandContext
  * @property {string[]} addresses - Addresses seen so far, of machines and of networks, without mask.
+ * @property {string[]} ports - Ports seen so far, as ":80".
+ * @property {string[]} paths - Paths of web services seen so far.
  * @property {string[]} devices - Interface names of the machine the terminal is on.
  */
 
@@ -109,6 +111,54 @@ function nextAddressWords(rest, context) {
 }
 
 /**
+ * Lists the words that may follow in `nmap ...`.
+ * @param {string[]} rest - Words after "nmap".
+ * @param {CommandContext} context - Addresses on offer.
+ * @returns {string[]} The next words.
+ */
+function nextNmapWords(rest, context) {
+  const hasOption = rest[0]?.startsWith('-');
+  const after = hasOption ? rest.slice(1) : rest;
+  return [[...(hasOption ? [] : ['-sn', '-p-']), ...context.addresses], MASKS][after.length] ?? [];
+}
+
+/**
+ * Lists the words that may follow in `curl ...`.
+ * @param {string[]} rest - Words after "curl".
+ * @param {CommandContext} context - Addresses, ports and paths on offer.
+ * @returns {string[]} The next words.
+ */
+function nextCurlWords(rest, context) {
+  if (rest.length === 0) {
+    return ['http://', '-X'];
+  }
+  if (rest[0] === '-X') {
+    return rest.length === 1 ? ['GET', 'POST'] : rest.length === 2 ? ['http://'] : nextCurlWords(rest.slice(2), context);
+  }
+  const last = rest[rest.length - 1];
+  if (last === 'http://') {
+    return context.addresses;
+  }
+  if (last.startsWith('/')) {
+    return [];
+  }
+  return [...(last.startsWith(':') ? [] : context.ports), ...context.paths];
+}
+
+/**
+ * Finds the ports and the paths of web services written in some texts.
+ * @param {string[]} texts - Texts the player can see.
+ * @returns {{ports: string[], paths: string[]}} Each one once: ports as ":80", paths as "/start".
+ */
+export function findServices(texts) {
+  const all = texts.join('\n');
+  return {
+    ports: [...new Set([...all.matchAll(/\b(\d+)\/tcp\s+open/g)].map((match) => Number(match[1])))].sort((a, b) => a - b).map((port) => `:${port}`),
+    paths: [...new Set([...all.matchAll(/\b(?:GET|POST) (\/[\w/-]+)/g)].map((match) => match[1]))],
+  };
+}
+
+/**
  * Lists the words that may come next in a command.
  * @param {string[]} words - Words chosen so far.
  * @param {CommandContext} context - Addresses and interfaces on offer.
@@ -144,7 +194,9 @@ export function nextWords(words, context) {
     case 'ssh':
       return words.length === 1 ? context.addresses : [];
     case 'nmap':
-      return [['-sn'], context.addresses, MASKS][words.length - 1] ?? [];
+      return nextNmapWords(words.slice(1), context);
+    case 'curl':
+      return nextCurlWords(words.slice(1), context);
     case 'sysctl':
       if (second === undefined) {
         return [FORWARD_KEY, '-w'];
@@ -158,10 +210,10 @@ export function nextWords(words, context) {
 /**
  * Writes the chosen words as a command line.
  * @param {string[]} words - Words chosen so far.
- * @returns {string} The command line, with each mask joined to its address.
+ * @returns {string} The command line, with each mask joined to its address, and the parts of a URL to each other.
  */
 export function joinWords(words) {
-  return words.reduce((line, word) => (line === '' || word.startsWith('/') ? line + word : `${line} ${word}`), '');
+  return words.reduce((line, word) => (line === '' || /^[/:]/.test(word) || line.endsWith('://') ? line + word : `${line} ${word}`), '');
 }
 
 /**

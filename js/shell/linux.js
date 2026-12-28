@@ -55,6 +55,7 @@ import {
   runSsh,
   runExit,
 } from './common.js';
+import { runCurl } from './curl.js';
 import { runNmap } from './nmap.js';
 
 /** @typedef {import('./common.js').ShellResult} ShellResult */
@@ -177,6 +178,8 @@ export function execute(line, ctx) {
       return runTraceroute(args, ctx);
     case 'nmap':
       return runNmap(args, ctx);
+    case 'curl':
+      return runCurl(args, ctx);
     case 'sysctl':
       return runSysctl(args, ctx);
     case 'ssh':

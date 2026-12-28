@@ -50,7 +50,7 @@ const SHELLS = { linux, windows };
  * @property {string} consoleHost - Name of the host the console is on now (the level's console host, or the last one entered with ssh).
  * @property {string[]} hiddenHosts - Names of the hosts marked `hidden` in the level that have not been discovered yet.
  * @property {boolean} kept - True when the level was solved in an earlier visit: it is shown solved, with its whole network, until it is reset.
- * @property {string[]} disguisedHosts - Names of the hosts marked `disguised` in the level that the player has not seen forwarding packets yet.
+ * @property {string[]} disguisedHosts - Names of the hosts marked `disguised` in the level that the player does not know what they are yet.
  * @property {Set<string>} knownSegments - Ids of the segments the player knows exist.
  */
 
@@ -110,17 +110,21 @@ async function defaultFetchJson(url) {
  * Evaluates one goal against a network (and, for the goals about what the player did, the commands run and the masks chosen so far).
  * @param {import('./engine/network.js').Network} network - Current network.
  * @param {import('./engine/network.js').Goal} goal - Goal definition.
- * @param {{command: string, dst: (string|null), src: (string|null|undefined), table: (string|undefined), ok: (boolean|undefined), drop: (string|null|undefined), host: string}[]} [ranCommands] - "ran" effects collected in this level, with the host whose console ran each command.
+ * @param {{command: string, dst: (string|null), src: (string|null|undefined), table: (string|undefined), ok: (boolean|undefined), drop: (string|null|undefined), request: (string|undefined), host: string}[]} [ranCommands] - "ran" effects collected in this level, with the host whose console ran each command.
  * @param {number[]} [triedMasks] - Prefix lengths chosen in the mask control of this level.
  * @param {Set<string>} [discovered] - Names of the hosts discovered in this level.
+ * @param {Set<string>} [exposed] - Names of the disguised hosts the player knows what they are.
  * @returns {boolean} True when the goal holds now.
  */
-export function evaluateGoal(network, goal, ranCommands = [], triedMasks = [], discovered = new Set()) {
+export function evaluateGoal(network, goal, ranCommands = [], triedMasks = [], discovered = new Set(), exposed = new Set()) {
   if (goal.type === 'all') {
-    return goal.goals.every((part) => evaluateGoal(network, part, ranCommands, triedMasks, discovered));
+    return goal.goals.every((part) => evaluateGoal(network, part, ranCommands, triedMasks, discovered, exposed));
   }
   if (goal.type === 'hostsFound') {
     return goal.hosts.every((name) => discovered.has(name));
+  }
+  if (goal.type === 'hostsIdentified') {
+    return goal.hosts.every((name) => exposed.has(name));
   }
   if (goal.type === 'maskTried') {
     return triedMasks.some((prefixLen) => prefixLen >= (goal.min ?? 0) && prefixLen <= (goal.max ?? 32));
@@ -130,6 +134,7 @@ export function evaluateGoal(network, goal, ranCommands = [], triedMasks = [], d
     const commands = [goal.command].flat();
     return ranCommands.some((entry) => commands.includes(entry.command)
       && (goal.dst === undefined || entry.dst === goal.dst)
+      && (goal.request === undefined || entry.request === goal.request)
       && (goal.src === undefined || entry.src === goal.src)
       && (goal.table === undefined || entry.table === goal.table)
       && (goal.ok === undefined || entry.ok === goal.ok)
@@ -218,12 +223,12 @@ export function answeringHosts(effects) {
 }
 
 /**
- * Lists the machines that some effects show to be routers: those a traceroute went through, and those found at an address that is not
- * the one they are known by.
+ * Lists the machines that some effects tell what they are: the routers a traceroute went through, or found at an address that is not
+ * the one they are known by, and the machines seen by their services.
  * @param {import('./shell/common.js').Effect[]} effects - Effects of one command.
  * @returns {string[]} Host names (a name may appear more than once).
  */
-export function exposedRouters(effects) {
+export function exposedHosts(effects) {
   return effects.flatMap((effect) => {
     if (effect.type === 'trace') {
       const { hops } = effect.request;
@@ -232,7 +237,7 @@ export function exposedRouters(effects) {
     if (effect.type === 'scan') {
       return effect.found.filter(({ host, ip }) => formatIp(ip) !== host).map(({ host }) => host);
     }
-    return [];
+    return effect.type === 'identify' ? effect.hosts : [];
   });
 }
 
@@ -267,7 +272,7 @@ export function createGame(options = {}) {
   let sessions = [];
   /** Names of the hosts discovered in the current level; cleared on load/reset, untouched by undo. */
   let discovered = new Set();
-  /** Names of the routers seen forwarding packets in the current level; kept like `discovered`. */
+  /** Names of the machines the player knows what they are in the current level; kept like `discovered`. */
   let exposed = new Set();
 
   /**
@@ -377,6 +382,19 @@ export function createGame(options = {}) {
   }
 
   /**
+   * Shows the whole network, as nothing is left to hide once the level is solved, and what the level lets the player know about each machine.
+   * @returns {void}
+   */
+  function revealAll() {
+    for (const { name } of level.hosts) {
+      discovered.add(name);
+    }
+    for (const name of level.reveals ?? level.hosts.map((host) => host.name)) {
+      exposed.add(name);
+    }
+  }
+
+  /**
    * Recomputes the goal states and the solved flag.
    * @param {boolean} record - Whether a newly solved level is saved to the progress.
    * @returns {boolean} True when the level has just become solved.
@@ -385,14 +403,10 @@ export function createGame(options = {}) {
     if (kept) {
       return false;
     }
-    goalStates = level.goals.map((goal) => evaluateGoal(network, goal, ranCommands, triedMasks, discovered));
+    goalStates = level.goals.map((goal) => evaluateGoal(network, goal, ranCommands, triedMasks, discovered, exposed));
     const allMet = goalStates.every(Boolean);
     if (allMet) {
-      // Nothing is left to hide once the level is solved.
-      for (const host of level.hosts) {
-        discovered.add(host.name);
-        exposed.add(host.name);
-      }
+      revealAll();
     }
     if (allMet && !solved) {
       solved = true;
@@ -457,10 +471,7 @@ export function createGame(options = {}) {
     kept = true;
     solved = true;
     goalStates = level.goals.map(() => true);
-    for (const host of level.hosts) {
-      discovered.add(host.name);
-      exposed.add(host.name);
-    }
+    revealAll();
   }
 
   /**
@@ -537,8 +548,8 @@ export function createGame(options = {}) {
       let { output } = outcome;
       for (const effect of outcome.effects) {
         if (effect.type === 'ran') {
-          const { command, dst, src, table, ok, drop } = effect;
-          ranCommands.push({ command, dst, src, table, ok, drop, host: runHost });
+          const { command, dst, src, table, ok, drop, request } = effect;
+          ranCommands.push({ command, dst, src, table, ok, drop, request, host: runHost });
         } else if (effect.type === 'session') {
           if (effect.action === 'push') {
             sessions.push({ host: effect.host, ip: effect.ip });
@@ -554,7 +565,7 @@ export function createGame(options = {}) {
       for (const name of answeringHosts(outcome.effects)) {
         discovered.add(name);
       }
-      for (const name of exposedRouters(outcome.effects)) {
+      for (const name of exposedHosts(outcome.effects)) {
         exposed.add(name);
       }
       const justSolved = refreshGoals(true);

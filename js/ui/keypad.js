@@ -117,7 +117,7 @@ export function createKeypad(root, options) {
         return;
       }
       const longer = [...words, address];
-      const takesMask = prefixLen !== null && nextWords(longer, context).some((word) => word.startsWith('/'));
+      const takesMask = prefixLen !== null && nextWords(longer, context).includes('/24');
       setWords(takesMask ? [...longer, `/${prefixLen}`] : longer);
     },
   };

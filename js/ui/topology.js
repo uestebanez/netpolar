@@ -108,11 +108,15 @@ function boxEdge(center, half, target) {
  * Chooses the word shown under the name of a machine.
  * @param {import('./figures.js').Shape} shape - Outline of the machine.
  * @param {boolean} forward - Whether it forwards packets now.
+ * @param {string} [kind] - What the level says it is.
  * @returns {string} String key.
  */
-function kindKey(shape, forward) {
+function kindKey(shape, forward, kind) {
   if (forward || shape === 'router') {
     return 'topology.router';
+  }
+  if (kind !== undefined && shape !== 'unknown') {
+    return kind;
   }
   return { terminal: 'topology.terminal', unknown: 'topology.unknown' }[shape] ?? 'topology.server';
 }
@@ -422,7 +426,7 @@ export function createTopology(root) {
   }
 
   /**
-   * Tells the outline a machine has now: the one of an unknown machine while the player does not know it is a router.
+   * Tells the outline a machine has now: the one of an unknown machine while the player does not know what it is.
    * @param {{name: string, forward: boolean}} host - Host as defined in the level.
    * @returns {import('./figures.js').Shape} Outline to draw.
    */
@@ -478,10 +482,10 @@ export function createTopology(root) {
     group.append(figure, svgEl('text', { x, y: nameY, 'text-anchor': 'middle', class: 'host-name' }, host.name), kind, caption);
     view.write = () => {
       labels.textContent = '';
-      kind.textContent = t(kindKey(shapeNow(host), view.forward && !disguised.has(host.name)));
+      kind.textContent = t(kindKey(shapeNow(host), view.forward && !disguised.has(host.name), host.kind));
       caption.textContent = t('topology.console');
-      if (shapeNow(host) === 'unknown') {
-        // Its name already is its address, the only thing known about it.
+      if (shapeNow(host) === 'unknown' || host.kind !== undefined) {
+        // Its name already is its address.
         return;
       }
       const known = knownSegments(drawn, hidden);

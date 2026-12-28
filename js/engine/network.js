@@ -88,11 +88,22 @@ const MAX_TRACE_STEPS = 80;
  * A machine of the lab: an end host or a router.
  * @typedef {Object} Host
  * @property {string} name - Host name ("A", "R1").
+ * @property {Service[]} services - What it offers, each thing in its TCP port.
  * @property {boolean} refusesSsh - True when nothing listens for `ssh` on it.
  * @property {Interface[]} interfaces - Network interfaces, without the loopback.
  * @property {Route[]} routes - Main routing table, connected routes included.
  * @property {Object<string, Route[]>} tables - The other routing tables, by name. One exists once a route was added to it.
  * @property {Rule[]} rules - Rules in the order they are read. The one for the machine's own addresses is not listed: it always goes first.
+ */
+
+/**
+ * Something a machine offers in one of its TCP ports.
+ * @typedef {Object} Service
+ * @property {number} port - Port it listens on.
+ * @property {string} [state] - State it is in, for a service that can change ("off").
+ * @property {{pages: Object<string, (string|Object)>, actions?: Object<string, {state: string, event?: string}>}} [http] - Set when it speaks http.
+ *   `pages`: what each path answers, a text or, for a service with states, the answer in each one (an object is written as JSON).
+ *   `actions`: orders it takes, by method and path ("POST /start"), with the state they leave and what they set off in the game.
  */
 
 /**
@@ -175,9 +186,10 @@ const MAX_TRACE_STEPS = 80;
 /**
  * A goal of a level.
  * @typedef {Object} Goal
- * @property {string} type - "ping", "noPing", "noLoop", "routeExists", "routeAbsent", "addressExists", "addressAbsent", "maxStaticRoutes", "forwardingOff", "ruleExists", "commandRun", "hostsFound" (every one of its `hosts` has been discovered), "all" (every one of its `goals` holds) or "maskTried" (a mask between `min` and `max` was chosen in the mask control).
+ * @property {string} type - "ping", "noPing", "noLoop", "routeExists", "routeAbsent", "addressExists", "addressAbsent", "maxStaticRoutes", "forwardingOff", "ruleExists", "commandRun", "hostsFound" (every one of its `hosts` has been discovered), "hostsIdentified" (the player knows what every one of its `hosts` is), "all" (every one of its `goals` holds) or "maskTried" (a mask between `min` and `max` was chosen in the mask control).
  * @property {string|string[]} [command] - Command that must have run successfully in this level: "ip-addr", "ip-route-show", "ip-rule-show", "ip-route-get", "ip-route-add", "ip-route-del", "ip-route-replace", "tracert", "traceroute", "ping", "ssh" or "exit", or a list of which any one is enough (commandRun). Unlike the other goals it looks at what the player typed, not at the network state.
- * @property {string[]} [hosts] - Machines to discover (hostsFound).
+ * @property {string[]} [hosts] - Machines to discover (hostsFound) or to identify (hostsIdentified).
+ * @property {string} [request] - Method and path that `curl` must have asked for, "POST /start" (commandRun).
  * @property {string} [dst] - Prefix text, "default" or CIDR (routeExists, routeAbsent); for commandRun, the destination IP the command must have targeted, or the prefix it must have changed (optional).
  * @property {boolean} [ok] - True when the ping must have been answered (commandRun).
  * @property {string} [drop] - Type the route must have been written with, "blackhole", "prohibit" or "unreachable" (commandRun).
@@ -204,11 +216,12 @@ const MAX_TRACE_STEPS = 80;
  * @property {string} title - Level title (Spanish).
  * @property {string} console - Name of the host whose console the player uses.
  * @property {{id: string, label: string, from: number[], to: number[]}[]} segments - Segments with drawing coordinates.
- * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` router is drawn as an unknown machine until the player sees that it forwards packets.
+ * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` machine is drawn as an unknown one until the player finds out what it is: a router, by seeing that it forwards packets, and the others, by their open ports. `services` is what it offers (Service), `kind` the text under its name (a key of i18n) and `emblem` its drawing.
  *   An interface without `address` starts without one. A route may end in "table 100"; `rules` are written like the arguments of
  *   `ip rule add`, with their priority. `system` fixes the operating system of a host whatever the player chose.
  * @property {{title: string, body: string}[]} intro - Intro cards (basic HTML bodies).
  * @property {Goal[]} goals - Goals; all must hold.
+ * @property {string[]} [reveals] - Machines the player ends up knowing what they are when the level is solved (all of them by default).
  * @property {string[]} goalText - Spanish text of each goal.
  * @property {import('../ui/mask-lab.js').MaskLabData} [maskLab] - Shows the mask control under the goals, with these addresses.
  * @property {string} hint - Spanish hint.
@@ -305,6 +318,7 @@ export function createNetwork(level) {
     const host = {
       name: def.name,
       refusesSsh: def.ssh === false,
+      services: structuredClone(def.services ?? []),
       interfaces: [],
       routes: [],
       tables: {},

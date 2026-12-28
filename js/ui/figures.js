@@ -77,6 +77,13 @@ const EMBLEMS = {
   radio: 'M-13 -24H13V-8H-13ZM-8 -24L7 -37M-2 -16A4 4 0 1 1 -10 -16A4 4 0 1 1 -2 -16M3 -19H9M3 -13H9',
   exit: 'M1 -35H-12V-8H1M-5 -21.500H13M7 -28L13 -21.500L7 -15',
   tent: 'M0 -36L12 -25L15 -8H-15L-12 -25ZM0 -25V-13M-6 -19H6',
+  page: 'M-10 -36H4L11 -29V-7H-10ZM-5 -27H3M-5 -21H6M-5 -15H6',
+  printer: 'M-8 -26V-36H8V-26M-14 -26H14V-13H-14ZM-8 -17H8V-7H-8ZM8 -22H10',
+  folder: 'M-14 -32H-4L-1 -28H14V-10H-14ZM-14 -23H14',
+  mail: 'M-14 -32H14V-11H-14ZM-14 -32L0 -20L14 -32',
+  screen: 'M-14 -34H14V-14H-14ZM-6 -8H6M0 -14V-8',
+  phone: 'M-13 -28Q0 -40 13 -28V-23H6V-28H-6V-23H-13ZM-8 -19H8L11 -8H-11Z',
+  atom: 'M2 -21A2 2 0 1 1 -2 -21A2 2 0 1 1 2 -21M14 -21A14 5 0 1 1 -14 -21A14 5 0 1 1 14 -21M7 -9A14 5 60 1 1 -7 -33A14 5 60 1 1 7 -9M-7 -9A14 5 -60 1 1 7 -33A14 5 -60 1 1 -7 -9',
   door: 'M-12 -36H12V-8H-12ZM0 -36V-8M-5 -23V-20M5 -23V-20',
 };
 
@@ -120,7 +127,7 @@ export function halfSize(shape) {
 
 /**
  * Draws a machine centred at (0, 0).
- * @param {{name: string, forward: boolean}} host - Host as defined in the level.
+ * @param {{name: string, forward: boolean, emblem: (string|undefined)}} host - Host as defined in the level.
  * @returns {SVGElement} Group with the figure.
  */
 export function drawFigure(host) {
@@ -175,7 +182,7 @@ export function drawFigure(host) {
       path('M-19 4H19V12H-19ZM-19 17H19V25H-19ZM-19 30H19V38H-19Z', 'figure-detail'),
       path('M-15 8H3M-15 21H3M-15 34H3', 'figure-detail'),
       path('M9 8H11M14 8H16M9 21H11M14 21H16M9 34H11', 'figure-lights'),
-      path((EMBLEMS[(MACHINES[host.name] || {}).emblem]) || 'M-14 -34H11L14 -31V-9H-14ZM-9 -27H5M-9 -21H9M-9 -15H2', 'figure-mark'),
+      path((EMBLEMS[host.emblem ?? (MACHINES[host.name] || {}).emblem]) || 'M-14 -34H11L14 -31V-9H-14ZM-9 -27H5M-9 -21H9M-9 -15H2', 'figure-mark'),
     );
     group.append(rack);
   }

@@ -12,16 +12,19 @@ import { showDialog } from './dialog.js';
  * Tells what the player knows of the network: everything in the solved challenges and what has been found in the one on screen.
  * @param {import('../engine/network.js').Level[]} solvedLevels - Challenges already solved.
  * @param {import('../game.js').GameView} view - Challenge on screen.
- * @returns {{found: Set<string>, exposed: Set<string>}} Names of the machines found, and of the disguised routers known to be routers.
+ * @returns {{found: Set<string>, exposed: Set<string>}} Names of the machines found, and of those the player knows what they are.
  */
 export function collectKnown(solvedLevels, view) {
   const all = solvedLevels.flatMap((level) => level.hosts);
   const current = view.level.hosts;
+  // In the first challenges nothing tells what a machine is, not even once they are solved.
+  const known = [
+    ...solvedLevels.flatMap(({ hosts, reveals }) => hosts.filter((host) => !host.disguised || reveals === undefined || reveals.includes(host.name))),
+    ...current.filter((host) => !view.disguisedHosts.includes(host.name)),
+  ];
   return {
     found: new Set([...all, ...current.filter((host) => !view.hiddenHosts.includes(host.name))].map((host) => host.name)),
-    exposed: new Set([...all, ...current.filter((host) => !view.disguisedHosts.includes(host.name))]
-      .filter((host) => host.disguised)
-      .map((host) => host.name)),
+    exposed: new Set(known.filter((host) => host.shape !== 'unknown').map((host) => host.name)),
   };
 }
 
