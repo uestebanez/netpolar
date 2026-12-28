@@ -37,12 +37,17 @@ Decided by Unai on 2026-12-27:
 
 How the sketch does it:
 
-- The clock starts when the player leaves the intro or runs the first command, and does not stop until the challenge is solved. Challenges
-  without a limit count up, so every one has a time.
+- In challenges with a limit, the clock only starts with the button that starts to play, and no command runs before it (decided by Unai on
+  2026-12-28). In the others an unseen clock counts up from the first command, so every one has a time.
+- A solved challenge opens as it was left, with its whole network on the drawing. Only the restart button hides it again and starts the clock.
+  What was found in a challenge that is not solved is not kept: it would make the next time shorter.
+- **Map**, in the top bar: the network discovered in all the challenges, plus what has been found so far in the one on screen. Restarting a solved
+  challenge removes nothing from it. `map` in `levels/index.json` names the level whose drawing holds the whole network: when a new challenge
+  makes it bigger, it must point to that one.
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
-- A level with `timeLimit` (seconds) counts down. The first challenge has 180 as a test, although it is not the last of its level.
+- A level with `timeLimit` (seconds) counts down. The two challenges of level 1 have 180.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).
 - There are two songs: `explore`, and `countdown`, which speeds up in the last 30 seconds. They are scores in `js/music/songs.js`.
@@ -54,7 +59,8 @@ Decided by Unai on 2026-12-27: the simplest design that lets players go on where
 - **The game opens with a login window**, every time. It is possible to play without a player: then the progress stays in the browser and
   the times are not saved. A guest can log in later without losing the attempt, and what they solved passes to the player.
 - **What is stored**: player name, progress, best time of each level and a fingerprint of the password. No email, no real name, no
-  address. The price is that a forgotten password cannot be recovered. Players can delete themselves with everything about them.
+  address. The price is that a forgotten password cannot be recovered, so it is written twice when creating
+  the player. Players can delete themselves with everything about them.
 - **The password never leaves the browser**, because people repeat passwords: the browser turns it into a key with a slow calculation
   (PBKDF2, 600,000 rounds) and the server keeps a salted SHA-256 of it. Doing it in the browser also keeps the server within the 10 ms of
   processor of the free plan.
