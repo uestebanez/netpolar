@@ -101,6 +101,10 @@ setLanguage(loadStoredLanguage());
  * @returns {import('./ui/console.js').CommandResponse} What the console must print.
  */
 function handleCommand(line) {
+  // Against the clock, nothing happens until the player says so: neither the time runs nor the network can be explored.
+  if (line.trim() !== '' && clock.isPending() && currentView.level.timeLimit !== undefined && !currentView.solved) {
+    return { output: t('console.notStarted'), clear: false, dimLines: [] };
+  }
   if (line.trim() !== '' && !defeated) {
     startClock();
   }

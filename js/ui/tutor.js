@@ -18,7 +18,7 @@ import { showResult } from './result.js';
  * @property {function(): void} onReset - Restart the level.
  * @property {function(): void} onNext - Start the next level (or the first level of the next group).
  * @property {function(): void} onSkipGroup - Start the first level of the next group (used to skip optional levels).
- * @property {function(): void} onPlay - The player leaves the intro and starts to play.
+ * @property {function(): void} onPlay - The player presses the button that starts to play.
  * @property {function(string, number): void} onOpenLesson - Open the Academia step a card links to; gets its level id and the page of that card.
  * @property {function(): void} onReturn - Go back from that step to the challenge the player came from.
  * @property {function(number): void} onTryMask - The player chose a mask in the mask control; gets its prefix length.
@@ -96,6 +96,8 @@ export function createTutor(root, handlers) {
   let skipTab = null;
   /** Title of the challenge the player left to read this step (null when they did not come from one). */
   let returnTitle = null;
+  /** True until the player presses the button that starts an attempt against the clock. */
+  let isWaiting = false;
   /** Step whose link was pressed and waits for a yes, because leaving loses changes (null when nothing waits). */
   let pendingLesson = null;
   /** Mask control of the level (null in levels without one). It is kept between redraws, so the slider stays where it was. */
@@ -170,16 +172,22 @@ export function createTutor(root, handlers) {
   labelActions();
 
   /**
-   * Shows the goal. Coming from the intro, the player starts to play.
+   * Shows the goal.
    * @returns {void}
    */
   function showGoal() {
-    const leavesIntro = view === 'intro';
     view = 'goal';
     render();
-    if (leavesIntro) {
-      handlers.onPlay();
-    }
+  }
+
+  /**
+   * Starts to play: shows the goal and lets the clock run.
+   * @returns {void}
+   */
+  function play() {
+    isWaiting = false;
+    showGoal();
+    handlers.onPlay();
   }
 
   /**
@@ -314,7 +322,7 @@ export function createTutor(root, handlers) {
       box.append(createLeaveWarning());
     }
 
-    if (level.timeLimit !== undefined && page === cards.length - 1) {
+    if (isWaiting && page === cards.length - 1) {
       box.append(el('p', 'card-limit', t('tutor.limit', { time: formatTime(level.timeLimit * 1000, 0) })));
     }
 
@@ -335,7 +343,7 @@ export function createTutor(root, handlers) {
     pager.append(button(t(isLast ? 'tutor.play' : 'tutor.next'), 'btn btn-primary', () => {
       pendingLesson = null;
       if (isLast) {
-        showGoal();
+        play();
       } else {
         page += 1;
         render();
@@ -382,6 +390,9 @@ export function createTutor(root, handlers) {
     // Before the list, so it is in sight however long the list is.
     if (popup && resultReady) {
       box.append(button(t('tutor.seeResult'), 'btn btn-primary goal-result', openResult));
+    }
+    if (isWaiting) {
+      box.append(button(t('tutor.play'), 'btn btn-primary goal-result', () => run(play)));
     }
     const list = el('ul', 'goal-list');
     const constraints = el('ul', 'goal-list');
@@ -550,6 +561,7 @@ export function createTutor(root, handlers) {
      */
     setLevel(newLevel, showIntro, startPage = 0) {
       level = newLevel;
+      isWaiting = showIntro && newLevel.timeLimit !== undefined;
       view = showIntro ? 'intro' : 'goal';
       page = Math.min(startPage, newLevel.intro.length - 1);
       pendingLesson = null;
