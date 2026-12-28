@@ -453,7 +453,7 @@ const STRINGS = {
     'tab.lockedTip': 'Complete {tab} to unlock it',
 
     'console.banner': 'netpolar - terminal of {host}. Type "help" to see the available commands. Press an address or a machine on the drawing to write its IP.',
-    'console.notStarted': 'Press "Play!" to start. The clock does not run until then.',
+    'console.notStarted': 'Press "Let\'s play!" to start. The clock does not run until then.',
     'console.input': 'Command terminal',
 
     'keypad.label': 'Command words',
