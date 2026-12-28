@@ -519,6 +519,7 @@ html[data-system="windows"] .console-out:not(.note) {
 /* ---------- topology ---------- */
 
 /* Neon on black. Each kind of machine has its own outline (js/ui/figures.js) and its own colour. */
+.map-drawing,
 .pane-topology {
   --net-bg: #0a1118;
   --net-text: #e3f1f7;
@@ -1374,7 +1375,7 @@ html[data-system="windows"] .console-out:not(.note) {
   color: #04070a;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1450px) {
   .prequel-part {
     display: none;
   }
@@ -2253,6 +2254,23 @@ html[lang="en"] .flag-uk {
 
 .dialog-backdrop.defeat {
   background: radial-gradient(circle, rgba(74, 6, 16, 0.88), rgba(8, 0, 2, 0.97));
+}
+
+.map .dialog {
+  width: min(1040px, 100%);
+}
+
+.map-drawing {
+  overflow: auto;
+  background: var(--net-bg);
+}
+
+/* On a phone the texts would be too small to read: the map is moved with the finger instead. */
+.map-drawing .topo-svg {
+  display: block;
+  width: 100%;
+  min-width: 700px;
+  height: auto;
 }
 
 .agents .dialog {

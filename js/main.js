@@ -17,6 +17,7 @@ import { showStory } from './ui/story.js';
 import { showDialog } from './ui/dialog.js';
 import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
+import { showMap } from './ui/map.js';
 import { showLogin, showPlayer } from './ui/account.js';
 import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
 import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
@@ -471,6 +472,25 @@ async function openHall() {
     group.levels.map(({ id, title }) => ({ title: `${group.tab} · ${title}`, entries: records[id] ?? [] })),
   );
   showHall(levels, { own, note, onClose: () => terminal.focus() });
+}
+
+/**
+ * Opens the map with everything discovered so far, in any challenge.
+ * @returns {Promise<void>} Resolves when it is on screen.
+ */
+async function openMap() {
+  if (cachedIndex === null) {
+    return;
+  }
+  const { solved } = game.getSharedProgress();
+  const ids = cachedIndex.groups.flatMap((group) => group.levels.map(({ id }) => id)).filter((id) => solved[id]);
+  try {
+    const [map, ...solvedLevels] = await Promise.all([cachedIndex.map, ...ids].map((id) => loadLocalized(`${id}.json`, localizeLevel)));
+    showMap({ map, solvedLevels, view: currentView, onClose: () => terminal.focus() });
+  } catch (error) {
+    // A map that cannot be loaded must not stop the game.
+    console.warn(`The map could not be loaded: ${error.message}`);
+  }
 }
 
 /**
@@ -1130,6 +1150,13 @@ menuButton.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('
 const clockButton = document.getElementById('clock');
 clockButton.addEventListener('mousedown', (event) => event.preventDefault());
 clockButton.addEventListener('click', showAgents);
+
+const mapButton = document.getElementById('map-button');
+mapButton.addEventListener('mousedown', (event) => event.preventDefault());
+mapButton.addEventListener('click', () => {
+  setMenuOpen(false);
+  openMap();
+});
 
 const hallButton = document.getElementById('hall-button');
 hallButton.addEventListener('mousedown', (event) => event.preventDefault());
