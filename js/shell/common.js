@@ -22,7 +22,7 @@ import { INITIAL_TTL, getHost, errorSource, sourceFor, findHostByIp, interfaceIp
  * @property {string|null} [failure] - For "lookup": trace outcome a packet would end with, or null when it would go out.
  * @property {string} [action] - For "session": "push" (enter a host, as `ssh` does) or "pop" (leave the current one, as `exit` does).
  * @property {string} [host] - For "session" with action "push": name of the host entered. For "lookup": host whose table was read.
- * @property {{host: string, request: Object, reply: Object}[]} [found] - For "scan": machines that answered, with the paths of the packet and of its reply.
+ * @property {{host: string, ip: number, request: Object, reply: Object}[]} [found] - For "scan": machines that answered, with the address asked and the paths of the packet and of its reply.
  * @property {boolean} [refused] - For "animate": true when the machine answered that it does not accept the connection.
  * @property {boolean} [local] - For "lookup": true when the destination is an address of that same host.
  * @property {string|null} [dev] - For "lookup": interface the packet would leave through, or null when there is no route or it is local.

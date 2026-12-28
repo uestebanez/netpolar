@@ -5,7 +5,7 @@
  * @module game
  */
 
-import { parseIp } from './engine/ip.js';
+import { formatIp, parseIp } from './engine/ip.js';
 import { createNetwork, cloneNetwork, getHost, isLocalAddress, ping, trace, hasRoute, hasRule, hasAddress } from './engine/network.js';
 import { knownSegments } from './engine/discovery.js';
 import * as linux from './shell/linux.js';
@@ -48,6 +48,7 @@ const SHELLS = { linux, windows };
  * @property {boolean} firstSolve - True only when that action solved the level for the first time in its system (not a re-solve).
  * @property {string} consoleHost - Name of the host the console is on now (the level's console host, or the last one entered with ssh).
  * @property {string[]} hiddenHosts - Names of the hosts marked `hidden` in the level that have not been discovered yet.
+ * @property {string[]} disguisedHosts - Names of the hosts marked `disguised` in the level that the player has not seen forwarding packets yet.
  * @property {Set<string>} knownSegments - Ids of the segments the player knows exist.
  */
 
@@ -215,6 +216,25 @@ export function answeringHosts(effects) {
 }
 
 /**
+ * Lists the machines that some effects show to be routers: those a traceroute went through, and those found at an address that is not
+ * the one they are known by.
+ * @param {import('./shell/common.js').Effect[]} effects - Effects of one command.
+ * @returns {string[]} Host names (a name may appear more than once).
+ */
+export function exposedRouters(effects) {
+  return effects.flatMap((effect) => {
+    if (effect.type === 'trace') {
+      const { hops } = effect.request;
+      return effect.answers.filter((answer) => answer.hop < hops.length - 1).map((answer) => hops[answer.hop].host);
+    }
+    if (effect.type === 'scan') {
+      return effect.found.filter(({ host, ip }) => formatIp(ip) !== host).map(({ host }) => host);
+    }
+    return [];
+  });
+}
+
+/**
  * Creates the game controller.
  * @param {GameOptions} [options] - Optional storage and loader overrides (useful outside the browser).
  * @returns {Object} Controller with loadIndex, loadLevel, run, tryMask, undo, reset, getView, getSystem, getPrompt, getProgress, getSharedProgress, isGroupUnlocked, groupState, isLevelUnlocked, firstUnsolvedLevelOf, nextLevelId, firstLevelOfNextGroup and lastLevelId.
@@ -243,6 +263,8 @@ export function createGame(options = {}) {
   let sessions = [];
   /** Names of the hosts discovered in the current level; cleared on load/reset, untouched by undo. */
   let discovered = new Set();
+  /** Names of the routers seen forwarding packets in the current level; kept like `discovered`. */
+  let exposed = new Set();
 
   /**
    * Finds the console dialect of a host: the one of the system being played, unless the level gives that host another one.
@@ -362,6 +384,7 @@ export function createGame(options = {}) {
       // Nothing is left to hide once the level is solved.
       for (const host of level.hosts) {
         discovered.add(host.name);
+        exposed.add(host.name);
       }
     }
     if (allMet && !solved) {
@@ -395,6 +418,7 @@ export function createGame(options = {}) {
       firstSolve: justSolved && lastSolveWasFirst,
       consoleHost: sessions[sessions.length - 1].host,
       hiddenHosts,
+      disguisedHosts: level.hosts.filter((host) => host.disguised && !exposed.has(host.name)).map((host) => host.name),
       knownSegments: knownSegments(level, hiddenHosts),
     };
   }
@@ -412,6 +436,7 @@ export function createGame(options = {}) {
     ranCommands = [];
     triedMasks = [];
     discovered = new Set();
+    exposed = new Set();
     refreshGoals(false);
   }
 
@@ -502,6 +527,9 @@ export function createGame(options = {}) {
       }
       for (const name of answeringHosts(outcome.effects)) {
         discovered.add(name);
+      }
+      for (const name of exposedRouters(outcome.effects)) {
+        exposed.add(name);
       }
       const justSolved = refreshGoals(true);
       return { output, effects: outcome.effects, view: getView(justSolved) };

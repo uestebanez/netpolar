@@ -143,7 +143,7 @@ export function runNmap(args, ctx) {
   const plural = (number, one, many) => `${number} ${number === 1 ? one : many}`;
   lines.push(`Nmap done: ${plural(count, 'IP address', 'IP addresses')} (${plural(found.length, 'host', 'hosts')} up) scanned in ${seconds.toFixed(2)} seconds`);
   return result(lines.join('\n'), [
-    { type: 'scan', found: others.map(({ host, outcome }) => ({ host: host.name, request: outcome.request, reply: outcome.reply })) },
+    { type: 'scan', found: others.map(({ host, ip, outcome }) => ({ host: host.name, ip, request: outcome.request, reply: outcome.reply })) },
     { type: 'ran', command: 'nmap-sn', dst: names[0], ok: others.length > 0 },
   ]);
 }

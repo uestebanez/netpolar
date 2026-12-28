@@ -204,7 +204,7 @@ const MAX_TRACE_STEPS = 80;
  * @property {string} title - Level title (Spanish).
  * @property {string} console - Name of the host whose console the player uses.
  * @property {{id: string, label: string, from: number[], to: number[]}[]} segments - Segments with drawing coordinates.
- * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline.
+ * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` router is drawn as an unknown machine until the player sees that it forwards packets.
  *   An interface without `address` starts without one. A route may end in "table 100"; `rules` are written like the arguments of
  *   `ip rule add`, with their priority. `system` fixes the operating system of a host whatever the player chose.
  * @property {{title: string, body: string}[]} intro - Intro cards (basic HTML bodies).

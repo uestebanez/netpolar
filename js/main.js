@@ -742,7 +742,7 @@ function returnTitleFor(index) {
 function applyView(view, options = {}) {
   currentView = view;
   // While an animation plays, the drawing reveals each machine when it answers and applies this at the end.
-  topology.setHidden(view.hiddenHosts);
+  topology.setHidden(view.hiddenHosts, view.disguisedHosts);
   topology.setAddresses(view.network.hosts);
   topology.setRouters(view.network.hosts.filter(isForwarding).map((host) => host.name));
   if (pendingHostMoves === 0) {

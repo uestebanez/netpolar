@@ -190,7 +190,7 @@ function sleep(ms) {
 /**
  * Creates the topology view inside a container.
  * @param {HTMLElement} root - Container element.
- * @returns {{render: function(Object): void, animate: function(Object): Promise<void>, showTrace: function(Object): Promise<void>, clearAnimation: function(): void, setConsoleHost: function(string): void, setRouters: function(string[]): void, setAddresses: function(Object[]): void, setHidden: function(string[]): void, showLookup: function(Object): void, clearLookup: function(): void, relabel: function(Object): void, targetAt: function(number, number, number): (import('./address-picker.js').AddressTarget|null)}} View controller.
+ * @returns {{render: function(Object): void, animate: function(Object): Promise<void>, showTrace: function(Object): Promise<void>, clearAnimation: function(): void, setConsoleHost: function(string): void, setRouters: function(string[]): void, setAddresses: function(Object[]): void, setHidden: function(string[], string[]): void, showLookup: function(Object): void, clearLookup: function(): void, relabel: function(Object): void, targetAt: function(number, number, number): (import('./address-picker.js').AddressTarget|null)}} View controller.
  */
 export function createTopology(root) {
   let svg = null;
@@ -208,6 +208,9 @@ export function createTopology(root) {
   let hidden = new Set();
   /** Names of the hosts it has to hide once no animation is playing. */
   let hiddenDue = new Set();
+  /** Names of the routers drawn as unknown machines now, and once no animation is playing. */
+  let disguised = new Set();
+  let disguisedDue = new Set();
   let playing = false;
   /** Level drawn. */
   let drawn = null;
@@ -290,7 +293,8 @@ export function createTopology(root) {
   }
 
   /**
-   * Draws the label of a segment: above a vertical bar (under it with `labelSide: "bottom"`), left of a horizontal one.
+   * Draws the label of a segment: above a vertical bar (under it with `labelSide: "bottom"`), left of a horizontal one (over it with
+   * `labelSide: "top"`).
    * @param {SVGElement} parent - Group that receives the text.
    * @param {{label: string, from: number[], to: number[], labelSide: (string|undefined)}} segment - Segment definition.
    * @returns {void}
@@ -303,6 +307,10 @@ export function createTopology(root) {
       parent.append(svgEl('text', { x: segment.from[0], y, 'text-anchor': 'middle', class: 'segment-label' }, segment.label));
     } else {
       const left = Math.min(segment.from[0], segment.to[0]);
+      if (segment.labelSide === 'top') {
+        parent.append(svgEl('text', { x: left, y: segment.from[1] - 10, 'text-anchor': 'start', class: 'segment-label' }, segment.label));
+        return;
+      }
       parent.append(svgEl('text', { x: left - 10, y: segment.from[1] + 4, 'text-anchor': 'end', class: 'segment-label' }, segment.label));
     }
   }
@@ -324,6 +332,8 @@ export function createTopology(root) {
     drawn = level;
     hidden = new Set(level.hosts.filter((host) => host.hidden).map((host) => host.name));
     hiddenDue = new Set(hidden);
+    disguised = new Set(level.hosts.filter((host) => host.disguised).map((host) => host.name));
+    disguisedDue = new Set(disguised);
 
     svg = svgEl('svg', {
       viewBox: `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`,
@@ -338,7 +348,7 @@ export function createTopology(root) {
     }
     for (const host of level.hosts) {
       hostPos[host.name] = host.pos;
-      hostBoxes[host.name] = { half: halfSize(shapeOf(host)), nameAbove: host.nameSide === 'top' };
+      hostBoxes[host.name] = { half: halfSize(shapeNow(host)), nameAbove: host.nameSide === 'top' };
     }
 
     const segmentLayer = svgEl('g', { class: 'layer-segments' });
@@ -362,10 +372,9 @@ export function createTopology(root) {
         const segment = segmentsById[iface.segment];
         const anchor = projectOnSegment(segment.from, segment.to, host.pos);
         anchors[`${host.name}/${iface.name}`] = anchor;
-        const edge = boxEdge(host.pos, hostBoxes[host.name].half, anchor);
         const line = svgEl('line', { x1: host.pos[0], y1: host.pos[1], x2: anchor[0], y2: anchor[1], class: 'link-line' });
         linkLayer.append(line);
-        return { line, edge, anchor, iface };
+        return { line, anchor, iface };
       });
       const group = svgEl('g', { class: 'host' });
       const labels = svgEl('g');
@@ -413,6 +422,15 @@ export function createTopology(root) {
   }
 
   /**
+   * Tells the outline a machine has now: the one of an unknown machine while the player does not know it is a router.
+   * @param {{name: string, forward: boolean}} host - Host as defined in the level.
+   * @returns {import('./figures.js').Shape} Outline to draw.
+   */
+  function shapeNow(host) {
+    return disguised.has(host.name) ? 'unknown' : shapeOf(host);
+  }
+
+  /**
    * Draws a machine and the labels of its links, or nothing while it is hidden. A hidden machine
    * leaves nothing in the page that tells its name, kind or addresses.
    * @param {string} name - Host name.
@@ -425,7 +443,12 @@ export function createTopology(root) {
     group.textContent = '';
     labels.textContent = '';
     group.classList.toggle('unknown', unknown);
-    group.classList.toggle(`shape-${shapeOf(host)}`, !unknown);
+    group.classList.toggle('shape-unknown', false);
+    group.classList.toggle(`shape-${shapeNow(host)}`, !unknown);
+    hostBoxes[name].half = halfSize(shapeNow(host));
+    for (const link of links) {
+      link.edge = boxEdge(host.pos, hostBoxes[name].half, link.anchor);
+    }
     paintLinks(view);
     if (unknown) {
       view.write = () => {};
@@ -445,7 +468,7 @@ export function createTopology(root) {
     const { host, group, labels, links } = view;
     const [x, y] = host.pos;
     const { half, nameAbove } = hostBoxes[host.name];
-    const figure = drawFigure(host);
+    const figure = drawFigure({ ...host, shape: shapeNow(host) });
     figure.setAttribute('transform', `translate(${x} ${y})`);
     const nameY = nameAbove ? y - half[1] - KIND_GAP + 9 : y + half[1] + NAME_GAP;
     const kindY = nameY + KIND_GAP - NAME_GAP;
@@ -455,9 +478,9 @@ export function createTopology(root) {
     group.append(figure, svgEl('text', { x, y: nameY, 'text-anchor': 'middle', class: 'host-name' }, host.name), kind, caption);
     view.write = () => {
       labels.textContent = '';
-      kind.textContent = t(kindKey(shapeOf(host), view.forward));
+      kind.textContent = t(kindKey(shapeNow(host), view.forward && !disguised.has(host.name)));
       caption.textContent = t('topology.console');
-      if (shapeOf(host) === 'unknown') {
+      if (shapeNow(host) === 'unknown') {
         // Its name already is its address, the only thing known about it.
         return;
       }
@@ -476,8 +499,9 @@ export function createTopology(root) {
    */
   function setForwardClasses(view) {
     const unknown = hidden.has(view.host.name);
-    view.group.classList.toggle('router', !unknown && view.forward);
-    view.group.classList.toggle('endpoint', !unknown && !view.forward);
+    const forward = view.forward && !disguised.has(view.host.name);
+    view.group.classList.toggle('router', !unknown && forward);
+    view.group.classList.toggle('endpoint', !unknown && !forward);
   }
 
   /**
@@ -523,11 +547,13 @@ export function createTopology(root) {
    * @returns {void}
    */
   function applyHidden() {
-    const changed = Object.keys(hostViews).filter((name) => hidden.has(name) !== hiddenDue.has(name));
+    const changed = Object.keys(hostViews)
+      .filter((name) => hidden.has(name) !== hiddenDue.has(name) || disguised.has(name) !== disguisedDue.has(name));
     if (changed.length === 0) {
       return;
     }
     hidden = new Set(hiddenDue);
+    disguised = new Set(disguisedDue);
     changed.forEach(paintHost);
     paintNetwork();
   }
@@ -545,13 +571,15 @@ export function createTopology(root) {
   }
 
   /**
-   * Says which machines have not been discovered. While an animation plays, the drawing changes when it
+   * Says which machines have not been discovered, and which routers look like any other machine. While an animation plays, the drawing changes when it
    * ends or is cancelled, so that nothing shows up before the animation gets there.
    * @param {string[]} names - Names of the hidden hosts.
+   * @param {string[]} disguisedNames - Names of the routers the player does not know to be routers.
    * @returns {void}
    */
-  function setHidden(names) {
+  function setHidden(names, disguisedNames) {
     hiddenDue = new Set(names);
+    disguisedDue = new Set(disguisedNames);
     if (!playing) {
       applyHidden();
     }
