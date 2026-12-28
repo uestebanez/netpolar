@@ -390,6 +390,13 @@ body {
   padding: 0;
 }
 
+/* While a command runs there is no prompt. The input stays, out of sight, to hear Ctrl+C. */
+.console.busy .console-line {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
 /* Commands tapped on the keypad: plain text that wraps, with a block cursor, instead of the input. */
 .console-draft {
   display: none;
@@ -451,6 +458,11 @@ body {
 
 .keypad-word.long {
   grid-column: 1 / -1;
+}
+
+.keypad-word:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .keypad-word:active {

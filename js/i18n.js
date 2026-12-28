@@ -126,6 +126,7 @@ const STRINGS = {
     'keypad.label': 'Palabras del comando',
     'keypad.back': 'Borrar última',
     'keypad.run': 'Ejecutar',
+    'keypad.stop': 'Parar',
 
     'shell.help': [
       'Comandos disponibles en este laboratorio:',
@@ -492,6 +493,7 @@ const STRINGS = {
     'keypad.label': 'Command words',
     'keypad.back': 'Delete last',
     'keypad.run': 'Run',
+    'keypad.stop': 'Stop',
 
     'shell.help': [
       'Commands available in this lab:',

@@ -6,12 +6,24 @@
 
 import { t } from '../i18n.js';
 
+/** How often the progress of a command is written again, in ms. */
+const PROGRESS_MS = 200;
+
 /**
  * Answer of the command handler.
  * @typedef {Object} CommandResponse
  * @property {string} output - Text to print after the command (may be empty).
  * @property {boolean} clear - True when the log must be emptied instead of printing.
  * @property {number[]} dimLines - Positions (from 0) of the output lines shown greyed out.
+ * @property {CommandWait} [wait] - Set when the command takes time: the output is only what it prints at once.
+ */
+
+/**
+ * Rest of a command that takes time.
+ * @typedef {Object} CommandWait
+ * @property {number} seconds - How long it takes.
+ * @property {function(number, number): string} status - Writes how it is going, given the part done (0 to 1) and the seconds left.
+ * @property {function(): CommandResponse} finish - Ends it and returns what is left to print. It is not called when the player stops the command.
  */
 
 /**
@@ -19,19 +31,22 @@ import { t } from '../i18n.js';
  * @typedef {Object} ConsoleOptions
  * @property {function(): string} getPrompt - Returns the current prompt text.
  * @property {function(string): CommandResponse} onCommand - Runs a command line and returns what to print.
+ * @property {function(boolean): void} [onBusy] - Told when a command that takes time starts and ends.
  */
 
 /**
  * Creates the terminal inside a container element.
  * @param {HTMLElement} root - Container that will hold the terminal.
  * @param {ConsoleOptions} options - Prompt and command handler.
- * @returns {{print: function(string, string=): void, clear: function(): void, reset: function(string): void, focus: function(): void, refreshPrompt: function(): void, relabel: function(): void, setTouchInput: function(boolean): void, setDraft: function(string): void, submit: function(): void}} Terminal controller.
+ * @returns {{print: function(string, string=): void, clear: function(): void, reset: function(string): void, focus: function(): void, refreshPrompt: function(): void, relabel: function(): void, setTouchInput: function(boolean): void, setDraft: function(string): void, submit: function(): void, interrupt: function(): void, isBusy: function(): boolean}} Terminal controller.
  */
 export function createConsole(root, options) {
   const history = [];
   let historyIndex = 0;
   /** True while the commands come from the keypad: the on-screen keyboard must never open. */
   let touchInput = false;
+  /** Command that is taking its time: its timer and the line with its progress (null when there is none). */
+  let running = null;
 
   root.classList.add('console');
   root.textContent = '';
@@ -147,6 +162,7 @@ export function createConsole(root, options) {
    * @returns {void}
    */
   function reset(banner) {
+    stopRunning();
     clear();
     setDraft('');
     refreshPrompt();
@@ -160,6 +176,9 @@ export function createConsole(root, options) {
    * @returns {void}
    */
   function submit() {
+    if (running !== null) {
+      return;
+    }
     const line = input.value;
     print(`${options.getPrompt()}${line}`, 'echo');
     setDraft('');
@@ -168,6 +187,18 @@ export function createConsole(root, options) {
     }
     historyIndex = history.length;
     const response = options.onCommand(line);
+    printResponse(response);
+    if (response.wait !== undefined) {
+      waitFor(response.wait);
+    }
+  }
+
+  /**
+   * Prints the answer of a command.
+   * @param {CommandResponse} response - The answer.
+   * @returns {void}
+   */
+  function printResponse(response) {
     if (response.clear) {
       clear();
     }
@@ -175,6 +206,59 @@ export function createConsole(root, options) {
       print(response.output, undefined, response.dimLines);
     }
     scrollToEnd();
+  }
+
+  /**
+   * Shows the progress of a command until its time is over, and then prints the rest.
+   * @param {CommandWait} wait - What is left of the command.
+   * @returns {void}
+   */
+  function waitFor({ seconds, status, finish }) {
+    const startedAt = performance.now();
+    const line = document.createElement('div');
+    line.className = 'console-out note';
+    const update = () => {
+      const elapsed = (performance.now() - startedAt) / 1000;
+      if (elapsed >= seconds) {
+        stopRunning();
+        printResponse(finish());
+        refreshPrompt();
+        return;
+      }
+      line.textContent = status(elapsed / seconds, seconds - elapsed);
+    };
+    running = { line, timer: setInterval(update, PROGRESS_MS) };
+    log.append(line);
+    root.classList.add('busy');
+    options.onBusy?.(true);
+    update();
+    scrollToEnd();
+  }
+
+  /**
+   * Forgets the command that is taking its time, if there is one, and brings the prompt back.
+   * @returns {boolean} True when there was one.
+   */
+  function stopRunning() {
+    if (running === null) {
+      return false;
+    }
+    clearInterval(running.timer);
+    running.line.remove();
+    running = null;
+    root.classList.remove('busy');
+    options.onBusy?.(false);
+    return true;
+  }
+
+  /**
+   * Stops the command that is taking its time, as Ctrl+C does. It finds out nothing.
+   * @returns {void}
+   */
+  function interrupt() {
+    if (stopRunning()) {
+      print('^C', 'echo');
+    }
   }
 
   /**
@@ -196,6 +280,17 @@ export function createConsole(root, options) {
   }
 
   input.addEventListener('keydown', (event) => {
+    if (running !== null) {
+      if (event.ctrlKey && event.key.toLowerCase() === 'c') {
+        if (String(window.getSelection()) === '') {
+          event.preventDefault();
+          interrupt();
+        }
+      } else if (event.key !== 'Tab') {
+        event.preventDefault();
+      }
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
       submit();
@@ -256,5 +351,5 @@ export function createConsole(root, options) {
 
   relabel();
   refreshPrompt();
-  return { print, clear, reset, focus, refreshPrompt, relabel, setTouchInput, setDraft, insertAddress, submit };
+  return { print, clear, reset, focus, refreshPrompt, relabel, setTouchInput, setDraft, insertAddress, submit, interrupt, isBusy: () => running !== null };
 }

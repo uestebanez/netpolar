@@ -244,7 +244,7 @@ export function exposedHosts(effects) {
 /**
  * Creates the game controller.
  * @param {GameOptions} [options] - Optional storage and loader overrides (useful outside the browser).
- * @returns {Object} Controller with loadIndex, loadLevel, run, tryMask, undo, reset, getView, getSystem, getPrompt, getProgress, getSharedProgress, isGroupUnlocked, groupState, isLevelUnlocked, firstUnsolvedLevelOf, nextLevelId, firstLevelOfNextGroup and lastLevelId.
+ * @returns {Object} Controller with loadIndex, loadLevel, waitOf, run, tryMask, undo, reset, getView, getSystem, getPrompt, getProgress, getSharedProgress, isGroupUnlocked, groupState, isLevelUnlocked, firstUnsolvedLevelOf, nextLevelId, firstLevelOfNextGroup and lastLevelId.
  */
 export function createGame(options = {}) {
   const storage = options.storage === undefined ? defaultStorage() : options.storage;
@@ -525,6 +525,24 @@ export function createGame(options = {}) {
         }
       }
       return getView();
+    },
+
+    /**
+     * Tells how long a command takes, without running it.
+     * @param {string} line - Command typed by the player.
+     * @returns {{seconds: number, phase: string, head: string}|null} Its duration, what it does meanwhile and the line it writes at once; null
+     *   when it answers straight away.
+     */
+    waitOf(line) {
+      const hostName = sessions[sessions.length - 1].host;
+      const { output, effects } = shellOf(hostName).execute(line, {
+        network: cloneNetwork(network),
+        hostName,
+        sessions: sessions.slice(),
+        ttlOf: (name) => shellOf(name).PACKET_TTL,
+      });
+      const wait = effects.find((effect) => effect.type === 'wait');
+      return wait === undefined ? null : { seconds: wait.seconds, phase: wait.phase, head: output.split('\n')[0] };
     },
 
     /**

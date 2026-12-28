@@ -12,9 +12,11 @@ import { INITIAL_TTL, getHost, errorSource, sourceFor, findHostByIp, interfaceIp
 /**
  * Side effect requested by a command, interpreted by the game and the UI.
  * @typedef {Object} Effect
- * @property {string} type - "clear" (empty the console), "mutate" (routes, rules, addresses or forwarding changed), "animate" (draw a packet path), "trace" (draw what a tool that follows a path found out), "lookup" (draw which way a machine would send a packet, without sending it), "ran" (a command ran successfully, used by commandRun goals) "session" (the console moves to another host) or "scan" (a search for machines found some), "identify" (the player finds out what some machines are), "event" (an order sets something off) or "dim" (some lines of the output matter less and are shown greyed out).
+ * @property {string} type - "clear" (empty the console), "mutate" (routes, rules, addresses or forwarding changed), "animate" (draw a packet path), "trace" (draw what a tool that follows a path found out), "lookup" (draw which way a machine would send a packet, without sending it), "ran" (a command ran successfully, used by commandRun goals) "session" (the console moves to another host) or "scan" (a search for machines found some), "identify" (the player finds out what some machines are), "event" (an order sets something off), "wait" (the command takes a while; the first line of its output comes out at once and the rest at the end) or "dim" (some lines of the output matter less and are shown greyed out).
  * @property {string} [command] - For "mutate": "add", "del", "replace", "rule", "address" or "forward". For "ran": "ip-addr", "ip-route-show", "ip-rule-show", "ip-route-get", "ip-route-add", "ip-route-del", "ip-route-replace", "tracert", "traceroute", "ping", "ssh" or "exit".
  * @property {string[]} [hosts] - For "identify": names of those machines.
+ * @property {number} [seconds] - For "wait": how long it takes.
+ * @property {string} [phase] - For "wait": what the command is doing meanwhile.
  * @property {string} [name] - For "event": what is set off ("reactor").
  * @property {string} [request] - For "ran" with "curl": method and path asked for ("POST /start").
  * @property {number[]} [lines] - For "dim": positions of those lines in the output, from 0.

@@ -95,6 +95,21 @@ function header() {
 }
 
 /**
+ * Writes how a scan is going, as the real one does when a key is pressed.
+ * @param {string} phase - What it is doing ("SYN Stealth Scan").
+ * @param {number} done - Part already done, from 0 to 1.
+ * @param {number} left - Seconds left.
+ * @returns {string} One line.
+ */
+export function scanStatus(phase, done, left) {
+  const end = new Date(Date.now() + left * 1000).toISOString().slice(11, 16);
+  const seconds = Math.ceil(left);
+  const two = (number) => String(number).padStart(2, '0');
+  const time = `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
+  return `${phase} Timing: About ${(done * 100).toFixed(2)}% done; ETC: ${end} (${time} remaining)`;
+}
+
+/**
  * Ports a scan looks at.
  * @typedef {{count: number, includes: function(number): boolean, listed: number[]}} PortSet - How many there are, whether one is among them, and
  *   all of them when they are few.
@@ -278,11 +293,13 @@ export function runNmap(args, ctx) {
   if (probed.length > 0) {
     lines.push('Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .');
   }
-  const seconds = (count === 1 ? 0.1 : 1.8 + Math.log2(count) * 0.08) + (found.length === 0 ? 2.9 : 0) + random() * 0.4
+  // Every address costs time, and every port of the machines that answer.
+  const seconds = (count === 1 ? 0.1 : 1.8 + count * 0.0027) + (found.length === 0 ? 2.9 : 0) + random() * 0.4
     + (onlyHosts ? 0 : found.length * ports.count * 0.00008) + (probed.length > 0 ? 6 : 0);
   const plural = (number, one, many) => `${number} ${number === 1 ? one : many}`;
   lines.push(`Nmap done: ${plural(count, 'IP address', 'IP addresses')} (${plural(found.length, 'host', 'hosts')} up) scanned in ${seconds.toFixed(2)} seconds`);
   return result(lines.join('\n'), [
+    { type: 'wait', seconds, phase: onlyHosts || found.length === 0 ? 'Ping Scan' : 'SYN Stealth Scan' },
     { type: 'scan', found: others.map(({ host, ip, outcome }) => ({ host: host.name, ip, request: outcome.request, reply: outcome.reply })) },
     // An unusual port does not say what the machine is for.
     { type: 'identify', hosts: onlyHosts ? [] : others.filter(({ host }) => openPorts(host).some(({ port }) => Object.hasOwn(USUAL_PORTS, port))).map(({ host }) => host.name) },

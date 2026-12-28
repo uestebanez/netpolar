@@ -7,6 +7,7 @@ import { createGame } from './game.js';
 import { formatIp } from './engine/ip.js';
 import { isForwarding } from './engine/network.js';
 import { createConsole } from './ui/console.js';
+import { scanStatus } from './shell/nmap.js';
 import { addressText, createAddressPicker } from './ui/address-picker.js';
 import { createKeypad } from './ui/keypad.js';
 import { findAddresses, findServices } from './ui/command-tree.js';
@@ -98,7 +99,7 @@ let detour = null;
 setLanguage(loadStoredLanguage());
 
 /**
- * Runs a command typed in the console and applies its effects to the UI.
+ * Answers a command typed in the console: at once, or after the time it takes in reality, with the clock running.
  * @param {string} line - Command line.
  * @returns {import('./ui/console.js').CommandResponse} What the console must print.
  */
@@ -110,6 +111,32 @@ function handleCommand(line) {
   if (line.trim() !== '' && !defeated) {
     startClock();
   }
+  const wait = defeated ? null : game.waitOf(line);
+  if (wait === null) {
+    return runCommand(line);
+  }
+  return {
+    output: wait.head,
+    clear: false,
+    dimLines: [],
+    wait: {
+      seconds: wait.seconds,
+      status: (done, left) => scanStatus(wait.phase, done, left),
+      finish() {
+        // Its first line is already on screen.
+        const response = runCommand(line);
+        return { ...response, output: response.output.split('\n').slice(1).join('\n') };
+      },
+    },
+  };
+}
+
+/**
+ * Runs a command in the game and applies its effects to the UI, unless the time is over.
+ * @param {string} line - Command line.
+ * @returns {import('./ui/console.js').CommandResponse} What the console must print.
+ */
+function runCommand(line) {
   if (clock.check() || defeated) {
     return { output: '', clear: false, dimLines: [] };
   }
@@ -200,16 +227,17 @@ applySystemLook();
 
 const topology = createTopology(document.getElementById('topology-drawing'));
 const drawingView = createDrawingView(document.getElementById('topology'), document.getElementById('topology-drawing'));
-const terminal = createConsole(document.getElementById('console'), { getPrompt: () => game.getPrompt(), onCommand: handleCommand });
+const terminal = createConsole(document.getElementById('console'), { getPrompt: () => game.getPrompt(), onCommand: handleCommand, onBusy: (busy) => keypad.setBusy(busy) });
 const keypadRoot = document.getElementById('keypad');
 const keypad = createKeypad(keypadRoot, {
   getContext: keypadContext,
   onChange: (line) => terminal.setDraft(line),
   onRun: () => terminal.submit(),
+  onStop: () => terminal.interrupt(),
 });
 createAddressPicker(document.getElementById('topology-drawing'), {
   targetAt: topology.targetAt,
-  isReady: () => keypadRoot.hidden || keypad.expectsAddress(),
+  isReady: () => !terminal.isBusy() && (keypadRoot.hidden || keypad.expectsAddress()),
   onPick(choice) {
     if (keypadRoot.hidden) {
       terminal.insertAddress((before) => addressText(before, choice, game.getSystem()));
@@ -315,6 +343,7 @@ function handleSecond(left) {
  */
 function handleDefeat() {
   closeAgents();
+  terminal.interrupt();
   defeated = true;
   topology.clearAnimation();
   playSong(null);

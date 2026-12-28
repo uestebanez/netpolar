@@ -16,17 +16,20 @@ const LONG_WORD = 14;
  * @property {function(): import('./command-tree.js').CommandContext} getContext - Returns the addresses and interfaces on offer.
  * @property {function(string): void} onChange - Called with the command line every time it changes.
  * @property {function(): void} onRun - Runs the command line last given to onChange.
+ * @property {function(): void} onStop - Stops the command that is running.
  */
 
 /**
  * Creates the keypad inside a container element.
  * @param {HTMLElement} root - Container that will hold the buttons.
  * @param {KeypadOptions} options - Data source and callbacks into the app.
- * @returns {{clear: function(): void, refresh: function(): void, expectsAddress: function(): boolean, addAddress: function(import('./address-picker.js').AddressChoice): void}} Keypad controller.
+ * @returns {{clear: function(): void, refresh: function(): void, setBusy: function(boolean): void, expectsAddress: function(): boolean, addAddress: function(import('./address-picker.js').AddressChoice): void}} Keypad controller.
  */
 export function createKeypad(root, options) {
   /** Words chosen so far. */
   let words = [];
+  /** True while a command that takes time runs: the only thing to do is to stop it. */
+  let busy = false;
 
   root.classList.add('keypad');
   root.setAttribute('role', 'group');
@@ -36,6 +39,10 @@ export function createKeypad(root, options) {
   actions.className = 'keypad-actions';
   const backButton = createButton('btn', () => setWords(words.slice(0, -1)));
   const runButton = createButton('btn btn-primary', () => {
+    if (busy) {
+      options.onStop();
+      return;
+    }
     options.onRun();
     setWords([]);
   });
@@ -76,12 +83,13 @@ export function createKeypad(root, options) {
   function refresh() {
     root.setAttribute('aria-label', t('keypad.label'));
     backButton.textContent = t('keypad.back');
-    runButton.textContent = t('keypad.run');
-    backButton.disabled = words.length === 0;
-    runButton.disabled = words.length === 0;
+    runButton.textContent = t(busy ? 'keypad.stop' : 'keypad.run');
+    backButton.disabled = busy || words.length === 0;
+    runButton.disabled = !busy && words.length === 0;
     choices.replaceChildren(...nextWords(words, options.getContext()).map((word) => {
       const node = createButton(word.length > LONG_WORD ? 'keypad-word long' : 'keypad-word', () => setWords([...words, word]));
       node.textContent = word;
+      node.disabled = busy;
       return node;
     }));
   }
@@ -95,6 +103,16 @@ export function createKeypad(root, options) {
       setWords([]);
     },
     refresh,
+
+    /**
+     * Leaves only the button that stops a command, or brings the others back.
+     * @param {boolean} value - Whether a command is running.
+     * @returns {void}
+     */
+    setBusy(value) {
+      busy = value;
+      refresh();
+    },
 
     /**
      * Tells whether the next word can be an address.

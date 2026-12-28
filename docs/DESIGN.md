@@ -123,7 +123,9 @@ Switching it on opens a window with a photorealistic picture of the reactor that
 (`js/ui/reactor.js`; the scene is in `art/reactor/`).
 
 - `nmap` takes what the real one takes, without limits of the game (decided by Unai: it must be realistic). So `nmap -p-` on a whole network finds
-  the generator with a single command. The challenge accepts it. In reality its price is the time it takes, which the game does not charge.
+  the generator with a single command. The challenge accepts it, but `nmap` takes as long as it says, with the clock running (decided by Unai):
+  about 5 seconds for all the ports of one machine, 23 for a network and 90 for everything. The terminal shows the progress and Ctrl+C stops it.
+  It is so in every level.
 - What the other machines are was chosen to fill the network and means nothing in the story: printer, database, files, mail, remote desktop
   and telephony. Unai has not confirmed it.
 - Rejected: `lynx`, a browser for the terminal, because nobody uses it in reality. `curl` is more realistic.
