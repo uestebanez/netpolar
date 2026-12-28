@@ -2,7 +2,7 @@
   "id": "1-2-the-note",
   "title": "La nota del cajón",
   "console": "bunker",
-  "timeLimit": 300,
+  "timeLimit": 180,
   "segments": [
     {
       "id": "near",
