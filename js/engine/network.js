@@ -100,6 +100,7 @@ const MAX_TRACE_STEPS = 80;
  * Something a machine offers in one of its TCP ports.
  * @typedef {Object} Service
  * @property {number} port - Port it listens on.
+ * @property {{service: string, version: string}} [program] - What `nmap -sV` tells about the program that listens there.
  * @property {string} [state] - State it is in, for a service that can change ("off").
  * @property {{pages: Object<string, (string|Object)>, actions?: Object<string, {state: string, event?: string}>}} [http] - Set when it speaks http.
  *   `pages`: what each path answers, a text or, for a service with states, the answer in each one (an object is written as JSON).

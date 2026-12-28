@@ -104,7 +104,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -131,10 +135,18 @@
       "emblem": "printer",
       "services": [
         {
-          "port": 631
+          "port": 631,
+          "program": {
+            "service": "ipp",
+            "version": "CUPS 2.2"
+          }
         },
         {
-          "port": 9100
+          "port": 9100,
+          "program": {
+            "service": "jetdirect?",
+            "version": ""
+          }
         }
       ],
       "disguised": true
@@ -162,7 +174,11 @@
       "emblem": "can",
       "services": [
         {
-          "port": 5432
+          "port": 5432,
+          "program": {
+            "service": "postgresql",
+            "version": "PostgreSQL DB 9.6.0 or later"
+          }
         }
       ],
       "disguised": true
@@ -190,10 +206,18 @@
       "emblem": "folder",
       "services": [
         {
-          "port": 139
+          "port": 139,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
         },
         {
-          "port": 445
+          "port": 445,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
         }
       ],
       "disguised": true
@@ -222,6 +246,10 @@
       "services": [
         {
           "port": 41730,
+          "program": {
+            "service": "http",
+            "version": "lighttpd 1.4.53"
+          },
           "state": "off",
           "http": {
             "pages": {
@@ -286,7 +314,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -315,7 +347,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -342,10 +378,18 @@
       "emblem": "mail",
       "services": [
         {
-          "port": 25
+          "port": 25,
+          "program": {
+            "service": "smtp",
+            "version": "Postfix smtpd"
+          }
         },
         {
-          "port": 143
+          "port": 143,
+          "program": {
+            "service": "imap",
+            "version": "Dovecot imapd"
+          }
         }
       ],
       "disguised": true
@@ -373,7 +417,11 @@
       "emblem": "screen",
       "services": [
         {
-          "port": 3389
+          "port": 3389,
+          "program": {
+            "service": "ms-wbt-server",
+            "version": "xrdp"
+          }
         }
       ],
       "disguised": true
@@ -402,6 +450,10 @@
       "services": [
         {
           "port": 80,
+          "program": {
+            "service": "http",
+            "version": "nginx 1.14.2"
+          },
           "http": {
             "pages": {
               "/": "BITÁCORA DEL CAPITÁN\n\n█████████ ████ ████████ ██████\n█████ ████████████ ██ █████████\n███████ ███ ██████████\n\n██████ █████████ ████ ████████\n███████████ ██ █████\nEl generador nuclear se controla\ndesde un servidor de esta red.\n████ ██████████ ██████ ███████\n████████ █████\n\n███ ████████ ████████████ ████\n█████████ ██ █████ ██████"
@@ -434,7 +486,11 @@
       "emblem": "phone",
       "services": [
         {
-          "port": 5060
+          "port": 5060,
+          "program": {
+            "service": "sip",
+            "version": "Asterisk PBX 16.2.1"
+          }
         }
       ],
       "disguised": true

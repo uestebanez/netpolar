@@ -113,13 +113,19 @@ function nextAddressWords(rest, context) {
 /**
  * Lists the words that may follow in `nmap ...`.
  * @param {string[]} rest - Words after "nmap".
- * @param {CommandContext} context - Addresses on offer.
+ * @param {CommandContext} context - Addresses and ports on offer.
  * @returns {string[]} The next words.
  */
 function nextNmapWords(rest, context) {
-  const hasOption = rest[0]?.startsWith('-');
-  const after = hasOption ? rest.slice(1) : rest;
-  return [[...(hasOption ? [] : ['-sn', '-p-']), ...context.addresses], MASKS][after.length] ?? [];
+  if (rest[rest.length - 1] === '-p') {
+    return context.ports.map((port) => port.slice(1));
+  }
+  const at = rest.findIndex((word) => parseIp(word) !== null);
+  if (at !== -1) {
+    return at === rest.length - 1 ? MASKS : [];
+  }
+  const options = rest.length === 0 ? ['-sn', '-p-', '-sV'] : rest.length === 1 && rest[0] === '-sV' ? [...(context.ports.length > 0 ? ['-p'] : []), '-p-'] : [];
+  return [...options, ...context.addresses];
 }
 
 /**

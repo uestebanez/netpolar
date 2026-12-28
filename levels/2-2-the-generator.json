@@ -2,7 +2,7 @@
   "id": "2-2-the-generator",
   "title": "El generador",
   "console": "bunker",
-  "timeLimit": 180,
+  "timeLimit": 240,
   "segments": [
     {
       "id": "near",
@@ -104,7 +104,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -131,10 +135,18 @@
       "emblem": "printer",
       "services": [
         {
-          "port": 631
+          "port": 631,
+          "program": {
+            "service": "ipp",
+            "version": "CUPS 2.2"
+          }
         },
         {
-          "port": 9100
+          "port": 9100,
+          "program": {
+            "service": "jetdirect?",
+            "version": ""
+          }
         }
       ],
       "disguised": true
@@ -162,7 +174,11 @@
       "emblem": "can",
       "services": [
         {
-          "port": 5432
+          "port": 5432,
+          "program": {
+            "service": "postgresql",
+            "version": "PostgreSQL DB 9.6.0 or later"
+          }
         }
       ],
       "disguised": true
@@ -190,10 +206,18 @@
       "emblem": "folder",
       "services": [
         {
-          "port": 139
+          "port": 139,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
         },
         {
-          "port": 445
+          "port": 445,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
         }
       ],
       "disguised": true
@@ -222,6 +246,10 @@
       "services": [
         {
           "port": 41730,
+          "program": {
+            "service": "http",
+            "version": "lighttpd 1.4.53"
+          },
           "state": "off",
           "http": {
             "pages": {
@@ -286,7 +314,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -315,7 +347,11 @@
       ],
       "services": [
         {
-          "port": 53
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
         }
       ]
     },
@@ -342,10 +378,18 @@
       "emblem": "mail",
       "services": [
         {
-          "port": 25
+          "port": 25,
+          "program": {
+            "service": "smtp",
+            "version": "Postfix smtpd"
+          }
         },
         {
-          "port": 143
+          "port": 143,
+          "program": {
+            "service": "imap",
+            "version": "Dovecot imapd"
+          }
         }
       ],
       "disguised": true
@@ -373,7 +417,11 @@
       "emblem": "screen",
       "services": [
         {
-          "port": 3389
+          "port": 3389,
+          "program": {
+            "service": "ms-wbt-server",
+            "version": "xrdp"
+          }
         }
       ],
       "disguised": true
@@ -402,6 +450,10 @@
       "services": [
         {
           "port": 80,
+          "program": {
+            "service": "http",
+            "version": "nginx 1.14.2"
+          },
           "http": {
             "pages": {
               "/": "BITÁCORA DEL CAPITÁN\n\n█████████ ████ ████████ ██████\n█████ ████████████ ██ █████████\n███████ ███ ██████████\n\n██████ █████████ ████ ████████\n███████████ ██ █████\nEl generador nuclear se controla\ndesde un servidor de esta red.\n████ ██████████ ██████ ███████\n████████ █████\n\n███ ████████ ████████████ ████\n█████████ ██ █████ ██████"
@@ -433,7 +485,11 @@
       "emblem": "phone",
       "services": [
         {
-          "port": 5060
+          "port": 5060,
+          "program": {
+            "service": "sip",
+            "version": "Asterisk PBX 16.2.1"
+          }
         }
       ],
       "disguised": true
@@ -449,11 +505,21 @@
       "body": "<p><code>nmap</code> solo mira los 1000 puertos más habituales, y hay 65 535. Un servicio puede estar en cualquiera.</p><p><code>nmap -p- 192.168.5.20</code> los mira todos. Tarda mucho más, así que se hace con una sola máquina: la que te haga sospechar.</p>"
     },
     {
+      "title": "¿Y qué hay detrás de ese puerto?",
+      "body": "<p>En un puerto poco habitual, <code>nmap</code> no sabe qué servicio hay y pone <b>unknown</b>. Con <code>-sV</code> se lo pregunta al programa que atiende, y averigua cuál es y su versión.</p><p><code>nmap -sV -p 8000 192.168.5.20</code> pregunta solo en el puerto 8000. Si sale <b>http</b>, contesta a <code>curl</code>.</p>"
+    },
+    {
       "title": "Dar órdenes a una máquina",
       "body": "<p>Hay webs hechas para programas, no para personas: se llaman <b>API</b>. Contestan con datos y aceptan órdenes.</p><p><code>curl http://192.168.5.20:8000</code> pregunta. El puerto va al final, tras los dos puntos.</p><p><code>curl -X POST http://192.168.5.20:8000/accion</code> da una orden.</p>"
     }
   ],
   "goals": [
+    {
+      "type": "commandRun",
+      "command": "nmap-versions",
+      "dst": "10.90.2.88",
+      "ok": true
+    },
     {
       "type": "hostsIdentified",
       "hosts": [
@@ -469,10 +535,11 @@
     }
   ],
   "goalText": [
-    "Encuentra el servidor que controla el generador nuclear.",
+    "Encuentra la máquina sospechosa y averigua qué programa hay detrás de su puerto.",
+    "Comprueba que controla el generador nuclear.",
     "Enciende el generador."
   ],
-  "hint": "Mira los puertos de todas las que siguen como «desconocida»: puedes preguntar a una red entera, nmap 10.90.2.0/24. Una contesta, pero no enseña ningún puerto abierto. Prueba con ella nmap -p-, y pregunta con curl al puerto que salga: la respuesta dice qué órdenes acepta.",
+  "hint": "Mira los puertos de todas las que siguen como «desconocida»: puedes preguntar a una red entera, nmap 10.90.2.0/24. Una contesta, pero no enseña ningún puerto abierto. Prueba con ella nmap -p-. Con nmap -sV -p y el puerto que salga verás qué programa hay detrás. Si es http, pregúntale con curl: la respuesta dice qué órdenes acepta.",
   "outro": "<p>Vuelve la energía a la base.</p><p>Un servicio en un puerto poco habitual no está protegido, solo está menos a la vista: quien mira todos los puertos lo encuentra. Y este obedecía a cualquiera que llegara hasta él.</p>",
   "optimal": 0
 }

@@ -101,6 +101,15 @@
       ],
       "routes": [
         "default via 10.90.2.203"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
       ]
     },
     {
@@ -121,6 +130,22 @@
       ],
       "routes": [
         "default via 10.90.1.1"
+      ],
+      "services": [
+        {
+          "port": 631,
+          "program": {
+            "service": "ipp",
+            "version": "CUPS 2.2"
+          }
+        },
+        {
+          "port": 9100,
+          "program": {
+            "service": "jetdirect?",
+            "version": ""
+          }
+        }
       ]
     },
     {
@@ -141,6 +166,15 @@
       ],
       "routes": [
         "default via 10.90.1.1"
+      ],
+      "services": [
+        {
+          "port": 5432,
+          "program": {
+            "service": "postgresql",
+            "version": "PostgreSQL DB 9.6.0 or later"
+          }
+        }
       ]
     },
     {
@@ -161,6 +195,22 @@
       ],
       "routes": [
         "default via 10.90.2.1"
+      ],
+      "services": [
+        {
+          "port": 139,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
+        },
+        {
+          "port": 445,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
+        }
       ]
     },
     {
@@ -207,6 +257,15 @@
       "routes": [
         "10.90.1.0/24 via 10.90.2.1",
         "10.90.7.0/24 via 10.90.5.9"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
       ]
     },
     {
@@ -232,6 +291,15 @@
       ],
       "routes": [
         "default via 10.90.5.1"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
       ]
     },
     {
@@ -253,6 +321,22 @@
       ],
       "routes": [
         "default via 10.90.5.1"
+      ],
+      "services": [
+        {
+          "port": 25,
+          "program": {
+            "service": "smtp",
+            "version": "Postfix smtpd"
+          }
+        },
+        {
+          "port": 143,
+          "program": {
+            "service": "imap",
+            "version": "Dovecot imapd"
+          }
+        }
       ]
     },
     {
@@ -274,6 +358,15 @@
       ],
       "routes": [
         "default via 10.90.5.1"
+      ],
+      "services": [
+        {
+          "port": 3389,
+          "program": {
+            "service": "ms-wbt-server",
+            "version": "xrdp"
+          }
+        }
       ]
     },
     {
@@ -295,6 +388,20 @@
       ],
       "routes": [
         "default via 10.90.7.1"
+      ],
+      "services": [
+        {
+          "port": 80,
+          "program": {
+            "service": "http",
+            "version": "nginx 1.14.2"
+          },
+          "http": {
+            "pages": {
+              "/": "BITÁCORA DEL CAPITÁN\n\n█████████ ████ ████████ ██████\n█████ ████████████ ██ █████████\n███████ ███ ██████████\n\n██████ █████████ ████ ████████\n███████████ ██ █████\nEl generador nuclear se controla\ndesde un servidor de esta red.\n████ ██████████ ██████ ███████\n████████ █████\n\n███ ████████ ████████████ ████\n█████████ ██ █████ ██████"
+            }
+          }
+        }
       ]
     },
     {
@@ -316,6 +423,15 @@
       ],
       "routes": [
         "default via 10.90.7.1"
+      ],
+      "services": [
+        {
+          "port": 5060,
+          "program": {
+            "service": "sip",
+            "version": "Asterisk PBX 16.2.1"
+          }
+        }
       ]
     }
   ],
