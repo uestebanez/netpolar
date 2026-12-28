@@ -50,7 +50,7 @@ export function showDialog({ kind, title, content, buttonLabel, isQuiet = false,
     if (event.key === 'Escape' && !button.disabled) {
       close();
     } else if (event.key === 'Tab') {
-      const stops = [...dialog.querySelectorAll('button, input')].filter((element) => !element.disabled);
+      const stops = [...dialog.querySelectorAll('button, input, summary')].filter((element) => !element.disabled);
       const next = stops.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
       event.preventDefault();
       stops.at(next % stops.length)?.focus();
@@ -68,7 +68,8 @@ export function showDialog({ kind, title, content, buttonLabel, isQuiet = false,
       button.focus();
     }, holdMs);
   } else {
-    (focus ?? button).focus();
+    // A long window opens at its beginning, although the button is at the end.
+    (focus ?? button).focus({ preventScroll: true });
   }
   return close;
 }

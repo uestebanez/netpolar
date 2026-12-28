@@ -19,6 +19,7 @@ import { showDialog } from './ui/dialog.js';
 import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
 import { showMap } from './ui/map.js';
+import { learntNotes, showNotes } from './ui/notes.js';
 import { preloadReactor, showReactor } from './ui/reactor.js';
 import { showLogin, showPlayer } from './ui/account.js';
 import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
@@ -53,6 +54,8 @@ const RESULT_PAUSE = 700;
 /** Time the defeat stays on screen before it can be closed, so that the Enter of a half-typed command does not skip it. */
 const DEFEAT_HOLD = 1500;
 const STORY_HIDDEN_KEY = 'netpolar.storyHidden.v1';
+/** How many uses of commands the notebook had the last time it was opened. */
+const NOTES_SEEN_KEY = 'netpolar.notesSeen.v1';
 /** Whether the story already opened by itself during this visit. */
 let storyAutoShown = false;
 /** Whether the warning about the AI agents already opened by itself during this visit. */
@@ -532,6 +535,64 @@ async function openMap() {
   } catch (error) {
     // A map that cannot be loaded must not stop the game.
     console.warn(`The map could not be loaded: ${error.message}`);
+  }
+}
+
+/**
+ * Loads the notebook with what the player has learnt so far.
+ * @returns {Promise<import('./ui/notes.js').Note[]>} The notes; rejects when they cannot be loaded.
+ */
+async function loadNotes() {
+  const notes = await loadLocalized('notes.json', (base, [english]) => english ?? base);
+  const order = cachedIndex.groups.flatMap((group) => group.levels.map(({ id }) => id));
+  const { solved } = game.getSharedProgress();
+  return learntNotes(notes, order, [currentView.level.id, ...order.filter((id) => solved[id])]);
+}
+
+/**
+ * Counts the uses of commands in some notes.
+ * @param {import('./ui/notes.js').Note[]} notes - The notes.
+ * @returns {number} How many there are.
+ */
+function countUses(notes) {
+  return notes.reduce((total, { uses }) => total + uses.length, 0);
+}
+
+/**
+ * Marks the button of the notebook when it has something the player has not seen.
+ * @returns {Promise<void>} Resolves when the button is up to date.
+ */
+async function markNotes() {
+  try {
+    const seen = Number(window.localStorage.getItem(NOTES_SEEN_KEY) ?? 0);
+    document.getElementById('notes-button').classList.toggle('has-news', countUses(await loadNotes()) > seen);
+  } catch {
+    // The mark is only a help.
+  }
+}
+
+/**
+ * Opens the notebook.
+ * @returns {Promise<void>} Resolves when it is on screen.
+ */
+async function openNotes() {
+  if (cachedIndex === null || currentView === null) {
+    return;
+  }
+  let notes;
+  try {
+    notes = await loadNotes();
+  } catch (error) {
+    // A notebook that cannot be loaded must not stop the game.
+    console.warn(`The notebook could not be loaded: ${error.message}`);
+    return;
+  }
+  showNotes(notes, { levelId: currentView.level.id, onClose: () => terminal.focus() });
+  document.getElementById('notes-button').classList.remove('has-news');
+  try {
+    window.localStorage.setItem(NOTES_SEEN_KEY, String(countUses(notes)));
+  } catch {
+    // Without storage the mark comes back on the next visit.
   }
 }
 
@@ -1076,6 +1137,7 @@ async function startLevel(id, page = 0) {
     applyView(view);
     // A solved level shows machines that were hidden when it was drawn.
     drawingView.refit();
+    markNotes();
     renderLocation(cachedIndex);
     renderTabs(cachedIndex);
     document.title = `netpolar - ${shownLevel.title}`;
@@ -1202,6 +1264,13 @@ mapButton.addEventListener('mousedown', (event) => event.preventDefault());
 mapButton.addEventListener('click', () => {
   setMenuOpen(false);
   openMap();
+});
+
+const notesButton = document.getElementById('notes-button');
+notesButton.addEventListener('mousedown', (event) => event.preventDefault());
+notesButton.addEventListener('click', () => {
+  setMenuOpen(false);
+  openNotes();
 });
 
 const hallButton = document.getElementById('hall-button');

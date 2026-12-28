@@ -1,0 +1,103 @@
+[
+  {
+    "command": "ip addr",
+    "about": "Dice qué direcciones tiene tu máquina.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ip addr",
+        "text": "En <b>eth0</b>, tu conexión de red, busca la línea que empieza por <b>inet</b>: ahí está tu dirección. (<b>lo</b> es la propia máquina hablando consigo misma.) Lo que va tras la barra (<code>/24</code>) es la máscara, el tamaño de la red de tu cable.",
+        "output": "2: eth0: ...\n    inet 192.168.5.10/24 ..."
+      }
+    ]
+  },
+  {
+    "command": "ip route",
+    "about": "Enseña tu tabla de rutas: a quién le das cada paquete.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ip route",
+        "text": "Cada línea es una red a la que sabes llegar. Con <b>via</b>, la red está al otro lado de ese router. <b>default</b> es la salida para todo lo que no aparece en las demás líneas.",
+        "output": "default via 192.168.5.1 dev eth0\n192.168.5.0/24 dev eth0 ...\n192.168.8.0/24 via 192.168.5.1 dev eth0"
+      }
+    ]
+  },
+  {
+    "command": "ping",
+    "about": "Pregunta a una dirección si hay alguien.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ping 192.168.5.20",
+        "text": "Si contesta, la máquina está encendida y sabes llegar a ella. Solo pregunta a una dirección cada vez."
+      }
+    ]
+  },
+  {
+    "command": "nmap",
+    "about": "Explora redes: qué máquinas hay y qué ofrece cada una. En una red de verdad, úsalo solo con permiso de su dueño.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "nmap -sn 192.168.5.0/24",
+        "text": "<b>¿Quién hay?</b> Pregunta a todas las direcciones de una red y dice cuáles contestan. No mira qué ofrecen."
+      },
+      {
+        "from": "1-1-who-answers",
+        "example": "Ctrl+C",
+        "text": "<b>Parar.</b> <code>nmap</code> tarda más cuantas más direcciones y puertos mira. Si te has equivocado, córtalo. En el móvil, con «Parar»."
+      },
+      {
+        "from": "2-1-the-logbook",
+        "example": "nmap 192.168.5.20",
+        "text": "<b>¿Qué ofrece?</b> Mira los 1000 puertos más habituales de una máquina. <b>open</b> es un puerto abierto: hay un servicio atendiendo. También sirve con una red entera.",
+        "output": "PORT   STATE SERVICE\n25/tcp open  smtp"
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "nmap -p- 192.168.5.20",
+        "text": "<b>Todos los puertos.</b> Mira los 65 535. Tarda más, pero encuentra servicios en puertos poco habituales. Con <code>-p 8000</code> mira solo ese."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "nmap -sV -p 8000 192.168.5.20",
+        "text": "<b>¿Qué programa es?</b> Pregunta al programa que atiende en el puerto cuál es y qué versión. Útil cuando el servicio sale como <b>unknown</b>.",
+        "output": "PORT     STATE SERVICE VERSION\n8000/tcp open  http    nginx 1.18.0"
+      }
+    ]
+  },
+  {
+    "command": "traceroute",
+    "about": "Enseña el camino hasta una dirección.",
+    "uses": [
+      {
+        "from": "1-2-the-note",
+        "example": "traceroute 192.168.8.20",
+        "text": "Cada línea es un router del camino, en orden, y la última es el destino. Una dirección de una red que no conocías te descubre esa red.",
+        "output": " 1  192.168.5.1 ...\n 2  192.168.8.20 ..."
+      }
+    ]
+  },
+  {
+    "command": "curl",
+    "about": "Habla con una web desde el terminal.",
+    "uses": [
+      {
+        "from": "2-1-the-logbook",
+        "example": "curl http://192.168.5.20",
+        "text": "<b>Leer.</b> Pide una página y escribe su texto. Si no dices el puerto, usa el 80."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "curl http://192.168.5.20:8000",
+        "text": "<b>En otro puerto.</b> El número va detrás de la dirección, tras los dos puntos."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "curl -X POST http://192.168.5.20:8000/accion",
+        "text": "<b>Dar una orden.</b> <code>-X POST</code> manda en vez de preguntar. Lo que va tras la barra es la orden: una API suele decir cuáles acepta."
+      }
+    ]
+  }
+]

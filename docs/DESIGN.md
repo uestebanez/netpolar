@@ -44,6 +44,10 @@ How the sketch does it:
 - **Map**, in the top bar: the network discovered in all the challenges, plus what has been found so far in the one on screen. Restarting a solved
   challenge removes nothing from it. `map` in `levels/index.json` names the level whose drawing holds the whole network: when a new challenge
   makes it bigger, it must point to that one.
+- **Notebook** ("Libreta"), in the top bar, instead of the Academy of netlab (idea of Unai, 2026-12-28): how each command works, with an example.
+  It grows as the player advances: every use of a command names the challenge that presents it (`from` in `levels/notes.json`), and it is there from
+  the moment that challenge opens. What belongs to the challenge on screen is marked as new, and a dot on the button tells that there is something
+  unread. The clock does not stop while it is open. A new command or option needs its note.
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
@@ -289,6 +293,5 @@ A short card, the first time each tool appears, says how to get it on a real com
    blocks that belong to the corporation and an account given by it. That has to be reconciled with a base of unknown owner.
 3. Level 6.
 4. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
-5. Whether there is an Academy, or each level explains its own tools. The sketch has none.
-6. How long each countdown lasts, and which challenges have one.
-7. English texts: the language button is hidden until the Spanish ones are approved.
+5. How long each countdown lasts, and which challenges have one.
+6. English texts: the language button is hidden until the Spanish ones are approved.
