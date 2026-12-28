@@ -122,8 +122,8 @@ answers but shows no open port: `nmap` only looks at the 1000 most usual ones. `
 Switching it on opens a window with a photorealistic picture of the reactor that lights up, and three messages in green terminal letters over it
 (`js/ui/reactor.js`; the scene is in `art/reactor/`).
 
-- `nmap -p-` takes one machine at a time. It is a limit of the game: the real one accepts a whole network, but takes long. Without the limit a
-  single command would find the generator, and nobody would have to notice the machine that answers and shows nothing.
+- `nmap` takes what the real one takes, without limits of the game (decided by Unai: it must be realistic). So `nmap -p-` on a whole network finds
+  the generator with a single command. The challenge accepts it. In reality its price is the time it takes, which the game does not charge.
 - What the other machines are was chosen to fill the network and means nothing in the story: printer, database, files, mail, remote desktop
   and telephony. Unai has not confirmed it.
 - Rejected: `lynx`, a browser for the terminal, because nobody uses it in reality. `curl` is more realistic.

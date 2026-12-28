@@ -502,7 +502,7 @@
     },
     {
       "title": "Que no salga nada no significa que no haya nada",
-      "body": "<p><code>nmap</code> solo mira los 1000 puertos más habituales, y hay 65 535. Un servicio puede estar en cualquiera.</p><p><code>nmap -p- 192.168.5.20</code> los mira todos. Tarda mucho más, así que se hace con una sola máquina: la que te haga sospechar.</p>"
+      "body": "<p><code>nmap</code> solo mira los 1000 puertos más habituales, y hay 65 535. Un servicio puede estar en cualquiera.</p><p><code>nmap -p- 192.168.5.20</code> los mira todos. Son 65 veces más, así que lo normal es apuntar solo a la máquina que te haga sospechar.</p>"
     },
     {
       "title": "¿Y qué hay detrás de ese puerto?",
