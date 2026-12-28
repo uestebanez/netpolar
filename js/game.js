@@ -48,6 +48,7 @@ const SHELLS = { linux, windows };
  * @property {boolean} firstSolve - True only when that action solved the level for the first time in its system (not a re-solve).
  * @property {string} consoleHost - Name of the host the console is on now (the level's console host, or the last one entered with ssh).
  * @property {string[]} hiddenHosts - Names of the hosts marked `hidden` in the level that have not been discovered yet.
+ * @property {boolean} kept - True when the level was solved in an earlier visit: it is shown solved, with its whole network, until it is reset.
  * @property {string[]} disguisedHosts - Names of the hosts marked `disguised` in the level that the player has not seen forwarding packets yet.
  * @property {Set<string>} knownSegments - Ids of the segments the player knows exist.
  */
@@ -253,6 +254,8 @@ export function createGame(options = {}) {
   let commandCount = 0;
   let goalStates = [];
   let solved = false;
+  /** True while a level solved before is shown as it was left: solved and with nothing hidden. */
+  let kept = false;
   /** True when the last recorded solve was the first one for that level. */
   let lastSolveWasFirst = false;
   /** "ran" effects of the current level; cleared on load/reset, untouched by undo. */
@@ -378,6 +381,9 @@ export function createGame(options = {}) {
    * @returns {boolean} True when the level has just become solved.
    */
   function refreshGoals(record) {
+    if (kept) {
+      return false;
+    }
     goalStates = level.goals.map((goal) => evaluateGoal(network, goal, ranCommands, triedMasks, discovered));
     const allMet = goalStates.every(Boolean);
     if (allMet) {
@@ -418,6 +424,7 @@ export function createGame(options = {}) {
       firstSolve: justSolved && lastSolveWasFirst,
       consoleHost: sessions[sessions.length - 1].host,
       hiddenHosts,
+      kept,
       disguisedHosts: level.hosts.filter((host) => host.disguised && !exposed.has(host.name)).map((host) => host.name),
       knownSegments: knownSegments(level, hiddenHosts),
     };
@@ -428,6 +435,7 @@ export function createGame(options = {}) {
    * @returns {void}
    */
   function startFresh() {
+    kept = false;
     network = createNetwork(level);
     sessions = [{ host: level.console, ip: null }];
     undoStack = [];
@@ -438,6 +446,20 @@ export function createGame(options = {}) {
     discovered = new Set();
     exposed = new Set();
     refreshGoals(false);
+  }
+
+  /**
+   * Shows the level as solved, with everything the player found in it.
+   * @returns {void}
+   */
+  function keepSolved() {
+    kept = true;
+    solved = true;
+    goalStates = level.goals.map(() => true);
+    for (const host of level.hosts) {
+      discovered.add(host.name);
+      exposed.add(host.name);
+    }
   }
 
   /**
@@ -464,7 +486,7 @@ export function createGame(options = {}) {
     },
 
     /**
-     * Loads a level file and starts it. The system changes together with the level, never before.
+     * Loads a level file and starts it, or shows it solved if it already was. The system changes together with the level, never before.
      * @param {string} id - Level id.
      * @param {System} [nextSystem] - System to play it on (by default, the current one).
      * @param {function(): boolean} [isWanted] - Asked once the file has arrived: false drops the load,
@@ -479,6 +501,9 @@ export function createGame(options = {}) {
       level = definition;
       system = nextSystem;
       startFresh();
+      if (getProgress().solved[id] !== undefined) {
+        keepSolved();
+      }
       if (storage !== null) {
         try {
           storage.setItem(LAST_LEVEL_KEY, id);

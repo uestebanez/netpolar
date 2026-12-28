@@ -75,7 +75,7 @@ function button(label, className, onClick) {
  * Creates the tutor panel inside a container.
  * @param {HTMLElement} root - Container element.
  * @param {TutorHandlers} handlers - Callbacks into the app.
- * @returns {{setLevel: function(Object, boolean, number=): void, setSkipTab: function((string|null)): void, setReturnTitle: function((string|null)): void, setGoals: function(boolean[]): void, setStatus: function(Object): void, showOutro: function(OutroData): void, setPopup: function(boolean): void, openResult: function(): void, refreshOutro: function(): void, maskNetworks: function(): string[], relabel: function(Object, Object): void}} Tutor controller.
+ * @returns {{setLevel: function(Object, boolean, number=, ({hasNext: boolean}|null)=): void, setSkipTab: function((string|null)): void, setReturnTitle: function((string|null)): void, setGoals: function(boolean[]): void, setStatus: function(Object): void, showOutro: function(OutroData): void, setPopup: function(boolean): void, openResult: function(): void, refreshOutro: function(): void, maskNetworks: function(): string[], relabel: function(Object, Object): void}} Tutor controller.
  */
 export function createTutor(root, handlers) {
   let level = null;
@@ -98,6 +98,8 @@ export function createTutor(root, handlers) {
   let returnTitle = null;
   /** True until the player presses the button that starts an attempt against the clock. */
   let isWaiting = false;
+  /** Set when the level is shown as it was solved in an earlier visit: whether there is a next one (null otherwise). */
+  let kept = null;
   /** Step whose link was pressed and waits for a yes, because leaving loses changes (null when nothing waits). */
   let pendingLesson = null;
   /** Mask control of the level (null in levels without one). It is kept between redraws, so the slider stays where it was. */
@@ -340,10 +342,12 @@ export function createTutor(root, handlers) {
       }));
     }
     const isLast = page === cards.length - 1;
-    pager.append(button(t(isLast ? 'tutor.play' : 'tutor.next'), 'btn btn-primary', () => {
+    pager.append(button(t(isLast ? (kept === null ? 'tutor.play' : 'tutor.goal') : 'tutor.next'), 'btn btn-primary', () => {
       pendingLesson = null;
-      if (isLast) {
+      if (isLast && kept === null) {
         play();
+      } else if (isLast) {
+        showGoal();
       } else {
         page += 1;
         render();
@@ -393,6 +397,12 @@ export function createTutor(root, handlers) {
     }
     if (isWaiting) {
       box.append(button(t('tutor.play'), 'btn btn-primary goal-result', () => run(play)));
+    }
+    if (kept !== null) {
+      box.append(el('p', 'kept-note', t('tutor.kept')));
+      if (kept.hasNext) {
+        box.append(button(t('tutor.nextChallenge'), 'btn btn-primary goal-result', () => run(handlers.onNext)));
+      }
     }
     const list = el('ul', 'goal-list');
     const constraints = el('ul', 'goal-list');
@@ -557,10 +567,12 @@ export function createTutor(root, handlers) {
      * @param {import('../engine/network.js').Level} newLevel - Level definition.
      * @param {boolean} showIntro - True to start with the intro cards, false to go straight to the goal.
      * @param {number} [startPage] - Intro card to open, from 0 (the first by default).
+     * @param {{hasNext: boolean}|null} [keptData] - Set when the level is shown as it was solved before: whether there is a next one.
      * @returns {void}
      */
-    setLevel(newLevel, showIntro, startPage = 0) {
+    setLevel(newLevel, showIntro, startPage = 0, keptData = null) {
       level = newLevel;
+      kept = keptData;
       isWaiting = showIntro && newLevel.timeLimit !== undefined;
       view = showIntro ? 'intro' : 'goal';
       page = Math.min(startPage, newLevel.intro.length - 1);

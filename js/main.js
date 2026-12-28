@@ -1006,8 +1006,10 @@ async function startLevel(id, page = 0) {
       detour = null;
     }
     tutor.setReturnTitle(returnTitleFor(cachedIndex));
-    tutor.setLevel(shownLevel, true, page);
+    tutor.setLevel(shownLevel, !view.kept, page, view.kept ? { hasNext: game.nextLevelId() !== null } : null);
     applyView(view);
+    // A solved level shows machines that were hidden when it was drawn.
+    drawingView.refit();
     renderLocation(cachedIndex);
     renderTabs(cachedIndex);
     document.title = `netpolar - ${shownLevel.title}`;

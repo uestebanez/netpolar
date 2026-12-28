@@ -1976,6 +1976,11 @@ html[lang="en"] .flag-uk {
   min-height: 44px;
 }
 
+.kept-note {
+  margin: 0 0 12px;
+  color: var(--signal);
+}
+
 .goal-result {
   margin-bottom: 8px;
 }

@@ -292,6 +292,7 @@ const STRINGS = {
       '',
     ].join('\n'),
 
+    'tutor.kept': 'Ya has superado este reto. Pulsa «Reiniciar» para volver a jugarlo contra el reloj.',
     'tutor.hint': 'Pista',
     'tutor.hintPrefix': 'Pista: ',
     'tutor.undo': 'Deshacer',
@@ -635,6 +636,7 @@ const STRINGS = {
       '',
     ].join('\n'),
 
+    'tutor.kept': 'You have already solved this challenge. Press "Reset" to play it again against the clock.',
     'tutor.hint': 'Hint',
     'tutor.hintPrefix': 'Hint: ',
     'tutor.undo': 'Undo',
