@@ -100,7 +100,7 @@ const STRINGS = {
     'tab.soon': 'Próximamente',
     'tab.lockedTip': 'Supera el {tab} para desbloquearlo',
 
-    'console.banner': 'netpolar - terminal de {host}. Escribe "help" para ver los comandos disponibles.',
+    'console.banner': 'netpolar - terminal de {host}. Escribe "help" para ver los comandos disponibles. Pulsa una dirección o una máquina del dibujo para escribir su IP.',
     'console.input': 'Terminal de comandos',
 
     'keypad.label': 'Palabras del comando',
@@ -138,7 +138,7 @@ const STRINGS = {
     ].join('\n'),
 
     // Windows mode: the banner and the output of its programs, worded as a Spanish Windows prints them.
-    'win.banner': 'netpolar - terminal de {host}, como administrador. Escribe "help" para ver los comandos disponibles.',
+    'win.banner': 'netpolar - terminal de {host}, como administrador. Escribe "help" para ver los comandos disponibles. Pulsa una dirección o una máquina del dibujo para escribir su IP.',
     'win.help': [
       'Comandos disponibles en este laboratorio:',
       '  ipconfig                 muestra las interfaces y sus direcciones',
@@ -345,6 +345,7 @@ const STRINGS = {
     'topology.console': 'estás aquí',
     'topology.ttl': 'TTL {ttl}',
     'topology.noAddress': 'sin dirección',
+    'topology.addressesOf': 'Direcciones de {host}',
     'topology.noRoute': 'sin ruta',
     'topology.noArp': 'ARP sin respuesta',
     'topology.ttlExpired': 'TTL agotado',
@@ -439,7 +440,7 @@ const STRINGS = {
     'tab.soon': 'Coming soon',
     'tab.lockedTip': 'Complete {tab} to unlock it',
 
-    'console.banner': 'netpolar - terminal of {host}. Type "help" to see the available commands.',
+    'console.banner': 'netpolar - terminal of {host}. Type "help" to see the available commands. Press an address or a machine on the drawing to write its IP.',
     'console.input': 'Command terminal',
 
     'keypad.label': 'Command words',
@@ -476,7 +477,7 @@ const STRINGS = {
       '  help                                        shows this help',
     ].join('\n'),
 
-    'win.banner': 'netpolar - terminal of {host}, as administrator. Type "help" to see the available commands.',
+    'win.banner': 'netpolar - terminal of {host}, as administrator. Type "help" to see the available commands. Press an address or a machine on the drawing to write its IP.',
     'win.help': [
       'Commands available in this lab:',
       '  ipconfig                 shows the interfaces and their addresses',
@@ -683,6 +684,7 @@ const STRINGS = {
     'topology.console': 'you are here',
     'topology.ttl': 'TTL {ttl}',
     'topology.noAddress': 'no address',
+    'topology.addressesOf': 'Addresses of {host}',
     'topology.noRoute': 'no route',
     'topology.noArp': 'no ARP reply',
     'topology.ttlExpired': 'TTL expired',

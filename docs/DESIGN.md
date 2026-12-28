@@ -221,6 +221,17 @@ netlab's packets only carry addresses. Needed, by level:
 
 New commands must also be added to the phone keypad.
 
+## Addresses from the drawing
+
+Pressing an address or a machine on the drawing writes its IP at the cursor of the terminal, without running the command
+(`js/ui/address-picker.js`, the same file in netlab and netpolar).
+
+- A machine with several addresses opens a menu: the game never decides which one is right.
+- A network takes its mask only where the command accepts one: `10.0.3.0/24`, or `10.0.3.0 mask 255.255.255.0` in the
+  `route add` of Windows.
+- It replaces an address just before the cursor, half typed or complete.
+- On phones it works only when the command expects an address, like the keypad.
+
 ## Installing the tools
 
 A short card, the first time each tool appears, says how to get it on a real computer. Inside the game it is already installed.
