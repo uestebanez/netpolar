@@ -28,7 +28,7 @@ const SHELLS = { linux, windows };
  * Index of the levels, as stored in levels/index.json.
  * @typedef {Object} LevelIndex
  * @property {string} map - Id of the level whose drawing holds the whole network of the game so far.
- * @property {{id: string, tab: string, title: string, levels: {id: string, title: string}[]}[]} groups - Level groups in display order (tab = short label of the top-bar tab; an empty levels list means "coming soon").
+ * @property {{id: string, tab: string, title: string, songs: {calm: string, hurry: string}, levels: {id: string, title: string}[]}[]} groups - Level groups in display order (tab = short label of the top-bar tab; songs = music of the level, by the names of js/music/songs.js; an empty levels list means "coming soon").
  */
 
 /**

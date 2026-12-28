@@ -274,6 +274,14 @@ const tutor = createTutor(document.getElementById('tutor'), {
 });
 
 /**
+ * Tells the music of the level on screen.
+ * @returns {{calm: string, hurry: string}} Names of its songs: when there is no hurry and while the clock runs down.
+ */
+function levelSongs() {
+  return cachedIndex.groups.find((group) => group.levels.some(({ id }) => id === currentView.level.id)).songs;
+}
+
+/**
  * Starts the clock of the attempt, if it is not running yet, and with it the music of the hurry.
  * @returns {void}
  */
@@ -283,7 +291,7 @@ function startClock() {
   }
   clock.start();
   if (currentView.level.timeLimit !== undefined) {
-    playSong('countdown');
+    playSong(levelSongs().hurry);
   }
 }
 
@@ -786,7 +794,7 @@ function applyView(view, options = {}) {
   if (view.justSolved) {
     countLevelSolved(view.level.id, game.getSystem());
     recordTime(view.level.id);
-    playSong('explore');
+    playSong(levelSongs().calm);
   }
   if (view.justSolved && cachedIndex !== null) {
     tutor.showOutro(buildOutroData(cachedIndex, view));
@@ -1021,7 +1029,7 @@ async function startLevel(id, page = 0) {
     defeated = false;
     lastTimes = null;
     clock.reset(view.level.timeLimit);
-    playSong('explore');
+    playSong(levelSongs().calm);
     setMenuOpen(false);
     applySystemLook();
     topology.render(shownLevel);

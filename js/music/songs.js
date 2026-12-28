@@ -10,7 +10,7 @@ export const BAR_ROWS = 16;
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** Semitones over the root of each kind of chord. */
-const CHORDS = { m: [0, 3, 7], M: [0, 4, 7] };
+const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], x: [0, 3, 7, 11] };
 
 /** Bass figures: "semitones over the root:rows". */
 const BASS = {
@@ -18,6 +18,9 @@ const BASS = {
   hold: '0:16',
   walk: '0:6 0:2 7:4 12:4',
   drive: '0:2 0:2 12:1 0:1 0:2 0:2 7:1 12:1 0:2 7:2',
+  heart: '0:2 0:6 0:2 0:6',
+  creep: '0:3 0:3 1:2 0:3 0:3 -1:2',
+  engine: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 6:1 0:1 0:1 12:1 0:1 0:1 7:1 6:1',
   pulse: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 12:1 7:1 12:1',
 };
 
@@ -28,6 +31,7 @@ const ARPS = {
   sparse: 'x..-..x..-..x..-',
   offbeat: '--x.--x.--x.--xx',
   stabs: 'x-x-x..-x-x-x..-',
+  uneven: 'x.-x.-x.-x.-x-x-',
 };
 
 /** Drum bars: kick, snare, closed hat, open hat and tom, one at a time. */
@@ -37,6 +41,9 @@ const DRUMS = {
   soft: 'k...h...s..kh...',
   beat: 'k.h.s.hkk.h.s.hh',
   fill: 'k.h.s.hks.stssts',
+  heart: 'k..k....k..k....',
+  sneak: 'k..kh...h..kh.h.',
+  hunt: 'k.hkh.s.hkh.s.hh',
   rush: 'k.hks.hkk.hks.oh',
   alarm: 'k.kks.kkk.kksskk',
 };
@@ -102,6 +109,48 @@ const COUNTDOWN_PARTS = {
     ['F M', 'pulse', 'stabs', 'alarm', 'F4:1 -:1 F4:1 -:1 G4:2 F4:2 -:8'],
     ['G M', 'pulse', 'stabs', 'alarm', 'G4:1 -:1 G4:1 -:1 A4:2 G4:2 -:8'],
     ['B M', 'pulse', 'stabs', 'fill', 'B4:4 C5:4 D#5:4 F#5:4'],
+  ],
+};
+
+/** Level 2: something is hidden in the network. The same tune creeps while the player looks around and hunts when the clock runs. */
+const VAULT_PARTS = {
+  intro: [
+    ['D m', 'heart', 'rest', 'heart', '-:16'],
+    ['D x', 'heart', 'pad', 'heart', '-:16'],
+    ['D m', 'heart', 'rest', 'heart', '-:12 A4:2 G#4:2'],
+    ['G# d', 'heart', 'pad', 'heart', '-:16'],
+  ],
+  whisper: [
+    ['D m', 'creep', 'uneven', 'sneak', 'D5:3 C#5:3 A4:6 -:4'],
+    ['D x', 'creep', 'uneven', 'sneak', '-:4 F4:2 G#4:2 A4:8'],
+    ['A# M', 'creep', 'uneven', 'sneak', 'D5:3 F5:3 E5:6 -:4'],
+    ['G# d', 'creep', 'uneven', 'sneak', 'D5:4 B4:4 G#4:8'],
+    ['D m', 'creep', 'uneven', 'sneak', 'D5:3 C#5:3 A4:4 D5:2 F5:4'],
+    ['G m', 'creep', 'uneven', 'sneak', 'A#4:6 A4:2 G4:8'],
+    ['D# M', 'creep', 'uneven', 'sneak', 'G4:4 A#4:4 D#5:8'],
+    ['A M', 'creep', 'uneven', 'fill', 'E5:4 C#5:4 A4:6 -:2'],
+  ],
+  hollow: [
+    ['D x', 'hold', 'pad', 'ticks', '-:8 C#5:8'],
+    ['D# M', 'hold', 'pad', 'ticks', '-:8 A#4:8'],
+    ['D x', 'hold', 'pad', 'heart', 'A4:3 G#4:3 A4:10'],
+    ['G# d', 'heart', 'pad', 'fill', '-:8 F4:4 E4:4'],
+  ],
+  chase: [
+    ['D m', 'engine', 'uneven', 'hunt', 'D5:3 C#5:3 D5:2 F5:3 E5:3 D5:2'],
+    ['D m', 'engine', 'uneven', 'hunt', 'A4:3 G#4:3 A4:6 -:4'],
+    ['D# M', 'engine', 'uneven', 'hunt', 'D#5:3 D5:3 D#5:2 G5:3 F5:3 D#5:2'],
+    ['D m', 'engine', 'uneven', 'hunt', 'D5:3 C#5:3 A4:6 -:4'],
+    ['A# M', 'engine', 'uneven', 'hunt', 'F5:3 D5:3 A#4:2 F5:4 G5:4'],
+    ['G m', 'engine', 'uneven', 'hunt', 'A#5:3 A5:3 G5:2 D5:8'],
+    ['G# d', 'engine', 'stabs', 'hunt', 'G#5:3 F5:3 D5:2 B4:3 D5:3 F5:2'],
+    ['A M', 'engine', 'stabs', 'fill', 'E5:4 C#5:4 A4:2 A#4:2 C#5:2 E5:2'],
+  ],
+  alarm: [
+    ['D m', 'engine', 'stabs', 'rush', 'D5:1 -:1 D5:1 -:1 D#5:2 D5:2 -:8'],
+    ['G# d', 'engine', 'stabs', 'rush', 'G#4:1 -:1 G#4:1 -:1 B4:2 D5:2 -:8'],
+    ['D m', 'engine', 'stabs', 'rush', 'F5:1 -:1 F5:1 -:1 E5:2 D5:2 -:8'],
+    ['A M', 'engine', 'stabs', 'fill', 'C#5:4 E5:4 G5:4 A5:4'],
   ],
 };
 
@@ -189,8 +238,10 @@ function compileSong(bpm, parts, order, loopFrom) {
   };
 }
 
-/** Songs by name: `explore` when there is no hurry and `countdown` while the clock runs down. */
+/** Songs by name. Each level has two, named in levels/index.json: one when there is no hurry and another one while the clock runs down. */
 export const SONGS = {
   explore: compileSong(102, EXPLORE_PARTS, ['intro', 'theme', 'chorus', 'silence', 'theme', 'chorus', 'chorus', 'silence'], 1),
   countdown: compileSong(148, COUNTDOWN_PARTS, ['intro', 'theme', 'chase', 'theme', 'chase', 'chase'], 1),
+  vault: compileSong(92, VAULT_PARTS, ['intro', 'whisper', 'hollow', 'whisper', 'hollow'], 1),
+  vaultHunt: compileSong(132, VAULT_PARTS, ['intro', 'chase', 'alarm', 'chase', 'whisper', 'alarm'], 1),
 };
