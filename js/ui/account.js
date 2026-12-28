@@ -97,14 +97,17 @@ export function showLogin({ isStart, onClose }) {
     autocomplete: 'current-password',
     minLength: PASSWORD_LENGTH,
   });
-  const enter = createButton(t('account.logIn'), 'submit');
-  const create = createButton(t('account.create'), 'button');
+  const repeated = createField(t('account.repeat'), { type: 'password', name: 'repeated', autocomplete: 'new-password' });
+  const enter = createButton('', 'submit');
+  const switchMode = createButton('', 'button');
+  /** True while the window creates a player instead of letting one in. */
+  let isCreating = false;
   const buttons = document.createElement('div');
   buttons.className = 'account-buttons';
-  buttons.append(enter, create);
+  buttons.append(enter, switchMode);
   const message = createText('account-message', '');
   message.setAttribute('role', 'alert');
-  form.append(createText('account-intro', t('account.intro')), name.field, password.field, buttons, message, createText('hall-note', t('account.privacy')));
+  form.append(createText('account-intro', t('account.intro')), name.field, password.field, repeated.field, buttons, message, createText('hall-note', t('account.privacy')));
 
   const close = showDialog({
     kind: isStart ? 'login login-start' : 'login',
@@ -115,6 +118,23 @@ export function showLogin({ isStart, onClose }) {
     focus: name.input.value === '' ? name.input : password.input,
     onClose,
   });
+
+  /**
+   * Prepares the window to let a player in or to create one. A forgotten password cannot be recovered, so a new one is written twice.
+   * @param {boolean} creating - True to create a player.
+   * @returns {void}
+   */
+  function setCreating(creating) {
+    isCreating = creating;
+    enter.textContent = t(creating ? 'account.create' : 'account.logIn');
+    switchMode.textContent = t(creating ? 'account.haveOne' : 'account.create');
+    password.input.autocomplete = creating ? 'new-password' : 'current-password';
+    repeated.field.hidden = !creating;
+    repeated.input.disabled = !creating;
+    repeated.input.value = '';
+    message.textContent = '';
+  }
+  setCreating(false);
 
   /**
    * Lets the player in and closes the window.
@@ -129,12 +149,17 @@ export function showLogin({ isStart, onClose }) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    letIn(logIn);
-  });
-  create.addEventListener('click', () => {
-    if (form.reportValidity()) {
-      letIn(createPlayer);
+    if (isCreating && repeated.input.value !== password.input.value) {
+      message.textContent = t('account.mismatch');
+      repeated.input.value = '';
+      repeated.input.focus();
+      return;
     }
+    letIn(isCreating ? createPlayer : logIn);
+  });
+  switchMode.addEventListener('click', () => {
+    setCreating(!isCreating);
+    (name.input.value === '' ? name.input : password.input).focus();
   });
 }
 
