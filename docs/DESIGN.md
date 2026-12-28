@@ -3,7 +3,7 @@
 Second campaign of `netlab` (https://netlab.estebanez.me), as a game of its own. In netlab the player repairs a network
 that is already drawn. Here the player starts almost blind, discovers the network and draws the map.
 
-Status (2026-12-27): scope agreed with Unai for levels 1 to 5. There is a playable sketch of the first challenge. Each section says what is agreed,
+Status (2026-12-28): scope agreed with Unai for levels 1 to 5. Levels 1 and 2 can be played, with two challenges each. Each section says what is agreed,
 what is a draft and what is open.
 
 ## Decisions
@@ -47,10 +47,12 @@ How the sketch does it:
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
-- A level with `timeLimit` (seconds) counts down. The two challenges of level 1 have 180.
+- A level with `timeLimit` (seconds) counts down. The challenges of levels 1 and 2 have 180.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).
-- There are two songs: `explore`, and `countdown`, which speeds up in the last 30 seconds. They are scores in `js/music/songs.js`.
+- Every level has music of its own (decided by Unai on 2026-12-28): a calm song and another one for the countdown, which speeds up in the last
+  30 seconds. They are scores in `js/music/songs.js`, and `songs` in `levels/index.json` says which ones each level uses: `explore` and
+  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension. A new level needs its pair.
 
 ## Players and shared times
 
@@ -82,7 +84,7 @@ The limit of attempts per player name (30 per minute) is approximate: Cloudflare
 | Level | What the player learns | What the player does | New commands | Status |
 |---|---|---|---|---|
 | 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
-| 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `curl` | Topic agreed |
+| 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `curl` | Two challenges made |
 | 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Compares the own address with the one an outside server sees | none | Topic agreed |
 | 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Agreed, with its three challenges |
 | 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and reads the archive from the own terminal | `ssh -L` | Topic agreed |
@@ -98,12 +100,32 @@ behind a router. `nmap -sn` on each one finds the machines that answer, and they
 They are drawn as unknown machines, named by their address: what each one is belongs to level 2.
 
 Challenge 2, sketched. In a drawer of the desk with the terminal there was a note with an address, 10.90.7.20. Nobody knows who wrote it or why:
-that machine may be important (decided by Unai on 2026-12-28; what it is stays open). The table only has a default route for it.
+that machine may be important (decided by Unai on 2026-12-28; level 2 shows what it is). The table only has a default route for it.
 `traceroute` shows the way, which gives away two things: 10.90.2.203, one of the unknown machines of challenge 1, is a router, and there is a
 network in between, 10.90.5.0/24. Exploring that one and the one of the note completes the drawing. Lesson: the own table does not tell
 everything that exists. The size of those networks is a guess (`/24`), and the game says so; level 4 shows how to find it out.
 
 A bigger mask than `/24` was dropped as an idea for a challenge: copying the line of the table solves it.
+
+### Level 2
+
+The base needs energy. Order and story decided by Unai on 2026-12-28.
+
+Challenge 1, "La máquina de la nota". `nmap 10.90.7.20` shows port 80, and `curl` reads its page: the logbook of the captain of the base.
+Nearly all of it is blacked out. The only line that can be read says that the nuclear generator is controlled from a server of this network,
+without saying which one. The other lines stay covered until Unai decides what they say.
+
+Challenge 2, "El generador". The player looks at the ports of the unknown machines, and each one turns into what it is. One of them, 10.90.2.88,
+answers but shows no open port: `nmap` only looks at the 1000 most usual ones. `nmap -p-` looks at all of them and finds 41730. There is a REST
+API there: `curl` asks for the state of the generator and `curl -X POST` with `/start` switches it on. Lesson: an unusual port hides nothing.
+
+Switching it on opens a window with a photorealistic picture of the reactor that lights up, and three messages in green terminal letters over it
+(`js/ui/reactor.js`; the scene is in `art/reactor/`).
+
+- `nmap -p-` takes one machine at a time: otherwise a single command would solve the challenge.
+- What the other machines are was chosen to fill the network and means nothing in the story: printer, database, files, mail, remote desktop
+  and telephony. Unai has not confirmed it.
+- Rejected: `lynx`, a browser for the terminal, because nobody uses it in reality. `curl` is more realistic.
 
 ### Level 3
 
@@ -228,7 +250,7 @@ netlab's packets only carry addresses. Needed, by level:
 | Level | New in the engine and the shell |
 |---|---|
 | 1 | Done: `nmap -sn` and machines that appear out of nothing. |
-| 2 | Services with ports on each machine; `nmap` for ports; `curl`. |
+| 2 | Done: services with ports on each machine; `nmap` for ports; `curl`, also with `-X POST`. |
 | 3 | NAT: the router changes the source address and remembers each connection to return the replies. |
 | 4 | `whois`; a router that refuses `ssh`; machines that do not answer `ping`; `nmap -Pn`. |
 | 5 | Accounts in `ssh`; tunnels with `-L`. |
@@ -238,7 +260,7 @@ New commands must also be added to the phone keypad.
 ## Addresses from the drawing
 
 Pressing an address or a machine on the drawing writes its IP at the cursor of the terminal, without running the command
-(`js/ui/address-picker.js`, the same file in netlab and netpolar).
+(`js/ui/address-picker.js`).
 
 - A machine with several addresses opens a menu: the game never decides which one is right.
 - A network takes its mask only where the command accepts one: `10.0.3.0/24`, or `10.0.3.0 mask 255.255.255.0` in the
@@ -258,8 +280,8 @@ A short card, the first time each tool appears, says how to get it on a real com
 
 ## Open points
 
-1. The challenges of levels 2, 3 and 5, and whether level 1 needs a third one.
-   What the machine of the note (10.90.7.20) is.
+1. The challenges of levels 3 and 5, and whether levels 1 and 2 need a third one.
+   What the covered lines of the logbook say.
 2. How the story fits each level. Levels 4 and 5 were designed before the polar base existed: they assume a router and two
    blocks that belong to the corporation and an account given by it. That has to be reconciled with a base of unknown owner.
 3. Level 6.
