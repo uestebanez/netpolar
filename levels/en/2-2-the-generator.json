@@ -1,0 +1,28 @@
+{
+  "title": "The generator",
+  "intro": [
+    {
+      "title": "We need power",
+      "body": "<p>The logbook mentions a server that controls the nuclear generator, but it does not say which one. It has to be one of the machines you have already found.</p><p>Look at what each one offers.</p>"
+    },
+    {
+      "title": "Seeing nothing does not mean there is nothing",
+      "body": "<p><code>nmap</code> only looks at the 1000 most common ports, and there are 65,535. A service can be on any of them.</p><p><code>nmap -p- 192.168.5.20</code> looks at them all. That is 65 times more, so the usual thing is to point it only at the machine you suspect.</p>"
+    },
+    {
+      "title": "And what is behind that port?",
+      "body": "<p>On an uncommon port, <code>nmap</code> does not know which service is there and prints <b>unknown</b>. With <code>-sV</code> it asks the program that is listening, and finds out which one it is and its version.</p><p><code>nmap -sV -p 8000 192.168.5.20</code> asks only on port 8000. If it says <b>http</b>, it answers <code>curl</code>.</p>"
+    },
+    {
+      "title": "Giving orders to a machine",
+      "body": "<p>Some websites are made for programs, not for people: they are called <b>APIs</b>. They answer with data and accept orders.</p><p><code>curl http://192.168.5.20:8000</code> asks. The port goes at the end, after the colon.</p><p><code>curl -X POST http://192.168.5.20:8000/action</code> gives an order.</p>"
+    }
+  ],
+  "goalText": [
+    "Find the suspicious machine and find out which program is behind its port.",
+    "Check that it controls the nuclear generator.",
+    "Switch the generator on."
+  ],
+  "hint": "Look at the ports of all the machines still marked as “unknown”: you can ask a whole network, nmap 10.90.2.0/24. One of them answers but shows no open port. Try nmap -p- on it. With nmap -sV -p and the port you find, you will see which program is behind it. If it is http, ask it with curl: the answer tells you which orders it accepts.",
+  "outro": "<p>Power returns to the base.</p><p>A service on an uncommon port is not protected, only harder to see: anyone who looks at all the ports will find it. And this one obeyed anyone who could reach it.</p>"
+}

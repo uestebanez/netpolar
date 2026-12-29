@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "1": { "tab": "Level 1", "title": "Level 1: Who is there?" },
+    "2": { "tab": "Level 2", "title": "Level 2: What does each one offer?" },
+    "3": { "tab": "Level 3", "title": "Level 3: Which address do I go out with?" },
+    "4": { "tab": "Level 4", "title": "Level 4: What is on the other side?" },
+    "5": { "tab": "Level 5", "title": "Level 5: Tunnels" }
+  },
+  "levels": {
+    "1-1-who-answers": "Who is there?",
+    "1-2-the-note": "The note in the drawer",
+    "2-1-the-logbook": "The machine in the note",
+    "2-2-the-generator": "The generator"
+  }
+}

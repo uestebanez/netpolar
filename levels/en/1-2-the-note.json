@@ -1,0 +1,24 @@
+{
+  "title": "The note in the drawer",
+  "intro": [
+    {
+      "title": "A note in a drawer",
+      "body": "<p>There were papers in a drawer of the terminal’s desk. Among them, a note with an address: <b>10.90.7.20</b>.</p><p>We do not know who wrote it down or why. That machine may be important.</p>"
+    },
+    {
+      "title": "Your table does not tell everything",
+      "body": "<p>If you look at <code>ip route</code>, no line mentions the network of that address. To reach it, the <code>default</code> line is used: whatever you do not know, you hand to the router.</p><p>That is enough to get there, but it does not tell you what is on the way.</p>"
+    },
+    {
+      "title": "Following the path",
+      "body": "<p>With <code>traceroute 192.168.5.20</code> you see, in order, the routers you go through to reach that address.</p><p>Each router is on a network. If you see an address from a network you did not know, you have found another place to ask with <code>nmap -sn</code>.</p><p class=\"card-note\">traceroute does not tell the size of those networks. Here, try <code>/24</code>, which is a very common size.</p>"
+    }
+  ],
+  "goalText": [
+    "Find out which way leads to 10.90.7.20.",
+    "Find all the machines on the unknown network along the way.",
+    "Find all the ones that answer on the network of 10.90.7.20."
+  ],
+  "hint": "traceroute 10.90.7.20 prints one address for each hop. One of them is from a network that is not in your table. Ask that network and the one in the note with nmap -sn <address>/24.",
+  "outro": "<p>Your routing table only says who you hand each packet to, not everything that exists. Each router on the way gives away one more network.</p><p>And one of the machines you had already found, <b>10.90.2.203</b>, turns out to be a router. An answer does not tell you what each machine is.</p>"
+}

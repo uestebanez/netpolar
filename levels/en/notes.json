@@ -1,0 +1,103 @@
+[
+  {
+    "command": "ip addr",
+    "about": "Tells you which addresses your machine has.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ip addr",
+        "text": "In <b>eth0</b>, your network connection, look for the line that starts with <b>inet</b>: there is your address. (<b>lo</b> is the machine talking to itself.) What comes after the slash (<code>/24</code>) is the mask, the size of the network on your cable.",
+        "output": "2: eth0: ...\n    inet 192.168.5.10/24 ..."
+      }
+    ]
+  },
+  {
+    "command": "ip route",
+    "about": "Shows your routing table: who you hand each packet to.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ip route",
+        "text": "Each line is a network you know how to reach. With <b>via</b>, the network is on the far side of that router. <b>default</b> is the way out for everything that is not in the other lines.",
+        "output": "default via 192.168.5.1 dev eth0\n192.168.5.0/24 dev eth0 ...\n192.168.8.0/24 via 192.168.5.1 dev eth0"
+      }
+    ]
+  },
+  {
+    "command": "ping",
+    "about": "Asks one address whether anyone is there.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "ping 192.168.5.20",
+        "text": "If it answers, the machine is on and you know how to reach it. It only asks one address at a time."
+      }
+    ]
+  },
+  {
+    "command": "nmap",
+    "about": "Explores networks: which machines are there and what each one offers. On a real network, use it only with its owner’s permission.",
+    "uses": [
+      {
+        "from": "1-1-who-answers",
+        "example": "nmap -sn 192.168.5.0/24",
+        "text": "<b>Who is there?</b> Asks every address of a network and tells you which ones answer. It does not look at what they offer."
+      },
+      {
+        "from": "1-1-who-answers",
+        "example": "Ctrl+C",
+        "text": "<b>Stop.</b> The more addresses and ports <code>nmap</code> looks at, the longer it takes. If you got it wrong, cut it short. On a phone, use “Stop”."
+      },
+      {
+        "from": "2-1-the-logbook",
+        "example": "nmap 192.168.5.20",
+        "text": "<b>What does it offer?</b> Looks at the 1000 most common ports of a machine. <b>open</b> is an open port: a service is listening there. It also works with a whole network.",
+        "output": "PORT   STATE SERVICE\n25/tcp open  smtp"
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "nmap -p- 192.168.5.20",
+        "text": "<b>All the ports.</b> Looks at all 65,535. It takes longer, but it finds services on uncommon ports. With <code>-p 8000</code> it looks only at that one."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "nmap -sV -p 8000 192.168.5.20",
+        "text": "<b>Which program is it?</b> Asks the program listening on the port which one it is and its version. Useful when the service shows up as <b>unknown</b>.",
+        "output": "PORT     STATE SERVICE VERSION\n8000/tcp open  http    nginx 1.18.0"
+      }
+    ]
+  },
+  {
+    "command": "traceroute",
+    "about": "Shows the path to an address.",
+    "uses": [
+      {
+        "from": "1-2-the-note",
+        "example": "traceroute 192.168.8.20",
+        "text": "Each line is a router on the way, in order, and the last one is the destination. An address from a network you did not know reveals that network to you.",
+        "output": " 1  192.168.5.1 ...\n 2  192.168.8.20 ..."
+      }
+    ]
+  },
+  {
+    "command": "curl",
+    "about": "Talks to a website from the terminal.",
+    "uses": [
+      {
+        "from": "2-1-the-logbook",
+        "example": "curl http://192.168.5.20",
+        "text": "<b>Read.</b> Asks for a page and prints its text. If you do not give the port, it uses 80."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "curl http://192.168.5.20:8000",
+        "text": "<b>On another port.</b> The number goes after the address, following the colon."
+      },
+      {
+        "from": "2-2-the-generator",
+        "example": "curl -X POST http://192.168.5.20:8000/action",
+        "text": "<b>Give an order.</b> <code>-X POST</code> gives an order instead of asking. What comes after the slash is the order: an API usually tells you which ones it accepts."
+      }
+    ]
+  }
+]

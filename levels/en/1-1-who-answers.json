@@ -1,0 +1,23 @@
+{
+  "title": "Who is there?",
+  "intro": [
+    {
+      "title": "In the dark",
+      "body": "<p>You have a terminal connected to a network you know nothing about: neither which machines are there nor how many. The drawing is empty because you are the one who is going to draw it.</p>"
+    },
+    {
+      "title": "Asking a whole network",
+      "body": "<p>With <code>ping</code> you ask <b>one</b> address whether anyone is there. A <code>/24</code> network has 256 of them: going one by one is no way to do it.</p><p><code>nmap</code> is a program that explores networks. With the option <code>-sn</code> it asks every address at once and tells you which ones answer:</p><p><code>nmap -sn 192.168.5.0/24</code></p><p>Each machine that answers will appear in the drawing. You will not know what it is, only that it is there.</p>"
+    },
+    {
+      "title": "And which network do I ask?",
+      "body": "<p><code>ip addr</code> tells you your address, and with it the network on your cable.</p><p><code>ip route</code> tells you the networks you know how to reach. If there is one with <code>via</code>, it is on the far side of a router: you can explore that one too.</p><p class=\"card-note\">On a real network, use <code>nmap</code> only if you have its owner’s permission.</p>"
+    }
+  ],
+  "goalText": [
+    "Find all the machines that answer on the network of your cable.",
+    "Find all the ones that answer on the far side of the router."
+  ],
+  "hint": "Look at your table with ip route: two lines start with a network and its mask. Ask each of those two networks with nmap -sn <network>/<mask>.",
+  "outro": "<p>To know who is on a network, you do not need anyone to give you a list: you ask every address and write down the ones that answer. And your routing table tells you which networks to start with.</p><p>Now you know <b>where</b> those machines are. You do not know yet <b>what</b> they are.</p>"
+}

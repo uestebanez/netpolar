@@ -1,0 +1,23 @@
+{
+  "title": "The machine in the note",
+  "intro": [
+    {
+      "title": "What is at 10.90.7.20?",
+      "body": "<p>You know how to reach the machine in the note, <b>10.90.7.20</b>, but not what it is. The fact that it answers only tells you that it is on.</p>"
+    },
+    {
+      "title": "Services and ports",
+      "body": "<p>A machine can offer several services at once: a website, mail, a printer… Each one listens on a number, its <b>port</b>. The web, for example, is usually on port 80.</p><p><code>nmap 192.168.5.20</code>, without <code>-sn</code>, tells you which ports a machine has open and which service is usually found on each one.</p>"
+    },
+    {
+      "title": "Reading a web page without a browser",
+      "body": "<p>With <code>curl http://192.168.5.20</code> you ask for a web page, and its text comes out in the terminal.</p>"
+    }
+  ],
+  "goalText": [
+    "Find out which service the machine in the note, 10.90.7.20, offers.",
+    "Read what is on it."
+  ],
+  "hint": "nmap 10.90.7.20 shows one open port, the one for the web. Ask for that page with curl http://10.90.7.20.",
+  "outro": "<p>Open ports tell you what a machine is for: this one keeps the logbook of the captain of the base. Nearly all of it is blacked out, but one line can be read: <b>the nuclear generator is controlled from a server on this network</b>.</p><p>It does not say which one.</p>"
+}
