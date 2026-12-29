@@ -15,7 +15,7 @@ const SIDES = { bass: -0.35, arp: 0.6, lead: -0.45, drums: 0.3 };
 const FADE = 0.006;
 
 /** Level of each instrument. */
-const LEVELS = { bass: 0.42, arp: 0.13, lead: 0.2, drums: 0.5 };
+const LEVELS = { bass: 0.42, arp: 0.13, lead: 0.2, drums: 0.5, round: 0.5, glass: 0.2, flute: 0.26, hollow: 0.15 };
 
 /**
  * Rounds a sample to eight bits.
@@ -46,7 +46,7 @@ function makeBuffer(context, length, rate, sampleAt) {
 /**
  * Makes the wave of each instrument with pitch.
  * @param {BaseAudioContext} context - Audio context.
- * @returns {Object<string, AudioBuffer>} One cycle of each wave.
+ * @returns {Object<string, AudioBuffer>} One cycle of each wave: the usual one of each channel and those a song may choose instead.
  */
 function makeWaves(context) {
   const wave = (shape) => makeBuffer(context, WAVE_LENGTH, context.sampleRate, (i) => shape(i / WAVE_LENGTH));
@@ -57,6 +57,14 @@ function makeWaves(context) {
     arp: wave((x) => (x < 0.25 ? 0.9 : -0.3)),
     // Half saw, half sine: it sings over the rest without hurting.
     lead: wave((x) => 0.5 * (1 - 2 * x) + 0.45 * Math.sin(2 * Math.PI * x) + 0.1 * Math.sin(6 * Math.PI * x)),
+    // Almost only the note itself: soft and deep.
+    round: wave((x) => 0.8 * Math.sin(2 * Math.PI * x) + 0.18 * Math.sin(4 * Math.PI * x)),
+    // High overtones over a clean note, like a small bell.
+    glass: wave((x) => 0.6 * Math.sin(2 * Math.PI * x) + 0.22 * Math.sin(8 * Math.PI * x) + 0.12 * Math.sin(14 * Math.PI * x)),
+    // Air and little else.
+    flute: wave((x) => 0.75 * Math.sin(2 * Math.PI * x) + 0.16 * Math.sin(4 * Math.PI * x) + 0.08 * Math.sin(6 * Math.PI * x)),
+    // A square: bright and hollow.
+    hollow: wave((x) => (x < 0.5 ? 0.75 : -0.75)),
   };
 }
 
@@ -133,19 +141,19 @@ export function createSynth(context) {
 
   return {
     output,
-    play({ channel, pitch, chord, drum, rows }, time, rowSeconds) {
+    play({ channel, pitch, chord, drum, rows, voice = channel }, time, rowSeconds) {
       if (channel === 'drums') {
         playDrum(drum, time);
         return;
       }
       const end = time + rows * rowSeconds;
       const source = context.createBufferSource();
-      source.buffer = waves[channel];
+      source.buffer = waves[voice];
       source.loop = true;
       const rate = (pitch * WAVE_LENGTH) / context.sampleRate;
       source.playbackRate.setValueAtTime(rate, time);
       const level = context.createGain();
-      const peak = LEVELS[channel];
+      const peak = LEVELS[voice];
       level.gain.setValueAtTime(0, time);
       level.gain.linearRampToValueAtTime(peak, time + FADE);
       if (chord !== undefined) {
@@ -155,6 +163,9 @@ export function createSynth(context) {
         level.gain.setTargetAtTime(peak * 0.45, time + FADE, 0.18);
       } else if (channel === 'bass') {
         level.gain.setTargetAtTime(peak * 0.5, time + FADE, 0.12);
+      } else if (channel === 'arp') {
+        // A single note is plucked: it dies away by itself.
+        level.gain.setTargetAtTime(peak * 0.12, time + FADE, 0.16);
       } else {
         level.gain.setTargetAtTime(peak * 0.7, time + FADE, 0.25);
         // Long notes start to tremble after a moment, as a singer would.

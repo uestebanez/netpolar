@@ -1,18 +1,15 @@
 /**
  * The music of the game, written for four channels like the one of the home computers of the late eighties: bass,
- * arpeggios (the notes of a chord played so fast that they sound at once), melody and drums. All of it is original.
+ * arpeggios (the notes of a chord played so fast that they sound at once, or one by one), melody and drums. All of it is original.
  * This file only holds the scores; js/music/synth.js makes the sounds.
  * @module music/songs
  */
 
-/** Rows (sixteenth notes) in a bar. */
-export const BAR_ROWS = 16;
-
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** Semitones over the root of each kind of chord. */
-const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], x: [0, 3, 7, 11] };
+const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], x: [0, 3, 7, 11], j: [0, 4, 7, 11], n: [0, 3, 7, 10], s: [0, 5, 7, 12] };
 
-/** Bass figures: "semitones over the root:rows". */
+/** Bass figures: "semitones over the root:rows". Those of a song in 6/8 have bars of 12 rows instead of 16. */
 const BASS = {
   rest: '-:16',
   hold: '0:16',
@@ -22,9 +19,13 @@ const BASS = {
   creep: '0:3 0:3 1:2 0:3 0:3 -1:2',
   engine: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 6:1 0:1 0:1 12:1 0:1 0:1 7:1 6:1',
   pulse: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 12:1 7:1 12:1',
+  bounce: '-:2 0:2 -:2 0:2 -:2 0:2 -:2 0:1 12:1',
+  swell: '0:12',
+  sway: '0:6 7:6',
+  skip: '0:4 7:2 12:4 7:2',
 };
 
-/** Rhythms of the arpeggios: "x" starts the chord, "." lets it sound, "-" silences it. */
+/** Rhythms of the arpeggios: "x" starts the chord, "." lets it sound, "-" silences it. A digit plays a single note of the chord. */
 const ARPS = {
   rest: '-'.repeat(16),
   pad: 'x...............',
@@ -32,6 +33,10 @@ const ARPS = {
   offbeat: '--x.--x.--x.--xx',
   stabs: 'x-x-x..-x-x-x..-',
   uneven: 'x.-x.-x.-x.-x-x-',
+  spark: '0123120301231203',
+  drift: '3.....1.....',
+  bells: '0..2..3..2..',
+  rise: '0.1.2.3.2.1.',
 };
 
 /** Drum bars: kick, snare, closed hat, open hat and tom, one at a time. */
@@ -46,6 +51,10 @@ const DRUMS = {
   hunt: 'k.hkh.s.hkh.s.hh',
   rush: 'k.hks.hkk.hks.oh',
   alarm: 'k.kks.kkk.kksskk',
+  floor: 'k.o.k.oskho.k.os',
+  climb: 'k.o.k.oskssktsts',
+  breath: 'k.....h..h..',
+  swing: 'k..h.hs..h..',
 };
 
 /**
@@ -155,6 +164,70 @@ const VAULT_PARTS = {
 };
 
 /**
+ * Level 3: the base finds out that it is not alone. A slow song in 6/8 and in a major key, open like the sky, and a bright race with the
+ * same chords.
+ */
+const SIGNAL_PARTS = {
+  intro: [
+    ['A j', 'swell', 'drift', '-', '-:12'],
+    ['D j', 'swell', 'drift', '-', '-:12'],
+    ['A j', 'swell', 'bells', '-', '-:12'],
+    ['E s', 'swell', 'bells', '-', '-:6 B4:6'],
+  ],
+  call: [
+    ['A j', 'sway', 'rise', 'breath', 'C#5:6 B4:2 A4:4'],
+    ['D j', 'sway', 'rise', 'breath', 'F#4:4 A4:2 C#5:6'],
+    ['F# n', 'sway', 'rise', 'breath', 'E5:6 C#5:4 B4:2'],
+    ['E s', 'sway', 'rise', 'breath', 'B4:10 -:2'],
+    ['A j', 'sway', 'rise', 'breath', 'C#5:6 E5:4 F#5:2'],
+    ['D j', 'sway', 'rise', 'breath', 'A5:6 F#5:6'],
+    ['B n', 'sway', 'rise', 'breath', 'D5:4 C#5:2 B4:6'],
+    ['E s', 'sway', 'rise', 'breath', 'E5:10 -:2'],
+  ],
+  answer: [
+    ['G j', 'skip', 'rise', 'swing', 'B4:4 D5:2 F#5:6'],
+    ['D j', 'skip', 'rise', 'swing', 'E5:4 F#5:2 A5:6'],
+    ['A j', 'skip', 'rise', 'swing', 'G#5:4 E5:2 C#5:6'],
+    ['E s', 'skip', 'rise', 'swing', 'B4:4 C#5:2 E5:6'],
+    ['G j', 'skip', 'rise', 'swing', 'B5:6 A5:2 F#5:4'],
+    ['D j', 'skip', 'rise', 'swing', 'A5:6 E5:2 F#5:4'],
+    ['B n', 'skip', 'rise', 'swing', 'D5:4 F#5:2 A5:6'],
+    ['E s', 'skip', 'rise', 'swing', 'B5:10 -:2'],
+  ],
+  horizon: [
+    ['A j', 'swell', 'bells', '-', 'E5:12'],
+    ['G j', 'swell', 'bells', '-', 'F#5:12'],
+    ['D j', 'swell', 'drift', '-', 'C#5:6 A4:6'],
+    ['E s', 'swell', 'drift', '-', '-:12'],
+  ],
+};
+
+const SIGNAL_RUSH_PARTS = {
+  intro: [
+    ['F# n', 'rest', 'spark', 'ticks', '-:16'],
+    ['D j', 'rest', 'spark', 'ticks', '-:16'],
+    ['A M', 'bounce', 'spark', 'floor', '-:16'],
+    ['E s', 'bounce', 'spark', 'climb', '-:8 E5:2 F#5:2 G#5:2 B5:2'],
+  ],
+  race: [
+    ['F# n', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 F#5:2 A5:4 C#6:4'],
+    ['D j', 'bounce', 'spark', 'floor', 'B5:3 A5:3 F#5:2 A5:8'],
+    ['A M', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 E5:2 A5:4 B5:4'],
+    ['E s', 'bounce', 'spark', 'floor', 'G#5:3 B5:3 E5:2 B5:8'],
+    ['F# n', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 F#5:2 A5:4 C#6:4'],
+    ['D j', 'bounce', 'spark', 'floor', 'D6:3 C#6:3 A5:2 F#5:8'],
+    ['B n', 'bounce', 'spark', 'floor', 'F#5:2 A5:2 B5:2 D6:6 C#6:4'],
+    ['E s', 'bounce', 'spark', 'climb', 'B5:4 G#5:4 B5:4 E6:4'],
+  ],
+  flight: [
+    ['D j', 'bounce', 'stabs', 'floor', 'F#5:6 A5:6 C#6:4'],
+    ['E M', 'bounce', 'stabs', 'floor', 'B5:6 G#5:6 E5:4'],
+    ['F# n', 'bounce', 'stabs', 'floor', 'A5:6 C#6:6 E6:4'],
+    ['A M', 'bounce', 'stabs', 'climb', 'C#6:8 B5:4 A5:4'],
+  ],
+};
+
+/**
  * One note of a score.
  * @typedef {Object} NoteEvent
  * @property {'bass'|'arp'|'lead'|'drums'} channel - Channel that plays it.
@@ -162,6 +235,7 @@ const VAULT_PARTS = {
  * @property {number} rows - How long it lasts.
  * @property {number[]} [chord] - Semitones the arpeggio goes through.
  * @property {string} [drum] - Letter of the drum.
+ * @property {string} [voice] - Instrument that plays it, by the names of js/music/synth.js (the one named like the channel by default).
  */
 
 /**
@@ -198,26 +272,34 @@ function timeline(text) {
 /**
  * Turns one bar into the notes that start in each of its rows.
  * @param {string[]} bar - [chord, bass, arpeggio, drums, melody].
+ * @param {Object<string, string>} voices - Instrument of each channel that does not use its usual one.
  * @returns {NoteEvent[][]} One list per row.
  */
-function compileBar([chord, bass, arp, drums, lead]) {
-  const rows = Array.from({ length: BAR_ROWS }, () => []);
+function compileBar([chord, bass, arp, drums, lead], voices) {
+  // Four beats of four rows, or two of six.
+  const rows = Array.from({ length: ARPS[arp].length }, () => []);
   const [root, kind] = chord.split(' ');
   for (const { what, row, rows: length } of timeline(BASS[bass])) {
     // Low enough to be felt, high enough for the speakers of a laptop.
     rows[row].push({ channel: 'bass', pitch: pitchOf(`${root}${NOTE_NAMES.indexOf(root) >= 9 ? 1 : 2}`, Number(what)), rows: length });
   }
-  for (const match of ARPS[arp].matchAll(/x\.*/g)) {
-    rows[match.index].push({ channel: 'arp', pitch: pitchOf(`${root}4`), chord: CHORDS[kind], rows: match[0].length });
+  for (const match of ARPS[arp].matchAll(/([x\d])\.*/g)) {
+    const single = match[1] !== 'x';
+    const steps = CHORDS[kind];
+    const shift = single ? steps[match[1] % steps.length] + 12 * Math.floor(match[1] / steps.length) : 0;
+    rows[match.index].push({ channel: 'arp', pitch: pitchOf(`${root}4`, shift), chord: single ? undefined : steps, rows: match[0].length });
   }
   for (const { what, row, rows: length } of timeline(lead)) {
     rows[row].push({ channel: 'lead', pitch: pitchOf(what), rows: length });
   }
-  [...DRUMS[drums]].forEach((drum, row) => {
+  [...(DRUMS[drums] ?? '')].forEach((drum, row) => {
     if (drum !== '.') {
       rows[row].push({ channel: 'drums', drum, rows: 1 });
     }
   });
+  for (const note of rows.flat().filter(({ channel }) => voices[channel] !== undefined)) {
+    note.voice = voices[note.channel];
+  }
   return rows;
 }
 
@@ -227,14 +309,15 @@ function compileBar([chord, bass, arp, drums, lead]) {
  * @param {Object<string, string[][]>} parts - Bars of each part.
  * @param {string[]} order - Parts in the order they play.
  * @param {number} loopFrom - Position in that order the song goes back to when it ends.
+ * @param {Object<string, string>} [voices] - Instrument of each channel that does not use its usual one.
  * @returns {Song & {loopRow: number}} The song.
  */
-function compileSong(bpm, parts, order, loopFrom) {
-  const barsOf = (names) => names.flatMap((name) => parts[name]);
+function compileSong(bpm, parts, order, loopFrom, voices = {}) {
+  const rowsOf = (names) => names.flatMap((name) => parts[name]).flatMap((bar) => compileBar(bar, voices));
   return {
     bpm,
-    rows: barsOf(order).flatMap(compileBar),
-    loopRow: barsOf(order.slice(0, loopFrom)).length * BAR_ROWS,
+    rows: rowsOf(order),
+    loopRow: rowsOf(order.slice(0, loopFrom)).length,
   };
 }
 
@@ -244,4 +327,6 @@ export const SONGS = {
   countdown: compileSong(148, COUNTDOWN_PARTS, ['intro', 'theme', 'chase', 'theme', 'chase', 'chase'], 1),
   vault: compileSong(92, VAULT_PARTS, ['intro', 'whisper', 'hollow', 'whisper', 'hollow'], 1),
   vaultHunt: compileSong(132, VAULT_PARTS, ['intro', 'chase', 'alarm', 'chase', 'whisper', 'alarm'], 1),
+  signal: compileSong(88, SIGNAL_PARTS, ['intro', 'call', 'answer', 'horizon', 'call', 'answer', 'answer', 'horizon'], 1, { bass: 'round', arp: 'glass', lead: 'flute' }),
+  signalRush: compileSong(128, SIGNAL_RUSH_PARTS, ['intro', 'race', 'flight', 'race', 'flight', 'flight'], 1, { arp: 'glass', lead: 'hollow' }),
 };
