@@ -485,12 +485,16 @@ function openAccount() {
   });
 }
 
+/** False while the progress of the player could not be saved. */
+let isProgressSaved = true;
+
 /**
  * Shows who is playing in the top bar.
  * @param {boolean} [isSaved] - False when the progress could not be saved.
  * @returns {void}
  */
 function renderPlayer(isSaved = true) {
+  isProgressSaved = isSaved;
   const button = document.getElementById('player-button');
   const name = playerName() ?? t('account.logIn');
   button.textContent = isSaved ? name : `${name} ⚠`;
@@ -827,6 +831,7 @@ async function refreshTexts() {
     shownLevel = shownLevelOf(currentView);
   }
   applyStaticTexts();
+  renderPlayer(isProgressSaved);
   terminal.relabel();
   keypad.refresh();
   drawingView.relabel();
@@ -847,6 +852,16 @@ async function refreshTexts() {
   if (loadError !== null) {
     showLoadError(loadError);
   }
+}
+
+/**
+ * Changes to the other language and remembers it.
+ * @returns {void}
+ */
+function switchLanguage() {
+  setLanguage(getLanguage() === 'es' ? 'en' : 'es');
+  storeLanguage();
+  refreshTexts();
 }
 
 /**
@@ -1315,11 +1330,7 @@ fxButton.addEventListener('click', () => {
 
 const languageButton = document.getElementById('language-button');
 languageButton.addEventListener('mousedown', (event) => event.preventDefault());
-languageButton.addEventListener('click', () => {
-  setLanguage(getLanguage() === 'es' ? 'en' : 'es');
-  storeLanguage();
-  refreshTexts();
-});
+languageButton.addEventListener('click', switchLanguage);
 
 for (const button of document.querySelectorAll('.system-option')) {
   button.addEventListener('mousedown', (event) => event.preventDefault());
@@ -1332,6 +1343,7 @@ countVisit();
 // The progress of the player decides the first level, so the game waits for them.
 showLogin({
   isStart: true,
+  switchLanguage,
   onClose() {
     renderPlayer();
     boot();

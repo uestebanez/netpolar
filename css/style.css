@@ -1387,7 +1387,7 @@ html[data-system="windows"] .console-out:not(.note) {
   color: #04070a;
 }
 
-@media (max-width: 1450px) {
+@media (max-width: 1699px) {
   .prequel-part {
     display: none;
   }
@@ -1726,7 +1726,7 @@ html[lang="en"] .flag-uk {
 }
 
 /* Narrow windows: tighter tabs, so they still fit in one row next to the buttons. */
-@media (min-width: 801px) and (max-width: 1100px) {
+@media (min-width: 801px) and (max-width: 1599px) {
   .topbar {
     column-gap: 10px;
   }
@@ -2542,6 +2542,25 @@ html[lang="en"] .flag-uk {
 
 .login-start .dialog-title {
   font-size: 30px;
+}
+
+/* Language switch of the first window, which covers the one in the top bar. */
+.login-start .dialog {
+  position: relative;
+}
+
+.login-language {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* On phones it has no room next to the title. */
+@media (max-width: 480px) {
+  .login-language {
+    position: static;
+    margin: 0 0 14px;
+  }
 }
 
 .account-intro {

@@ -76,12 +76,19 @@ async function run(buttons, message, action) {
 }
 
 /**
+ * What the player had written in the login window.
+ * @typedef {{name: string, password: string, repeated: string, isCreating: boolean}} LoginDraft
+ */
+
+/**
  * Shows the window that lets the player in.
- * @param {{isStart: boolean, onClose: function(): void}} options - isStart: true when it opens before playing, over the picture of the
- *   story; onClose: called when it closes, with the player already in or as a guest.
+ * @param {{isStart: boolean, switchLanguage?: function(): void, draft?: LoginDraft, onClose: function(): void}} options - isStart: true when
+ *   it opens before playing, over the picture of the story; switchLanguage: changes the language of the game, offered here because the window
+ *   covers the top bar; draft: what was in the window before the language changed; onClose: called when it closes, with the player already in
+ *   or as a guest.
  * @returns {void}
  */
-export function showLogin({ isStart, onClose }) {
+export function showLogin({ isStart, switchLanguage, draft, onClose }) {
   const form = document.createElement('form');
   const name = createField(t('account.name'), {
     type: 'text',
@@ -89,7 +96,7 @@ export function showLogin({ isStart, onClose }) {
     autocomplete: 'username',
     minLength: 3,
     maxLength: NAME_LENGTH,
-    value: lastName(),
+    value: draft?.name ?? lastName(),
   });
   const password = createField(t('account.password'), {
     type: 'password',
@@ -102,12 +109,17 @@ export function showLogin({ isStart, onClose }) {
   const switchMode = createButton('', 'button');
   /** True while the window creates a player instead of letting one in. */
   let isCreating = false;
+  /** Set when the window closes only to open again in the other language. */
+  let nextDraft = null;
+  const language = createButton(t('language.switch'), 'button');
+  language.classList.add('login-language');
+  language.hidden = switchLanguage === undefined;
   const buttons = document.createElement('div');
   buttons.className = 'account-buttons';
   buttons.append(enter, switchMode);
   const message = createText('account-message', '');
   message.setAttribute('role', 'alert');
-  form.append(createText('account-intro', t('account.intro')), name.field, password.field, repeated.field, buttons, message, createText('hall-note', t('account.privacy')));
+  form.append(language, createText('account-intro', t('account.intro')), name.field, password.field, repeated.field, buttons, message, createText('hall-note', t('account.privacy')));
 
   const close = showDialog({
     kind: isStart ? 'login login-start' : 'login',
@@ -115,8 +127,15 @@ export function showLogin({ isStart, onClose }) {
     content: form,
     buttonLabel: t(isStart ? 'account.guest' : 'story.close'),
     isQuiet: true,
-    focus: name.input.value === '' ? name.input : password.input,
-    onClose,
+    focus: draft !== undefined ? language : name.input.value === '' ? name.input : password.input,
+    onClose() {
+      if (nextDraft === null) {
+        onClose();
+      } else {
+        switchLanguage();
+        showLogin({ isStart, switchLanguage, draft: nextDraft, onClose });
+      }
+    },
   });
 
   /**
@@ -134,7 +153,17 @@ export function showLogin({ isStart, onClose }) {
     repeated.input.value = '';
     message.textContent = '';
   }
-  setCreating(false);
+  setCreating(draft?.isCreating ?? false);
+  password.input.value = draft?.password ?? '';
+  repeated.input.value = draft?.repeated ?? '';
+  language.addEventListener('click', () => {
+    if (enter.disabled) {
+      // Waiting for the server: its answer needs this window.
+      return;
+    }
+    nextDraft = { name: name.input.value, password: password.input.value, repeated: repeated.input.value, isCreating };
+    close();
+  });
 
   /**
    * Lets the player in and closes the window.
