@@ -3,7 +3,7 @@
 Second campaign of `netlab` (https://netlab.estebanez.me), as a game of its own. In netlab the player repairs a network
 that is already drawn. Here the player starts almost blind, discovers the network and draws the map.
 
-Status (2026-12-29): scope agreed with Unai for levels 1 to 5. Levels 1 and 2 can be played, with two challenges each, in Spanish and English. Each section says what is agreed,
+Status (2026-12-29): scope agreed with Unai for seven levels. Levels 1 to 3 can be played, with two challenges each, in Spanish and English. Each section says what is agreed,
 what is a draft and what is open.
 
 ## Decisions
@@ -51,12 +51,14 @@ How the sketch does it:
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
-- A level with `timeLimit` (seconds) counts down. The challenges of levels 1 and 2 have 180, and the last one of level 2, which is longer, 240.
+- A level with `timeLimit` (seconds) counts down. The challenges have 180, and the last ones of levels 2 and 3, which are longer, 240.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).
 - Every level has music of its own (decided by Unai on 2026-12-28): a calm song and another one for the countdown, which speeds up in the last
   30 seconds. They are scores in `js/music/songs.js`, and `songs` in `levels/index.json` says which ones each level uses: `explore` and
-  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension. A new level needs its pair.
+  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension, and `signal` and `signalRush` in level 3, in a major
+  key and with other instruments. A new level needs its pair, and it must not sound like the others (Unai, 2026-12-29: they were too much
+  alike): change key, speed, metre and instruments, not only the melody.
 
 ## Players and shared times
 
@@ -104,10 +106,18 @@ The game is in Spanish and in English. Spanish is the reference, and a text with
 |---|---|---|---|---|
 | 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
 | 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `nmap -sV`, `curl` | Two challenges made |
-| 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Compares the own address with the one an outside server sees | none | Topic agreed |
-| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Agreed, with its three challenges |
-| 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and reads the archive from the own terminal | `ssh -L` | Topic agreed |
-| 6. Breaking in | Open | Open | Open | Idea, to be thought over |
+| 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Finds the way out of the base and gets into a directory that only serves the addresses on its list | `curl ifconfig.me` | Two challenges made |
+| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Challenges agreed, story to be adapted |
+| 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and gives the ship its order from the own terminal | `ssh -L` | Topic agreed, story to be adapted |
+| 6. What is wrong with it? | To tell which program a machine runs and look for its known faults | Finds a system of the troops with a vulnerable program | Open | Topic agreed |
+| 7. Breaking in | To exploit a fault with a console like Metasploit's | Enters that system and misleads the troops until the ship arrives | Open | Topic agreed |
+
+The campaign ends in level 7 (decided by Unai on 2026-12-29). The aim is that the player gets the whole picture: how networks are discovered,
+how machines, ports and programs are found, and how they are attacked. What they learn must be of use outside the game.
+
+- Every challenge ends with a sentence or two about the defence: how what the player has just done could have been avoided.
+- A game of its own about Metasploit is an idea for later, to be decided once level 7 is made. Weak and stolen passwords, which this campaign
+  leaves out, would fit there. So the console of level 7 should be a separate piece of code.
 
 NAT comes after levels 1 and 2 on purpose: first the player explores when everything can be seen, and then finds out why
 sometimes it cannot. The player discovers NAT but never configures it.
@@ -139,7 +149,7 @@ answers but shows no open port: `nmap` only looks at the 1000 most usual ones. `
 `unknown`. `nmap -sV` asks the program behind the port (decided by Unai): it is a web server, so `curl` can talk to it. There is a REST API there: `curl` asks for the state of the generator and `curl -X POST` with `/start` switches it on. Lesson: an unusual port hides nothing.
 
 Switching it on opens a window with a photorealistic picture of the reactor that lights up, and three messages in green terminal letters over it
-(`js/ui/reactor.js`; the scene is in `art/reactor/`).
+(`js/ui/scene.js`; the scene is in `art/reactor/`).
 
 - `nmap` takes what the real one takes, without limits of the game (decided by Unai: it must be realistic). So `nmap -p-` on a whole network finds
   the generator with a single command. The challenge accepts it, but `nmap` takes as long as it says, with the clock running (decided by Unai):
@@ -151,11 +161,34 @@ Switching it on opens a window with a photorealistic picture of the reactor that
 
 ### Level 3
 
-Example discussed: an outside server only serves authorised addresses. The player authorises the address shown by `ip addr`
-and is still refused. A page of that server, read with `curl`, says which address it sees: the router's. With that one
-authorised, it works.
+Agreed with Unai on 2026-12-29. A router joins the domes, through a fibre link, to other installations of the planet: mines of other companies and
+science stations. Each one numbered its own network with private addresses, which may be the same as ours, so each one goes out to the fibre with
+the address of its router. That is why there is NAT.
+
+Challenge 1, "La salida". The power is back, and machines that were off have started up. `nmap -sn` on the networks already known finds a new one,
+10.90.5.254: the router of the fibre, which did not show up in level 1 because it was off. Its page gives the address of a directory of
+installations. Lesson: a network changes, so it is explored again.
+
+Challenge 2, "El directorio". The directory, 198.51.100.150, answers `403 Forbidden` to the addresses that are not on its list, and lets anybody add
+one with `curl -X POST`. The player adds the one of `ip addr` and is still refused. `curl ifconfig.me` tells the one they see from outside,
+203.0.113.70, the router's. With that one on the list, the directory opens.
+
+- `ifconfig.me` is a real service with its real name (decided by Unai: the player must be able to use it outside the game).
+- The clue for the next levels is in the directory: there is a cargo port, which may have ships.
+- When the directory lets the base in, a window shows the planet from outside, with the base very small and the fibre lighting up from it to the
+  other installations (idea of Unai; `js/ui/scene.js`, scene in `art/fibre/`).
+- The drawing never tells the outer address of the router before `ifconfig.me` does. Until then the segment of the fibre is not drawn (`knownWith`).
+- `finale` names the picture of a level. `staysHidden` lists the machines that solving a challenge does not show, because the next one is about them.
+
+Chosen without asking, for Unai to review: the router was off, has a page and is 10.90.5.254; the names in the directory; that the
+directory and `ifconfig.me` are in the same network, 198.51.100.128/26, one router away.
+
+Accepted simplification: a real directory would refuse a private address such as 10.90.1.10 instead of adding it.
 
 ### Level 4
+
+Its story was written before the polar base. Draft (2026-12-29): the player looks for the network of the cargo port of the directory and confirms
+that there is a ship left. The router with NAT is now the one of the fibre, already on the map, and the known server is the directory.
 
 ![Network of level 4](img/level-4-network.svg)
 
@@ -179,6 +212,9 @@ connect from the inside, which the player always does. It can be one sentence at
 
 ### Level 5
 
+Draft (2026-12-29): the private network is the one the ship is controlled from, and the level ends with the order to come, given with
+`curl -X POST`, instead of reading the archive.
+
 ![Network of level 5](img/level-5-network.svg)
 
 It is the map of level 4 plus one private network. The machine in the middle ("Mantenimiento") has a connection in both.
@@ -200,16 +236,15 @@ archive's web page from the own terminal. The tunnel needs an account on the mac
 - `10.80.0.0/24` is provisional; netlab already uses 10.50.x.x and 10.60.x.x for something else.
 - Rejected: finding in one machine the password that opens the next one. It looks like a puzzle, not like a real network.
 
-### Level 6 (open)
+### Levels 6 and 7
 
-Unai wants the player to really break in, with something that is not too powerful. Ideas on the table, none decided:
+Unai wants the player to identify machines, ports and programs, look for their faults and exploit one. They are two levels because each one has a
+single new idea. In the story the ship is already on its way, and the attack misleads the troops to gain time.
 
-- A console like Metasploit's, a program that gathers ready-made attacks against known faults, reduced to a few commands and
-  with an invented program and fault.
-- NAT as the obstacle: the attacked machine cannot connect back to the player, so the player has to connect to it.
-- It would be the most expensive level: a second console has to be simulated.
-
-Levels 1 to 5 work as a campaign without it.
+- The console is like Metasploit's, a program that gathers ready-made attacks against known faults, reduced to a few commands that work as the real
+  ones. The vulnerable program and its fault are invented.
+- NAT comes back as the obstacle: in many attacks the attacked machine connects back to the player, and the address of `ip addr` does not work.
+- They will be the most expensive levels: a second console has to be simulated.
 
 ## Story
 
@@ -230,6 +265,7 @@ What Unai has set:
 - Inside there is no power, only green emergency lights and a terminal that runs on the emergency reserve. The game starts
   there: something must be done before they are found.
 - The texts are told by the protagonist and have no signature.
+- The aim of the campaign (2026-12-29) is to find a ship that still works and order it to come for them. It takes all the levels, not a single one.
 
 ### Mission start (draft in Spanish, wording not approved)
 
@@ -273,7 +309,7 @@ netlab's packets only carry addresses. Needed, by level:
 |---|---|
 | 1 | Done: `nmap -sn` and machines that appear out of nothing. |
 | 2 | Done: services with ports on each machine; `nmap` for ports and for the programs behind them; `curl`, also with `-X POST`. |
-| 3 | NAT: the router changes the source address and remembers each connection to return the replies. |
+| 3 | Done: NAT (the router changes the source address and remembers each connection to return the replies); web services with a list of addresses. |
 | 4 | `whois`; a router that refuses `ssh`; machines that do not answer `ping`; `nmap -Pn`. |
 | 5 | Accounts in `ssh`; tunnels with `-L`. |
 
@@ -302,10 +338,9 @@ A short card, the first time each tool appears, says how to get it on a real com
 
 ## Open points
 
-1. The challenges of levels 3 and 5, and whether levels 1 and 2 need a third one.
+1. The challenges of levels 5, 6 and 7, and whether levels 1 and 2 need a third one.
    What the covered lines of the logbook say.
-2. How the story fits each level. Levels 4 and 5 were designed before the polar base existed: they assume a router and two
+2. The details of the story of levels 4 to 7. Levels 4 and 5 were designed before the polar base existed: they assume a router and two
    blocks that belong to the corporation and an account given by it. That has to be reconciled with a base of unknown owner.
-3. Level 6.
-4. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
-5. How long each countdown lasts, and which challenges have one.
+3. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
+4. How long each countdown lasts, and which challenges have one.
