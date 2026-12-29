@@ -64,6 +64,11 @@
         "example": "nmap -sV -p 8000 192.168.5.20",
         "text": "<b>Which program is it?</b> Asks the program listening on the port which one it is and its version. Useful when the service shows up as <b>unknown</b>.",
         "output": "PORT     STATE SERVICE VERSION\n8000/tcp open  http    nginx 1.18.0"
+      },
+      {
+        "from": "3-1-the-way-out",
+        "example": "nmap -sn 192.168.5.0/24",
+        "text": "<b>Again.</b> It only shows what is on at that moment. Repeat it from time to time: a network changes."
       }
     ]
   },
@@ -97,6 +102,18 @@
         "from": "2-2-the-generator",
         "example": "curl -X POST http://192.168.5.20:8000/action",
         "text": "<b>Give an order.</b> <code>-X POST</code> gives an order instead of asking. What comes after the slash is the order: an API usually tells you which ones it accepts."
+      },
+      {
+        "from": "3-2-the-directory",
+        "example": "curl ifconfig.me",
+        "text": "<b>Which address do I go out with?</b> <b>ifconfig.me</b> is a public website that answers with the address it sees. If it is not the one from <code>ip addr</code>, a router has put its own in its place: that is <b>NAT</b>. On your computer, <code>curl -4 ifconfig.me</code> asks for the kind of address this game uses.",
+        "output": "203.0.113.9"
+      },
+      {
+        "from": "3-2-the-directory",
+        "example": "curl http://192.168.5.20",
+        "text": "<b>403 Forbidden.</b> The website understood you, but you are not allowed. It may only answer the addresses on a list.",
+        "output": "403 Forbidden"
       }
     ]
   }

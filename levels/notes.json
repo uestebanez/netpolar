@@ -64,6 +64,11 @@
         "example": "nmap -sV -p 8000 192.168.5.20",
         "text": "<b>¿Qué programa es?</b> Pregunta al programa que atiende en el puerto cuál es y qué versión. Útil cuando el servicio sale como <b>unknown</b>.",
         "output": "PORT     STATE SERVICE VERSION\n8000/tcp open  http    nginx 1.18.0"
+      },
+      {
+        "from": "3-1-the-way-out",
+        "example": "nmap -sn 192.168.5.0/24",
+        "text": "<b>Otra vez.</b> Solo sale lo que está encendido en ese momento. Repítelo de vez en cuando: una red cambia."
       }
     ]
   },
@@ -97,6 +102,18 @@
         "from": "2-2-the-generator",
         "example": "curl -X POST http://192.168.5.20:8000/accion",
         "text": "<b>Dar una orden.</b> <code>-X POST</code> manda en vez de preguntar. Lo que va tras la barra es la orden: una API suele decir cuáles acepta."
+      },
+      {
+        "from": "3-2-the-directory",
+        "example": "curl ifconfig.me",
+        "text": "<b>¿Con qué dirección salgo?</b> <b>ifconfig.me</b> es una web pública que contesta con la dirección que ve. Si no es la de <code>ip addr</code>, un router ha puesto la suya en su lugar: eso es <b>NAT</b>. En tu ordenador, <code>curl -4 ifconfig.me</code> pide la dirección del tipo que usa este juego.",
+        "output": "203.0.113.9"
+      },
+      {
+        "from": "3-2-the-directory",
+        "example": "curl http://192.168.5.20",
+        "text": "<b>403 Forbidden.</b> La web te ha entendido, pero no tienes permiso. Puede que solo atienda a las direcciones de una lista.",
+        "output": "403 Forbidden"
       }
     ]
   }

@@ -1,0 +1,19 @@
+{
+  "title": "The way out",
+  "intro": [
+    {
+      "title": "The power is back",
+      "body": "<p>Machines that were off when we explored the base have started up with it. The map you have is no longer complete.</p><p>The domes communicate with the rest of the planet through a <b>fibre</b> cable. The router that joins us to it has to be somewhere.</p>"
+    },
+    {
+      "title": "A network changes",
+      "body": "<p><code>nmap -sn</code> tells you who answers at that moment. A machine that was off did not show up, even though it was already there.</p><p>That is why you explore again: repeat <code>nmap -sn 192.168.5.0/24</code> with each network you already know and look for a new address.</p>"
+    }
+  ],
+  "goalText": [
+    "Find the machine that has been switched on.",
+    "Find out what it offers and read its page."
+  ],
+  "hint": "The networks of the base are on the drawing. Explore each one with nmap -sn and compare the result with the machines you already had. When the new one appears, look at its ports with nmap and read it with curl.",
+  "outro": "<p>We have found the way out: a router that joins the domes to the rest of the planet. And it gives us an address, that of a directory of installations.</p><p>What you learnt about a network may not be true the next day. Whoever looks after a network explores it often too: that way they soon see a machine that should not be there.</p>"
+}

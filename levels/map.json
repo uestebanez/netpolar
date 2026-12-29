@@ -54,6 +54,32 @@
         268
       ],
       "labelSide": "top"
+    },
+    {
+      "id": "fibre",
+      "label": "203.0.113.64/27",
+      "from": [
+        860,
+        400
+      ],
+      "to": [
+        1000,
+        400
+      ],
+      "knownWith": "ifconfig.me"
+    },
+    {
+      "id": "services",
+      "label": "198.51.100.128/26",
+      "from": [
+        775,
+        190
+      ],
+      "to": [
+        1030,
+        190
+      ],
+      "labelSide": "top"
     }
   ],
   "hosts": [
@@ -217,6 +243,7 @@
         }
       ],
       "routes": [
+        "default via 10.90.5.254",
         "10.90.1.0/24 via 10.90.2.1",
         "10.90.7.0/24 via 10.90.5.9"
       ]
@@ -337,6 +364,108 @@
       "kind": "kind.phone",
       "emblem": "phone",
       "disguised": true
+    },
+    {
+      "name": "10.90.5.254",
+      "pos": [
+        860,
+        268
+      ],
+      "forward": true,
+      "ssh": false,
+      "disguised": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.5.254/24",
+          "segment": "middle"
+        },
+        {
+          "name": "eth1",
+          "address": "203.0.113.70/27",
+          "segment": "fibre",
+          "nat": true
+        }
+      ],
+      "routes": [
+        "default via 203.0.113.65",
+        "10.90.1.0/24 via 10.90.5.1",
+        "10.90.2.0/24 via 10.90.5.1",
+        "10.90.7.0/24 via 10.90.5.9"
+      ]
+    },
+    {
+      "name": "203.0.113.65",
+      "pos": [
+        1000,
+        268
+      ],
+      "forward": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.65/27",
+          "segment": "fibre"
+        },
+        {
+          "name": "eth1",
+          "address": "198.51.100.129/26",
+          "segment": "services"
+        }
+      ],
+      "routes": []
+    },
+    {
+      "name": "198.51.100.150",
+      "pos": [
+        905,
+        120
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "disguised": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "198.51.100.150/26",
+          "segment": "services"
+        }
+      ],
+      "routes": [
+        "default via 198.51.100.129"
+      ],
+      "kind": "kind.directory",
+      "emblem": "list",
+      "nameSide": "top"
+    },
+    {
+      "name": "ifconfig.me",
+      "pos": [
+        1005,
+        120
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "198.51.100.140/26",
+          "segment": "services"
+        }
+      ],
+      "routes": [
+        "default via 198.51.100.129"
+      ],
+      "kind": "kind.mirror",
+      "emblem": "eye",
+      "nameSide": "top"
     }
+  ],
+  "size": [
+    1112,
+    425
   ]
 }

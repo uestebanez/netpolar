@@ -43,7 +43,20 @@
       "id": "3",
       "tab": "Nivel 3",
       "title": "Nivel 3: ¿Con qué dirección salgo?",
-      "levels": []
+      "songs": {
+        "calm": "signal",
+        "hurry": "signalRush"
+      },
+      "levels": [
+        {
+          "id": "3-1-the-way-out",
+          "title": "La salida"
+        },
+        {
+          "id": "3-2-the-directory",
+          "title": "El directorio"
+        }
+      ]
     },
     {
       "id": "4",

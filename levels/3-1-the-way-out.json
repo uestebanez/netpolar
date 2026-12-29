@@ -1,0 +1,707 @@
+{
+  "id": "3-1-the-way-out",
+  "title": "La salida",
+  "console": "bunker",
+  "timeLimit": 180,
+  "size": [
+    1112,
+    425
+  ],
+  "segments": [
+    {
+      "id": "near",
+      "label": "10.90.1.0/24",
+      "from": [
+        25,
+        45
+      ],
+      "to": [
+        268,
+        45
+      ],
+      "labelSide": "top"
+    },
+    {
+      "id": "far",
+      "label": "10.90.2.0/24",
+      "from": [
+        492,
+        45
+      ],
+      "to": [
+        735,
+        45
+      ],
+      "labelSide": "top"
+    },
+    {
+      "id": "middle",
+      "label": "10.90.5.0/24",
+      "from": [
+        492,
+        268
+      ],
+      "to": [
+        735,
+        268
+      ],
+      "labelSide": "top"
+    },
+    {
+      "id": "last",
+      "label": "10.90.7.0/24",
+      "from": [
+        95,
+        268
+      ],
+      "to": [
+        268,
+        268
+      ],
+      "labelSide": "top"
+    },
+    {
+      "id": "fibre",
+      "label": "203.0.113.64/27",
+      "from": [
+        860,
+        400
+      ],
+      "to": [
+        1000,
+        400
+      ],
+      "knownWith": "ifconfig.me"
+    },
+    {
+      "id": "services",
+      "label": "198.51.100.128/26",
+      "from": [
+        775,
+        190
+      ],
+      "to": [
+        1030,
+        190
+      ],
+      "labelSide": "top"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "bunker",
+      "pos": [
+        62,
+        115
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "terminal",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.1.10/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "default via 10.90.1.1",
+        "10.90.2.0/24 via 10.90.1.1"
+      ]
+    },
+    {
+      "name": "10.90.1.1",
+      "pos": [
+        380,
+        45
+      ],
+      "forward": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.1.1/24",
+          "segment": "near"
+        },
+        {
+          "name": "eth1",
+          "address": "10.90.2.1/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via 10.90.2.203"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.1.34",
+      "pos": [
+        160,
+        115
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.1.34/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "default via 10.90.1.1"
+      ],
+      "kind": "kind.printer",
+      "emblem": "printer",
+      "services": [
+        {
+          "port": 631,
+          "program": {
+            "service": "ipp",
+            "version": "CUPS 2.2"
+          }
+        },
+        {
+          "port": 9100,
+          "program": {
+            "service": "jetdirect?",
+            "version": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.1.121",
+      "pos": [
+        250,
+        115
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.1.121/24",
+          "segment": "near"
+        }
+      ],
+      "routes": [
+        "default via 10.90.1.1"
+      ],
+      "kind": "kind.database",
+      "emblem": "can",
+      "services": [
+        {
+          "port": 5432,
+          "program": {
+            "service": "postgresql",
+            "version": "PostgreSQL DB 9.6.0 or later"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.2.17",
+      "pos": [
+        506,
+        115
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.2.17/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via 10.90.2.1"
+      ],
+      "kind": "kind.files",
+      "emblem": "folder",
+      "services": [
+        {
+          "port": 139,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
+        },
+        {
+          "port": 445,
+          "program": {
+            "service": "netbios-ssn",
+            "version": "Samba smbd 4.6.2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.2.88",
+      "pos": [
+        590,
+        115
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.2.88/24",
+          "segment": "far"
+        }
+      ],
+      "routes": [
+        "default via 10.90.2.1"
+      ],
+      "kind": "kind.generator",
+      "emblem": "atom",
+      "services": [
+        {
+          "port": 41730,
+          "program": {
+            "service": "http",
+            "version": "lighttpd 1.4.53"
+          },
+          "state": "on",
+          "http": {
+            "pages": {
+              "/": {
+                "off": {
+                  "device": "nuclear generator",
+                  "status": "off",
+                  "power": 0,
+                  "actions": [
+                    "POST /start",
+                    "POST /stop"
+                  ]
+                },
+                "on": {
+                  "device": "nuclear generator",
+                  "status": "on",
+                  "power": 100,
+                  "actions": [
+                    "POST /start",
+                    "POST /stop"
+                  ]
+                }
+              }
+            },
+            "actions": {
+              "POST /start": {
+                "state": "on"
+              },
+              "POST /stop": {
+                "state": "off"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.2.203",
+      "pos": [
+        678,
+        146
+      ],
+      "forward": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.2.203/24",
+          "segment": "far"
+        },
+        {
+          "name": "eth1",
+          "address": "10.90.5.1/24",
+          "segment": "middle"
+        }
+      ],
+      "routes": [
+        "default via 10.90.5.254",
+        "10.90.1.0/24 via 10.90.2.1",
+        "10.90.7.0/24 via 10.90.5.9"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.5.9",
+      "pos": [
+        380,
+        268
+      ],
+      "forward": true,
+      "ssh": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.5.9/24",
+          "segment": "middle"
+        },
+        {
+          "name": "eth1",
+          "address": "10.90.7.1/24",
+          "segment": "last"
+        }
+      ],
+      "routes": [
+        "default via 10.90.5.1"
+      ],
+      "services": [
+        {
+          "port": 53,
+          "program": {
+            "service": "domain",
+            "version": "dnsmasq 2.80"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.5.60",
+      "pos": [
+        510,
+        323
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.5.60/24",
+          "segment": "middle"
+        }
+      ],
+      "routes": [
+        "default via 10.90.5.1"
+      ],
+      "kind": "kind.mail",
+      "emblem": "mail",
+      "services": [
+        {
+          "port": 25,
+          "program": {
+            "service": "smtp",
+            "version": "Postfix smtpd"
+          }
+        },
+        {
+          "port": 143,
+          "program": {
+            "service": "imap",
+            "version": "Dovecot imapd"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.5.142",
+      "pos": [
+        605,
+        323
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.5.142/24",
+          "segment": "middle"
+        }
+      ],
+      "routes": [
+        "default via 10.90.5.1"
+      ],
+      "kind": "kind.desktop",
+      "emblem": "screen",
+      "services": [
+        {
+          "port": 3389,
+          "program": {
+            "service": "ms-wbt-server",
+            "version": "xrdp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.7.20",
+      "pos": [
+        240,
+        323
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.7.20/24",
+          "segment": "last"
+        }
+      ],
+      "routes": [
+        "default via 10.90.7.1"
+      ],
+      "kind": "kind.log",
+      "emblem": "page",
+      "services": [
+        {
+          "port": 80,
+          "program": {
+            "service": "http",
+            "version": "nginx 1.14.2"
+          },
+          "http": {
+            "pages": {
+              "/": "page.logbook"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.7.77",
+      "pos": [
+        135,
+        323
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.7.77/24",
+          "segment": "last"
+        }
+      ],
+      "routes": [
+        "default via 10.90.7.1"
+      ],
+      "kind": "kind.phone",
+      "emblem": "phone",
+      "services": [
+        {
+          "port": 5060,
+          "program": {
+            "service": "sip",
+            "version": "Asterisk PBX 16.2.1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10.90.5.254",
+      "pos": [
+        860,
+        268
+      ],
+      "forward": true,
+      "ssh": false,
+      "hidden": true,
+      "disguised": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "10.90.5.254/24",
+          "segment": "middle"
+        },
+        {
+          "name": "eth1",
+          "address": "203.0.113.70/27",
+          "segment": "fibre",
+          "nat": true
+        }
+      ],
+      "routes": [
+        "default via 203.0.113.65",
+        "10.90.1.0/24 via 10.90.5.1",
+        "10.90.2.0/24 via 10.90.5.1",
+        "10.90.7.0/24 via 10.90.5.9"
+      ],
+      "services": [
+        {
+          "port": 80,
+          "program": {
+            "service": "http",
+            "version": "lighttpd 1.4.53"
+          },
+          "http": {
+            "pages": {
+              "/": "page.fibre"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "203.0.113.65",
+      "pos": [
+        1000,
+        268
+      ],
+      "forward": true,
+      "ssh": false,
+      "hidden": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.65/27",
+          "segment": "fibre"
+        },
+        {
+          "name": "eth1",
+          "address": "198.51.100.129/26",
+          "segment": "services"
+        }
+      ],
+      "routes": []
+    },
+    {
+      "name": "198.51.100.150",
+      "pos": [
+        905,
+        120
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "hidden": true,
+      "disguised": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "198.51.100.150/26",
+          "segment": "services"
+        }
+      ],
+      "routes": [
+        "default via 198.51.100.129"
+      ],
+      "kind": "kind.directory",
+      "emblem": "list",
+      "services": [
+        {
+          "port": 80,
+          "program": {
+            "service": "http",
+            "version": "nginx 1.14.2"
+          },
+          "http": {
+            "pages": {
+              "/": "page.directory"
+            },
+            "members": {
+              "path": "/allow/",
+              "list": [],
+              "denied": "page.directoryDenied",
+              "added": "page.directoryAdded"
+            }
+          }
+        }
+      ],
+      "nameSide": "top"
+    },
+    {
+      "name": "ifconfig.me",
+      "pos": [
+        1005,
+        120
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "hidden": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "198.51.100.140/26",
+          "segment": "services"
+        }
+      ],
+      "routes": [
+        "default via 198.51.100.129"
+      ],
+      "kind": "kind.mirror",
+      "emblem": "eye",
+      "services": [
+        {
+          "port": 80,
+          "program": {
+            "service": "http",
+            "version": ""
+          },
+          "http": {
+            "pages": {},
+            "echo": true
+          }
+        }
+      ],
+      "nameSide": "top"
+    }
+  ],
+  "intro": [
+    {
+      "title": "Ha vuelto la energía",
+      "body": "<p>Con ella han arrancado máquinas que estaban apagadas cuando exploramos la base. El mapa que tienes ya no está completo.</p><p>Los domos se comunican con el resto del planeta por un cable de <b>fibra</b>. En algún sitio tiene que estar el router que nos une a él.</p>"
+    },
+    {
+      "title": "Una red cambia",
+      "body": "<p><code>nmap -sn</code> dice quién contesta en ese momento. Una máquina que entonces estaba apagada no salió, aunque ya estuviera ahí.</p><p>Por eso se vuelve a explorar: repite <code>nmap -sn 192.168.5.0/24</code> con cada red que ya conoces y busca una dirección nueva.</p>"
+    }
+  ],
+  "goals": [
+    {
+      "type": "hostsFound",
+      "hosts": [
+        "10.90.5.254"
+      ]
+    },
+    {
+      "type": "commandRun",
+      "command": "curl",
+      "dst": "10.90.5.254",
+      "request": "GET /",
+      "ok": true
+    }
+  ],
+  "goalText": [
+    "Encuentra la máquina que se ha encendido.",
+    "Averigua qué ofrece y lee su página."
+  ],
+  "staysHidden": [
+    "203.0.113.65",
+    "198.51.100.150",
+    "ifconfig.me"
+  ],
+  "hint": "Las redes de la base están en el dibujo. Explora cada una con nmap -sn y compara lo que sale con las máquinas que ya tenías. Cuando aparezca la nueva, mira sus puertos con nmap y léela con curl.",
+  "outro": "<p>Hemos encontrado la salida: un router que une los domos con el resto del planeta. Y nos da una dirección, la de un directorio de instalaciones.</p><p>Lo que averiguaste de una red puede no valer al día siguiente. Quien cuida una red también la explora a menudo: así ve enseguida si ha aparecido una máquina que no debería estar.</p>",
+  "optimal": 0
+}

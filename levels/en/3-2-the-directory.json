@@ -1,0 +1,24 @@
+{
+  "title": "The directory",
+  "intro": [
+    {
+      "title": "Who else is on this planet?",
+      "body": "<p>The page of the fibre router mentioned a directory of installations, at <b>198.51.100.150</b>. If we want to get out of here, we need to know who else is out there.</p>"
+    },
+    {
+      "title": "A website that does not serve everyone",
+      "body": "<p>A website can have a list of addresses and only answer the ones on it. It answers the others with <b>403 Forbidden</b>: I understood you, but you are not allowed.</p><p>The directory lets each installation add its own. Read it with <code>curl</code> and it will tell you how.</p>"
+    },
+    {
+      "title": "Asking someone outside",
+      "body": "<p><code>ip addr</code> tells you which address your machine has. To know which one the others see, you have to ask someone outside.</p><p><code>curl ifconfig.me</code> asks a public website that answers with the address your request comes from. It really exists: try it on your own computer too.</p>"
+    }
+  ],
+  "goalText": [
+    "Ask for the directory, at 198.51.100.150, and see what it answers.",
+    "If you add your address and it still refuses you, find out why.",
+    "Add the right address and get into the directory."
+  ],
+  "hint": "The directory tells you how to add an address: curl -X POST http://198.51.100.150/allow/ followed by the address. The one from ip addr does not work, because it is not the one the directory receives. Ask which one they see from outside with curl ifconfig.me and add that one.",
+  "outro": "<p>The directory does not see the address of your terminal. The fibre router replaces the address of everything that goes out with its own, and writes down each change so that it knows who to give the answer back to. This is called <b>NAT</b>, and the router in your home does the same.</p><p>That is why allowing the address of a router allows everyone who goes out through it. And a list that anyone can join protects nothing.</p><p>There is a cargo port in the directory. If there is a ship left on this planet, it may be there.</p>"
+}
