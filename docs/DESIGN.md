@@ -3,7 +3,7 @@
 Second campaign of `netlab` (https://netlab.estebanez.me), as a game of its own. In netlab the player repairs a network
 that is already drawn. Here the player starts almost blind, discovers the network and draws the map.
 
-Status (2026-12-28): scope agreed with Unai for levels 1 to 5. Levels 1 and 2 can be played, with two challenges each. Each section says what is agreed,
+Status (2026-12-29): scope agreed with Unai for levels 1 to 5. Levels 1 and 2 can be played, with two challenges each, in Spanish and English. Each section says what is agreed,
 what is a draft and what is open.
 
 ## Decisions
@@ -82,6 +82,21 @@ The server runs at `https://netpolar.netpolar.workers.dev`, in the Cloudflare ac
 the EU, which cannot be changed later. A change in `server/worker.js` is published with `npx wrangler deploy`, apart from the game.
 
 The limit of attempts per player name (30 per minute) is approximate: Cloudflare takes some seconds to count, so a burst gets through.
+
+## Languages
+
+The game is in Spanish and in English. Spanish is the reference, and a text with no translation is shown in Spanish.
+
+- **Where the English is**: the texts of the interface, in `js/i18n.js`; those of each file of `levels/`, in `levels/en/` with the same name.
+  A new challenge needs its English file and its title in `levels/en/index.json`. An English list (cards, goals, paragraphs) must have as many
+  items as the Spanish one, or it is ignored.
+- **The notebook is different**: `levels/en/notes.json` replaces the whole Spanish file, so a change in one must be made in both.
+- **Pages read with `curl`** are part of the network, which is not translated. So the level only names the page (`page.logbook`) and its text is in
+  `js/i18n.js`, like the names of the machines (`kind.printer`). It changes with the language in the middle of a challenge.
+- **What the commands print** is always in English, like the real ones.
+- **The button** is in the top bar and also in the login window, which covers the bar.
+- **Wording** (agreed with Unai on 2026-12-29): that of netlab, with short and plain sentences. Libreta is Notebook, bitácora is logbook, and domo,
+  búnker and lanzadera are dome, bunker and shuttle.
 
 ## Levels
 
@@ -294,4 +309,3 @@ A short card, the first time each tool appears, says how to get it on a real com
 3. Level 6.
 4. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
 5. How long each countdown lasts, and which challenges have one.
-6. English texts: the language button is hidden until the Spanish ones are approved.
