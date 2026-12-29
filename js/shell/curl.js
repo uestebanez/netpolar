@@ -55,12 +55,12 @@ function parseUrl(url) {
 }
 
 /**
- * Writes the body of an answer: a page as it is, the data of an API as JSON.
- * @param {string|Object} body - Body as written in the level.
+ * Writes the body of an answer: a page in the current language, the data of an API as JSON.
+ * @param {string|Object} body - Body as written in the level: a page is a key of i18n, or a text that is the same in every language.
  * @returns {string} Text for the terminal.
  */
 function writeBody(body) {
-  return typeof body === 'string' ? body : JSON.stringify(body, null, 2);
+  return typeof body === 'string' ? t(body) : JSON.stringify(body, null, 2);
 }
 
 /**

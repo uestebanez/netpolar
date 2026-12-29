@@ -103,7 +103,7 @@ const MAX_TRACE_STEPS = 80;
  * @property {{service: string, version: string}} [program] - What `nmap -sV` tells about the program that listens there.
  * @property {string} [state] - State it is in, for a service that can change ("off").
  * @property {{pages: Object<string, (string|Object)>, actions?: Object<string, {state: string, event?: string}>}} [http] - Set when it speaks http.
- *   `pages`: what each path answers, a text or, for a service with states, the answer in each one (an object is written as JSON).
+ *   `pages`: what each path answers, a text (a key of i18n, or the text itself when it is not translated) or, for a service with states, the answer in each one (an object is written as JSON).
  *   `actions`: orders it takes, by method and path ("POST /start"), with the state they leave and what they set off in the game.
  */
 
