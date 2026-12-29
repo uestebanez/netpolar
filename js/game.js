@@ -382,12 +382,14 @@ export function createGame(options = {}) {
   }
 
   /**
-   * Shows the whole network, as nothing is left to hide once the level is solved, and what the level lets the player know about each machine.
+   * Shows the network once the level is solved, except what a later one is about, and what the level lets the player know about each machine.
    * @returns {void}
    */
   function revealAll() {
     for (const { name } of level.hosts) {
-      discovered.add(name);
+      if (!level.staysHidden?.includes(name)) {
+        discovered.add(name);
+      }
     }
     for (const name of level.reveals ?? level.hosts.map((host) => host.name)) {
       exposed.add(name);

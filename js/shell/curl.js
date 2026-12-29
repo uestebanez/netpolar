@@ -3,7 +3,7 @@
  * @module shell/curl
  */
 
-import { formatIp } from '../engine/ip.js';
+import { formatIp, parseIp } from '../engine/ip.js';
 import { findHostByIp, ping } from '../engine/network.js';
 import { t } from '../i18n.js';
 import { LOCAL_ERRORS, resolveHost, result } from './common.js';
@@ -29,7 +29,7 @@ function parseArgs(args) {
       method = args[i];
     } else if (/^-X./.test(arg)) {
       method = arg.slice(2);
-    } else if (arg.startsWith('-') && arg !== '-s' && arg !== '--silent') {
+    } else if (arg.startsWith('-') && !['-s', '--silent', '-4', '--ipv4'].includes(arg)) {
       return { error: t('curl.badOption', { option: arg }) };
     } else if (!arg.startsWith('-')) {
       if (url !== null) {
@@ -68,10 +68,30 @@ function writeBody(body) {
  * @param {import('../engine/network.js').Service} service - The service, whose state may change.
  * @param {string} method - "GET", "POST"...
  * @param {string} path - Path asked for.
+ * @param {string} from - Address the service sees the request come from.
  * @returns {{ok: boolean, body: string|Object, event: (string|null)}} Whether the service accepted it, its answer, and what the order sets off.
  */
-function askService(service, method, path) {
+function askService(service, method, path, from) {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  const { members, echo } = service.http;
+  if (echo && method === 'GET' && ['/', '/ip'].includes(clean)) {
+    return { ok: true, body: from, event: null };
+  }
+  if (members !== undefined) {
+    const address = method === 'POST' && clean.startsWith(members.path) ? clean.slice(members.path.length) : null;
+    if (address !== null) {
+      if (parseIp(address) === null) {
+        return { ok: false, body: { error: 400, message: 'Bad Request' }, event: null };
+      }
+      members.list = [...new Set([...members.list, address])];
+      const answer = t(members.added, { address });
+      // Whoever is on the list also gets the page.
+      return { ok: true, body: members.list.includes(from) ? `${answer}\n\n${t(service.http.pages['/'])}` : answer, event: null };
+    }
+    if (!members.list.includes(from)) {
+      return { ok: false, body: t(members.denied), event: null };
+    }
+  }
   const action = service.http.actions?.[`${method} ${clean}`];
   if (action !== undefined) {
     const changed = service.state !== action.state;
@@ -132,7 +152,7 @@ export function runCurl(args, ctx) {
     return result('curl: (52) Empty reply from server', [effect]);
   }
   const method = parsed.method;
-  const { ok, body, event } = askService(service, method, url.path);
+  const { ok, body, event } = askService(service, method, url.path, formatIp(outcome.request.src));
   const effects = [effect, { type: 'identify', hosts: [owner.name] }, { type: 'ran', command: 'curl', dst, request: `${method} ${url.path}`, ok }];
   if (event !== null) {
     effects.push({ type: 'event', name: event });

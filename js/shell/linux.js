@@ -880,7 +880,7 @@ function runPing(args, ctx) {
     return result(parsed.error);
   }
   const target = parsed.target;
-  const dstIp = parseIp(target);
+  const dstIp = resolveHost(ctx.network, target);
   if (dstIp === null) {
     return result(`ping: ${target}: Name or service not known`);
   }
@@ -899,7 +899,7 @@ function runPing(args, ctx) {
 
   const sent = parsed.count === null ? 4 : parsed.count;
   const random = createRandom(dstIp ^ hashString(ctx.hostName) ^ (sent << 8));
-  const lines = [`PING ${target} (${target}) 56(84) bytes of data.`];
+  const lines = [`PING ${target} (${formatIp(dstIp)}) 56(84) bytes of data.`];
 
   if (outcome.ok) {
     const links = (outcome.request.hops.length - 1) + (outcome.reply.hops.length - 1);
@@ -908,7 +908,7 @@ function runPing(args, ctx) {
     for (let seq = 1; seq <= sent; seq += 1) {
       const time = 0.12 + links * 0.07 + random() * 0.25 + (seq === 1 ? 0.35 : 0);
       times.push(time);
-      lines.push(`64 bytes from ${target}: icmp_seq=${seq} ttl=${ttl} time=${time.toFixed(3)} ms`);
+      lines.push(`64 bytes from ${parseIp(target) === null ? `${target} (${formatIp(dstIp)})` : target}: icmp_seq=${seq} ttl=${ttl} time=${time.toFixed(3)} ms`);
     }
     lines.push(...pingFooter(parsed.count === null, target));
     const elapsed = (sent - 1) * 1000 + Math.floor(random() * 10);

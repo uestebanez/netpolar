@@ -26,6 +26,7 @@ const FORWARD_KEY = 'net.ipv4.ip_forward';
  * @property {string[]} addresses - Addresses seen so far, of machines and of networks, without mask.
  * @property {string[]} ports - Ports seen so far, as ":80".
  * @property {string[]} paths - Paths of web services seen so far.
+ * @property {string[]} [names] - Names of public services.
  * @property {string[]} devices - Interface names of the machine the terminal is on.
  */
 
@@ -136,7 +137,7 @@ function nextNmapWords(rest, context) {
  */
 function nextCurlWords(rest, context) {
   if (rest.length === 0) {
-    return ['http://', '-X'];
+    return ['http://', '-X', ...(context.names ?? [])];
   }
   if (rest[0] === '-X') {
     return rest.length === 1 ? ['GET', 'POST'] : rest.length === 2 ? ['http://'] : nextCurlWords(rest.slice(2), context);
@@ -145,8 +146,13 @@ function nextCurlWords(rest, context) {
   if (last === 'http://') {
     return context.addresses;
   }
-  if (last.startsWith('/')) {
+  // The address after a path ends the command, and so does a name.
+  if (rest[rest.length - 2]?.startsWith('/') || context.names?.includes(last)) {
     return [];
+  }
+  if (last.startsWith('/')) {
+    // A path that ends with a slash waits for an address.
+    return last.endsWith('/') ? context.addresses : [];
   }
   return [...(last.startsWith(':') ? [] : context.ports), ...context.paths];
 }
@@ -219,7 +225,7 @@ export function nextWords(words, context) {
  * @returns {string} The command line, with each mask joined to its address, and the parts of a URL to each other.
  */
 export function joinWords(words) {
-  return words.reduce((line, word) => (line === '' || /^[/:]/.test(word) || line.endsWith('://') ? line + word : `${line} ${word}`), '');
+  return words.reduce((line, word) => (line === '' || /^[/:]/.test(word) || line.endsWith('/') ? line + word : `${line} ${word}`), '');
 }
 
 /**

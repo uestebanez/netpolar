@@ -10,6 +10,7 @@ import { knownSegments } from '../engine/discovery.js';
 import { drawFigure, halfSize, shapeOf } from './figures.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+/** Size of the drawing of a level that does not say its own. */
 const VIEW_WIDTH = 760;
 const VIEW_HEIGHT = 400;
 /** Distance from the edge of a figure to the baseline of its name and of the line under it. */
@@ -340,7 +341,7 @@ export function createTopology(root) {
     disguisedDue = new Set(disguised);
 
     svg = svgEl('svg', {
-      viewBox: `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`,
+      viewBox: `0 0 ${(level.size ?? [VIEW_WIDTH, VIEW_HEIGHT]).join(' ')}`,
       class: 'topo-svg',
       role: 'img',
       preserveAspectRatio: 'xMidYMid meet',

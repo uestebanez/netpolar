@@ -53,6 +53,7 @@ const MAX_TRACE_STEPS = 80;
  * @property {InterfaceAddress[]} addresses - Its addresses, oldest first (none at all is possible).
  * @property {string} segment - Id of the segment (L2 link) the interface is attached to.
  * @property {boolean} forward - True when packets that arrive here for other hosts are passed on. Linux has one switch per host, Windows one per interface.
+ * @property {boolean} nat - True when the packets of others that leave through it get its address as their source (NAT).
  */
 
 /**
@@ -102,9 +103,20 @@ const MAX_TRACE_STEPS = 80;
  * @property {number} port - Port it listens on.
  * @property {{service: string, version: string}} [program] - What `nmap -sV` tells about the program that listens there.
  * @property {string} [state] - State it is in, for a service that can change ("off").
- * @property {{pages: Object<string, (string|Object)>, actions?: Object<string, {state: string, event?: string}>}} [http] - Set when it speaks http.
+ * @property {{pages: Object<string, (string|Object)>, actions?: Object<string, {state: string, event?: string}>, members?: Members, echo?: boolean}} [http] - Set when it speaks http.
  *   `pages`: what each path answers, a text (a key of i18n, or the text itself when it is not translated) or, for a service with states, the answer in each one (an object is written as JSON).
  *   `actions`: orders it takes, by method and path ("POST /start"), with the state they leave and what they set off in the game.
+ *   `members`: only the addresses on its list may read its pages.
+ *   `echo`: it answers with the address the request comes from, as ifconfig.me does.
+ */
+
+/**
+ * List of addresses a web service lets in. Anybody can add one.
+ * @typedef {Object} Members
+ * @property {string} path - Path that adds an address with POST, written after it ("/allow/").
+ * @property {string[]} list - Addresses on it.
+ * @property {string} denied - What it answers to the others (a key of i18n).
+ * @property {string} added - What it answers when it adds an address (a key of i18n with the parameter "address").
  */
 
 /**
@@ -129,6 +141,16 @@ const MAX_TRACE_STEPS = 80;
  * @property {string|null} outIface - Interface the packet left on (null when it stopped here or was delivered).
  * @property {string|null} nextHop - Next hop IP text, when a route was used.
  * @property {number} ttl - TTL the packet had when it arrived at this host.
+ * @property {number|null} src - Source address the packet arrived with, which is not the one of the sender after a router with NAT.
+ */
+
+/**
+ * What a router with NAT remembers of a connection, to give the replies back.
+ * @typedef {Object} Translation
+ * @property {string} host - The router.
+ * @property {number} inside - Source address the packet had.
+ * @property {number} outside - Address the router put in its place.
+ * @property {number} hop - Position of the router in the path of the packet.
  */
 
 /**
@@ -140,6 +162,8 @@ const MAX_TRACE_STEPS = 80;
  * @property {Hop[]} hops - Hosts visited, origin first. The last hop is where the packet stopped.
  * @property {{host: string, ip: string}|null} reporter - Who sends the ICMP error and from which IP (null when none).
  * @property {number} ttlLeft - TTL when the trace ended.
+ * @property {number|null} src - Source address the packet ended with: the one its destination sees.
+ * @property {Translation[]} translations - Changes of address on the way.
  */
 
 /**
@@ -216,13 +240,17 @@ const MAX_TRACE_STEPS = 80;
  * @property {string} id - Level id.
  * @property {string} title - Level title (Spanish).
  * @property {string} console - Name of the host whose console the player uses.
- * @property {{id: string, label: string, from: number[], to: number[]}[]} segments - Segments with drawing coordinates.
- * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` machine is drawn as an unknown one until the player finds out what it is: a router, by seeing that it forwards packets, and the others, by their open ports. `services` is what it offers (Service), `kind` the text under its name (a key of i18n) and `emblem` its drawing.
+ * @property {{id: string, label: string, from: number[], to: number[], knownWith?: string}[]} segments - Segments with drawing coordinates. One that
+ *   only joins routers is drawn once the player has found the machine named in `knownWith`.
+ * @property {number[]} [size] - Width and height of the drawing (760 x 400 by default).
+ * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string, nat?: boolean}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` machine is drawn as an unknown one until the player finds out what it is: a router, by seeing that it forwards packets, and the others, by their open ports. `services` is what it offers (Service), `kind` the text under its name (a key of i18n) and `emblem` its drawing.
  *   An interface without `address` starts without one. A route may end in "table 100"; `rules` are written like the arguments of
  *   `ip rule add`, with their priority. `system` fixes the operating system of a host whatever the player chose.
  * @property {{title: string, body: string}[]} intro - Intro cards (basic HTML bodies).
  * @property {Goal[]} goals - Goals; all must hold.
  * @property {string[]} [reveals] - Machines the player ends up knowing what they are when the level is solved (all of them by default).
+ * @property {string[]} [staysHidden] - Machines that solving the level does not show, because a later one is about them.
+ * @property {string} [finale] - Picture shown when the level is solved, by the names of js/ui/scene.js.
  * @property {string[]} goalText - Spanish text of each goal.
  * @property {import('../ui/mask-lab.js').MaskLabData} [maskLab] - Shows the mask control under the goals, with these addresses.
  * @property {string} hint - Spanish hint.
@@ -336,7 +364,7 @@ export function createNetwork(level) {
       if (!segments.some((s) => s.id === ifDef.segment)) {
         throw new Error(`level ${level.id}: host ${def.name}: unknown segment "${ifDef.segment}"`);
       }
-      const iface = { name: ifDef.name, addresses: [], segment: ifDef.segment, forward: Boolean(def.forward) };
+      const iface = { name: ifDef.name, addresses: [], segment: ifDef.segment, forward: Boolean(def.forward), nat: ifDef.nat === true };
       host.interfaces.push(iface);
       if (parsed !== null) {
         assignAddress(host, iface, { ip: parsed.ip, prefixLen: parsed.prefixLen, broadcast: true });
@@ -920,11 +948,16 @@ function findNeighbour(network, sender, egress, ip) {
  * @param {number} dstIp - Destination address.
  * @param {number|null} [source] - Source address of the packet: a reply carries the address that was asked. By default the
  *   sender chooses it.
+ * @param {Translation[]} [connection] - Changes of address of the packet this one answers: each router undoes its own.
  * @returns {TraceResult} Hops visited and how the trace ended.
  */
-export function trace(network, fromName, dstIp, source = null) {
+export function trace(network, fromName, dstIp, source = null, connection = []) {
   const origin = getHost(network, fromName);
-  const srcIp = source ?? sourceFor(origin, dstIp);
+  // Both change on the way when a router does NAT.
+  let srcIp = source ?? sourceFor(origin, dstIp);
+  let target = dstIp;
+  /** @type {Translation[]} */
+  const translations = [];
   /** @type {Hop[]} */
   const hops = [];
   let current = origin;
@@ -942,14 +975,17 @@ export function trace(network, fromName, dstIp, source = null) {
     hops,
     reporter,
     ttlLeft: hops[hops.length - 1].ttl,
+    src: srcIp,
+    translations,
   });
 
   for (let step = 0; step < MAX_TRACE_STEPS; step += 1) {
     /** @type {Hop} */
-    const hop = { host: current.name, inIface, outIface: null, nextHop: null, ttl };
+    const hop = { host: current.name, inIface, outIface: null, nextHop: null, ttl, src: srcIp };
     hops.push(hop);
 
-    if (isLocalAddress(current, dstIp)) {
+    target = connection.find(({ host, outside }) => host === current.name && outside === target)?.inside ?? target;
+    if (isLocalAddress(current, target)) {
       return finish('delivered', null);
     }
     const isFirstHop = hops.length === 1;
@@ -967,7 +1003,7 @@ export function trace(network, fromName, dstIp, source = null) {
       }
     }
 
-    const selected = selectRoute(current, dstIp, srcIp);
+    const selected = selectRoute(current, target, srcIp);
     if (selected !== null && selected.route.drop !== null) {
       const outcome = DROP_OUTCOMES[selected.route.drop];
       if (isFirstHop) {
@@ -985,7 +1021,7 @@ export function trace(network, fromName, dstIp, source = null) {
     }
 
     const { route } = selected;
-    const nextHopIp = route.via !== null ? route.via : dstIp;
+    const nextHopIp = route.via !== null ? route.via : target;
     const egress = findInterface(current, route.dev);
     hop.outIface = egress.name;
     hop.nextHop = formatIp(nextHopIp);
@@ -994,6 +1030,11 @@ export function trace(network, fromName, dstIp, source = null) {
     if (neighbour === null) {
       const ip = isFirstHop ? interfaceIp(current, egress) : errorSource(current, srcIp, inIface);
       return finish('host_unreachable', { host: current.name, ip: formatIp(ip) });
+    }
+    if (egress.nat && !isFirstHop) {
+      const outside = interfaceIp(current, egress);
+      translations.push({ host: current.name, inside: srcIp, outside, hop: hops.length - 1 });
+      srcIp = outside;
     }
     current = neighbour.host;
     inIface = neighbour.iface.name;
@@ -1020,11 +1061,11 @@ export function ping(network, fromName, dstIp) {
   if (request.outcome !== 'delivered') {
     // The error is a packet of its own: without a way back, the origin hears nothing.
     const { reporter } = request;
-    const errorHeard = reporter !== null && trace(network, reporter.host, src).outcome === 'delivered';
+    const errorHeard = reporter !== null && trace(network, reporter.host, request.src, null, request.translations).outcome === 'delivered';
     return { ok: false, srcIp: srcText, request, reply: null, errorHeard };
   }
   const destinationHost = request.hops[request.hops.length - 1].host;
-  const reply = trace(network, destinationHost, src, dstIp);
+  const reply = trace(network, destinationHost, request.src, dstIp, request.translations);
   return { ok: reply.outcome === 'delivered', srcIp: srcText, request, reply, errorHeard: false };
 }
 
@@ -1041,10 +1082,10 @@ export function ping(network, fromName, dstIp) {
  *   of that answer (null for the sender itself).
  */
 export function probePath(network, fromName, dstIp) {
-  const src = sourceFor(getHost(network, fromName), dstIp);
   const request = trace(network, fromName, dstIp);
   const last = request.outcome === 'delivered' ? request.hops.length - 1 : -1;
-  const replies = request.hops.map((hop, i) => (i === 0 ? null : trace(network, hop.host, src, i === last ? dstIp : null)));
+  const replies = request.hops.map((hop, i) => (
+    i === 0 ? null : trace(network, hop.host, hop.src, i === last ? dstIp : null, request.translations.filter((change) => change.hop < i))));
   const answers = replies.map((reply) => reply === null || reply.outcome === 'delivered');
   return { request, answers, replies };
 }

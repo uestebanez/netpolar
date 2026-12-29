@@ -24,6 +24,8 @@ export function createDrawingView(panel, drawing) {
   let enlarged = false;
   /** Size of the whole drawing as ui/topology.js wrote it, put back when the compact view ends. */
   let fullViewBox = null;
+  /** Drawing that size belongs to: every level has its own. */
+  let measured = null;
   /** Where the mouse grabbed the enlarged drawing and its scroll position then (null when it is not held). */
   let drag = null;
 
@@ -139,7 +141,10 @@ export function createDrawingView(panel, drawing) {
     if (svg === null) {
       return;
     }
-    fullViewBox ??= svg.getAttribute('viewBox');
+    if (svg !== measured) {
+      measured = svg;
+      fullViewBox = svg.getAttribute('viewBox');
+    }
     svg.removeAttribute('style');
     separateAddresses(svg);
     if (!compact) {

@@ -7,7 +7,7 @@
 import { parseIp, parseCidr, formatIp, networkAddress } from '../engine/ip.js';
 import { getHost, isLocalAddress, ping, trace } from '../engine/network.js';
 import { t } from '../i18n.js';
-import { LOCAL_ERRORS, result, createRandom, macAddress } from './common.js';
+import { LOCAL_ERRORS, result, createRandom, macAddress, resolveHost } from './common.js';
 
 const VERSION = '7.95';
 /** Ports a scan looks at when it is not told which ones. */
@@ -230,7 +230,11 @@ export function runNmap(args, ctx) {
   }
   const { names, onlyHosts, onlyOpen, ports } = parsed;
   const versions = parsed.versions && !onlyHosts;
-  const targets = names.map((name) => ({ name, target: parseTarget(name) }));
+  // A name stands for its address.
+  const targets = names.map((name) => {
+    const ip = /[a-z]/i.test(name) ? resolveHost(ctx.network, name) : null;
+    return { name, target: parseTarget(ip === null ? name : formatIp(ip)) };
+  });
   const lines = [header()];
   const valid = [];
   for (const { name, target } of targets) {

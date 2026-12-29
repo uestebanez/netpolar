@@ -15,7 +15,7 @@ import { showDialog } from './dialog.js';
  * @returns {{found: Set<string>, exposed: Set<string>}} Names of the machines found, and of those the player knows what they are.
  */
 export function collectKnown(solvedLevels, view) {
-  const all = solvedLevels.flatMap((level) => level.hosts);
+  const all = solvedLevels.flatMap(({ hosts, staysHidden = [] }) => hosts.filter((host) => !staysHidden.includes(host.name)));
   const current = view.level.hosts;
   // In the first challenges nothing tells what a machine is, not even once they are solved.
   const known = [
