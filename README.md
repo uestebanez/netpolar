@@ -33,7 +33,7 @@ The first command creates the database and is needed only once. Without this ser
 | `js/sounds.js` | The sound effects. |
 | `js/player.js` | The player: login, progress and best times. |
 | `server/` | The server of the players and their times. |
-| `art/` | The 3D scenes behind the pictures of the story and of the reactor. |
+| `art/` | The 3D scenes behind the pictures of the story, the reactor and the fibre link. |
 | `js/ui/` | What is on screen. |
 | `docs/DESIGN.md` | Decisions and open points. |
 

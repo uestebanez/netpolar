@@ -2381,11 +2381,11 @@ html[lang="en"] .flag-uk {
   height: auto;
 }
 
-.reactor .dialog {
+.scene .dialog {
   width: min(1040px, 100%);
 }
 
-.reactor-view {
+.scene-view {
   position: relative;
   aspect-ratio: 16 / 9;
   max-height: 68vh;
@@ -2394,7 +2394,7 @@ html[lang="en"] .flag-uk {
   background: #000;
 }
 
-.reactor-view img {
+.scene-view img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2402,14 +2402,44 @@ html[lang="en"] .flag-uk {
   object-fit: cover;
 }
 
-.reactor-on {
+.scene-on {
   opacity: 0;
 }
 
-/* It flickers a little before it stays lit. */
-.reactor-view.running .reactor-on {
+/* The reactor flickers a little before it stays lit. */
+.scene-view.running .scene-on {
   opacity: 1;
+}
+
+.scene-view-reactor.running .scene-on {
   animation: reactor-start 2.4s ease-in;
+}
+
+/* The light runs along the fibre, from the base to the rest of the planet. */
+@property --reach {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* Where the base is in the picture. */
+.scene-view-fibre {
+  --base: 42% 89%;
+}
+
+.scene-view-fibre .scene-on {
+  --reach: 150%;
+  -webkit-mask-image: radial-gradient(circle farthest-side at var(--base), #000 calc(var(--reach) - 14%), transparent var(--reach));
+  mask-image: radial-gradient(circle farthest-side at var(--base), #000 calc(var(--reach) - 14%), transparent var(--reach));
+}
+
+.scene-view-fibre.running .scene-on {
+  animation: fibre-run 5s ease-in-out;
+}
+
+@keyframes fibre-run {
+  from { --reach: 0%; }
+  to { --reach: 150%; }
 }
 
 @keyframes reactor-start {
@@ -2421,7 +2451,7 @@ html[lang="en"] .flag-uk {
   100% { opacity: 1; }
 }
 
-.reactor-screen {
+.scene-screen {
   position: absolute;
   left: 4%;
   right: 4%;
@@ -2431,36 +2461,40 @@ html[lang="en"] .flag-uk {
   text-shadow: 0 0 10px rgba(60, 255, 130, 0.75), 0 0 2px #000, 0 2px 6px #000;
 }
 
-.reactor-line {
+.scene-line {
   width: fit-content;
   margin: 4px 0 0;
   padding: 1px 10px;
   background: rgba(0, 8, 3, 0.72);
 }
 
-.reactor-line::before {
+.scene-line::before {
   content: "> ";
 }
 
-.reactor-line.writing::after {
+.scene-line.writing::after {
   content: "\2588";
 }
 
-.reactor-ok {
+.scene-ok {
   white-space: nowrap;
   color: #d6ffe2;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reactor-view.running .reactor-on {
+  .scene-view.running .scene-on {
     animation: none;
   }
 }
 
-/* On a phone the picture is shown upright, with the pool in the middle. */
+/* On a phone the picture is shown upright, with its middle part. */
 @media (max-width: 700px) {
-  .reactor-view {
+  .scene-view {
     aspect-ratio: 4 / 5;
+  }
+
+  .scene-view-fibre {
+    --base: 32% 89%;
   }
 }
 

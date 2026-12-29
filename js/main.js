@@ -20,7 +20,7 @@ import { createClock, formatTime, HURRY_SECONDS } from './ui/clock.js';
 import { createTimesTable, showHall } from './ui/hall.js';
 import { showMap } from './ui/map.js';
 import { learntNotes, showNotes } from './ui/notes.js';
-import { preloadReactor, showReactor } from './ui/reactor.js';
+import { preloadScene, showScene } from './ui/scene.js';
 import { showLogin, showPlayer } from './ui/account.js';
 import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
 import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
@@ -211,8 +211,9 @@ function runCommand(line) {
   if (outcome.view.hiddenHosts.length !== hiddenBefore) {
     animation.then(() => drawingView.refit());
   }
-  if (startsReactor) {
-    animation = animation.then(() => showReactor({ onStart: () => playSound('reactor'), onLine: () => playSound('located') }));
+  const scene = startsReactor ? 'reactor' : outcome.view.justSolved ? outcome.view.level.finale : undefined;
+  if (scene !== undefined) {
+    animation = animation.then(() => showScene(scene, { onStart: () => playSound('reactor'), onLine: () => playSound('located') }));
   }
   if (outcome.view.justSolved) {
     animation.then(() => {
@@ -671,6 +672,8 @@ function keypadContext() {
   return {
     ...findServices(seenOutput),
     addresses: findAddresses([...drawn, ...tutor.maskNetworks(), ...shownLevel.goalText, ...seenOutput]),
+    // Only a public service has a name of its own: the others are known by their address.
+    names: hosts.map(({ name }) => name).filter((name) => /[a-z]\.[a-z]/.test(name)),
     devices: hosts.find((host) => host.name === currentView.consoleHost).interfaces.map((iface) => iface.name),
   };
 }
@@ -1146,8 +1149,11 @@ async function startLevel(id, page = 0) {
     }
     tutor.setReturnTitle(returnTitleFor(cachedIndex));
     tutor.setLevel(shownLevel, !view.kept, page, view.kept ? { hasNext: game.nextLevelId() !== null } : null);
-    if (view.level.hosts.some((host) => host.services?.some((service) => service.http?.actions !== undefined))) {
-      preloadReactor();
+    if (view.level.hosts.some(({ services = [] }) => services.some(({ http }) => Object.values(http?.actions ?? {}).some(({ event }) => event === 'reactor')))) {
+      preloadScene('reactor');
+    }
+    if (view.level.finale !== undefined) {
+      preloadScene(view.level.finale);
     }
     applyView(view);
     // A solved level shows machines that were hidden when it was drawn.
