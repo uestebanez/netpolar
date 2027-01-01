@@ -57,6 +57,7 @@ import {
 } from './common.js';
 import { runCurl } from './curl.js';
 import { runNmap } from './nmap.js';
+import { runWhois } from './whois.js';
 
 /** @typedef {import('./common.js').ShellResult} ShellResult */
 /** @typedef {import('./common.js').ShellContext} ShellContext */
@@ -180,6 +181,8 @@ export function execute(line, ctx) {
       return runNmap(args, ctx);
     case 'curl':
       return runCurl(args, ctx);
+    case 'whois':
+      return runWhois(args, ctx);
     case 'sysctl':
       return runSysctl(args, ctx);
     case 'ssh':

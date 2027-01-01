@@ -5,7 +5,7 @@
  */
 
 import { parseIp, parseCidr, formatIp, networkAddress } from '../engine/ip.js';
-import { getHost, isLocalAddress, ping, trace } from '../engine/network.js';
+import { getHost, isLocalAddress, ping, reach, trace } from '../engine/network.js';
 import { t } from '../i18n.js';
 import { LOCAL_ERRORS, result, createRandom, macAddress, resolveHost } from './common.js';
 
@@ -15,6 +15,8 @@ const USUAL_COUNT = 1000;
 /** The same with `-F`. */
 const FAST_COUNT = 100;
 const LAST_PORT = 65535;
+/** With -Pn, beyond this many addresses a scan takes hours, so nobody gets to read what it would say of each one. */
+const MAX_ASSUMED = 4096;
 /** Closed ports are listed one by one up to this many. */
 const MAX_LISTED = 25;
 /** Name nmap gives to the ports that the lab uses. All of them are among the 100 most usual ones. */
@@ -31,6 +33,7 @@ const USAGE = [
   '  Ex: 192.168.0.1; 192.168.0.0/24; 192.168.0.1-50',
   'HOST DISCOVERY:',
   '  -sn: Ping Scan - disable port scan',
+  '  -Pn: Treat all hosts as online -- skip host discovery',
   'PORT SPECIFICATION:',
   '  -p <port ranges>: Only scan specified ports',
   '    Ex: -p22; -p1-65535; -p-',
@@ -55,15 +58,15 @@ const USAGE = [
  * Parses a target.
  * @param {string} text - "10.0.1.5", "10.0.1.0/24", "10.0.1.1-50" or "10.0.1.5,9" (ranges and lists are allowed in any of the four
  *   numbers).
- * @returns {{count: number, includes: function(number): boolean, first: number}|null} How many addresses it has, whether one is among
- *   them and the first one; null when the text is not a valid target.
+ * @returns {{count: number, includes: function(number): boolean, first: number, list: function(): number[]}|null} How many addresses it has,
+ *   whether one is among them, the first one and all of them; null when the text is not a valid target.
  */
 function parseTarget(text) {
   const block = text.includes('/') ? parseCidr(text) : null;
   if (block !== null) {
     const first = networkAddress(block.ip, block.prefixLen);
     const count = 2 ** (32 - block.prefixLen);
-    return { count, first, includes: (ip) => ip >= first && ip < first + count };
+    return { count, first, includes: (ip) => ip >= first && ip < first + count, list: () => Array.from({ length: count }, (_, i) => first + i) };
   }
   const parts = text.split('.');
   if (parts.length !== 4) {
@@ -82,6 +85,7 @@ function parseTarget(text) {
     count: numbers.reduce((total, { size }) => total * size, 1),
     first: parseIp(numbers.map((options) => Math.min(...options)).join('.')),
     includes: (ip) => formatIp(ip).split('.').every((part, i) => numbers[i].has(Number(part))),
+    list: () => numbers.reduce((starts, options) => starts.flatMap((start) => [...options].map((number) => start * 256 + number)), [0]),
   };
 }
 
@@ -139,11 +143,12 @@ function parsePorts(text) {
 /**
  * Splits the arguments of `nmap` into options and targets.
  * @param {string[]} args - Arguments after "nmap".
- * @returns {{error: string}|{names: string[], onlyHosts: boolean, versions: boolean, onlyOpen: boolean, ports: PortSet}} Error text, or what to scan.
+ * @returns {{error: string}|{names: string[], onlyHosts: boolean, allUp: boolean, versions: boolean, onlyOpen: boolean, ports: PortSet}} Error text, or what to scan.
  */
 function parseArgs(args) {
   const names = [];
   let onlyHosts = false;
+  let allUp = false;
   let versions = false;
   let onlyOpen = false;
   const usual = (count) => ({ count, includes: (port) => Object.hasOwn(USUAL_PORTS, port), listed: [] });
@@ -152,6 +157,8 @@ function parseArgs(args) {
     const arg = args[i];
     if (arg === '-sn') {
       onlyHosts = true;
+    } else if (arg === '-Pn') {
+      allUp = true;
     } else if (arg === '-sV') {
       versions = true;
     } else if (arg === '--open') {
@@ -173,12 +180,12 @@ function parseArgs(args) {
       names.push(arg);
     }
   }
-  return { names, onlyHosts, versions, onlyOpen, ports };
+  return { names, onlyHosts, allUp, versions, onlyOpen, ports };
 }
 
 /**
  * Writes what a scan found in the ports of a machine.
- * @param {import('../engine/network.js').Host} host - Machine scanned.
+ * @param {import('../engine/network.js').Host|null} host - Machine scanned, or null when nobody has that address.
  * @param {string} ip - Address it was scanned at.
  * @param {PortSet} ports - Ports looked at.
  * @param {boolean} versions - Whether to tell the program behind each open port too.
@@ -186,7 +193,9 @@ function parseArgs(args) {
  * @returns {string[]} Lines of the output.
  */
 function portLines(host, ip, ports, versions, onlyOpen) {
-  const open = host.services.filter(({ port }) => ports.includes(port)).map(({ port }) => port);
+  const open = (host?.services ?? []).filter(({ port }) => ports.includes(port)).map(({ port }) => port);
+  // A firewall says nothing about the ports with nothing behind, and a router tells when there is no machine.
+  const [state, reason] = host === null ? ['filtered', 'host-unreach'] : host.silent ? ['filtered', 'no-response'] : ['closed', 'reset'];
   const lists = ports.listed.length > 0 && !onlyOpen;
   const shown = lists ? ports.listed : [...open].sort((a, b) => a - b);
   const closed = ports.count - open.length;
@@ -195,13 +204,13 @@ function portLines(host, ip, ports, versions, onlyOpen) {
     lines.push(`All ${ports.count} scanned ports on ${ip} are in ignored states.`);
   }
   if (closed > 0 && !lists) {
-    lines.push(`Not shown: ${closed} closed tcp ports (reset)`);
+    lines.push(`Not shown: ${closed} ${state} tcp ports (${reason})`);
   }
   if (shown.length > 0) {
     const rows = shown.map((port) => {
       const usual = USUAL_PORTS[port] ?? 'unknown';
       if (!open.includes(port)) {
-        return [`${port}/tcp`, 'closed', usual];
+        return [`${port}/tcp`, state, usual];
       }
       // The usual name of a port is only a guess: asking the program tells what really is there.
       const { program } = host.services.find((service) => service.port === port);
@@ -215,7 +224,7 @@ function portLines(host, ip, ports, versions, onlyOpen) {
 }
 
 /**
- * Handles `nmap [-sn] [-sV] [-p ports] [-F] [--open] <target>...`. The timing and the scan technique are accepted, but change nothing.
+ * Handles `nmap [-sn] [-Pn] [-sV] [-p ports] [-F] [--open] <target>...`. The timing and the scan technique are accepted, but change nothing.
  * @param {string[]} args - Arguments after "nmap".
  * @param {import('./common.js').ShellContext} ctx - Shell context.
  * @returns {import('./common.js').ShellResult} Output and effects.
@@ -228,7 +237,7 @@ export function runNmap(args, ctx) {
   if ('error' in parsed) {
     return result(parsed.error);
   }
-  const { names, onlyHosts, onlyOpen, ports } = parsed;
+  const { names, onlyHosts, allUp, onlyOpen, ports } = parsed;
   const versions = parsed.versions && !onlyHosts;
   // A name stands for its address.
   const targets = names.map((name) => {
@@ -258,29 +267,48 @@ export function runNmap(args, ctx) {
 
   const self = getHost(ctx.network, ctx.hostName);
   const ownSegments = self.interfaces.map((iface) => iface.segment);
-  const found = ctx.network.hosts
+  const owners = ctx.network.hosts
     .flatMap((host) => host.interfaces.flatMap((iface, index) => iface.addresses.map(({ ip }) => ({ host, iface, index, ip }))))
-    .filter(({ ip }) => valid.some((target) => target.includes(ip)))
-    .map((entry) => ({ ...entry, outcome: ping(ctx.network, ctx.hostName, entry.ip) }))
-    .filter(({ outcome }) => outcome.ok)
-    .sort((a, b) => a.ip - b.ip);
+    .filter(({ ip }) => valid.some((target) => target.includes(ip)));
+  const openPorts = (host) => (host?.services ?? []).filter(({ port }) => ports.includes(port));
+  const answering = owners
+    // On the own cable it asks with ARP, which no firewall drops.
+    .map((entry) => ({ ...entry, outcome: (ownSegments.includes(entry.iface.segment) ? reach : ping)(ctx.network, ctx.hostName, entry.ip) }))
+    .filter(({ outcome }) => outcome.ok);
+  // With -Pn, every address counts as a machine, except on the own cable, where ARP has the last word.
+  const isNear = (ip) => self.interfaces.some(({ addresses }) => addresses.some((own) => networkAddress(own.ip, own.prefixLen) === networkAddress(ip, own.prefixLen)));
+  const assumed = [];
+  if (allUp && count <= MAX_ASSUMED) {
+    const known = new Set(answering.map(({ ip }) => ip));
+    for (const ip of new Set(valid.flatMap((target) => target.list()))) {
+      if (!known.has(ip) && !isNear(ip)) {
+        const owner = owners.find((entry) => entry.ip === ip);
+        const outcome = owner === undefined ? null : reach(ctx.network, ctx.hostName, ip);
+        assumed.push(outcome?.ok ? { ...owner, outcome } : { host: null, iface: null, index: 0, ip, outcome: null });
+      }
+    }
+  }
+  const found = [...answering, ...assumed].sort((a, b) => a.ip - b.ip);
   // As the real one does: the machine itself goes last.
   const others = found.filter(({ ip }) => !isLocalAddress(self, ip));
   const own = found.filter(({ ip }) => isLocalAddress(self, ip));
+  // What really was heard: with -Pn, a machine that drops everything looks the same as an address nobody has.
+  const heard = others.filter(({ host }) => host !== null && (!host.silent || answering.some((entry) => entry.host === host)
+    || (!onlyHosts && openPorts(host).length > 0)));
 
   const random = createRandom(valid[0].first ^ count);
-  const openPorts = (host) => host.services.filter(({ port }) => ports.includes(port));
   // With --open, a machine with nothing open is not even mentioned.
   const isListed = ({ host }) => onlyHosts || !onlyOpen || openPorts(host).length > 0;
-  for (const { host, iface, index, ip, outcome } of others.filter(isListed)) {
-    const links = outcome.request.hops.length - 1;
+  for (const entry of others.filter(isListed)) {
+    const { host, iface, index, ip, outcome } = entry;
+    const links = outcome === null ? 0 : outcome.request.hops.length - 1;
     lines.push(`Nmap scan report for ${formatIp(ip)}`);
-    lines.push(`Host is up (${(links * (0.0003 + random() * 0.0005)).toFixed(5)}s latency).`);
+    lines.push(heard.includes(entry) ? `Host is up (${(links * (0.0003 + random() * 0.0005)).toFixed(5)}s latency).` : 'Host is up.');
     if (!onlyHosts) {
       lines.push(...portLines(host, formatIp(ip), ports, versions, onlyOpen));
     }
     // The hardware address is only seen on the own cable.
-    if (ownSegments.includes(iface.segment) && links === 1) {
+    if (iface !== null && ownSegments.includes(iface.segment) && links === 1) {
       lines.push(`MAC Address: ${macAddress(ctx.network, host, index).toUpperCase()} (Unknown)`);
     }
     if (!onlyHosts) {
@@ -297,17 +325,18 @@ export function runNmap(args, ctx) {
   if (probed.length > 0) {
     lines.push('Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .');
   }
-  // Every address costs time, and every port of the machines that answer.
+  // Every address costs time, and every port of the machines that answer. A port that says nothing costs much more: nmap waits and asks again.
+  const mute = allUp && count > MAX_ASSUMED ? count - answering.length : assumed.length;
   const seconds = (count === 1 ? 0.1 : 1.8 + count * 0.0027) + (found.length === 0 ? 2.9 : 0) + random() * 0.4
-    + (onlyHosts ? 0 : found.length * ports.count * 0.00008) + (probed.length > 0 ? 6 : 0);
+    + (onlyHosts ? 0 : answering.length * ports.count * 0.00008 + (mute > 0 ? 2 + mute * ports.count * 0.0015 : 0)) + (probed.length > 0 ? 6 : 0);
   const plural = (number, one, many) => `${number} ${number === 1 ? one : many}`;
   lines.push(`Nmap done: ${plural(count, 'IP address', 'IP addresses')} (${plural(found.length, 'host', 'hosts')} up) scanned in ${seconds.toFixed(2)} seconds`);
   return result(lines.join('\n'), [
     { type: 'wait', seconds, phase: onlyHosts || found.length === 0 ? 'Ping Scan' : 'SYN Stealth Scan' },
-    { type: 'scan', found: others.map(({ host, ip, outcome }) => ({ host: host.name, ip, request: outcome.request, reply: outcome.reply })) },
-    // An unusual port does not say what the machine is for.
-    { type: 'identify', hosts: onlyHosts ? [] : others.filter(({ host }) => openPorts(host).some(({ port }) => Object.hasOwn(USUAL_PORTS, port))).map(({ host }) => host.name) },
-    { type: 'ran', command: onlyHosts ? 'nmap-sn' : 'nmap-ports', dst: names[0], ok: others.length > 0 },
+    { type: 'scan', found: heard.map(({ host, ip, outcome }) => ({ host: host.name, ip, request: outcome.request, reply: outcome.reply })) },
+    // An unusual port does not say what the machine is for, and some machines only tell it in their page.
+    { type: 'identify', hosts: onlyHosts ? [] : heard.filter(({ host }) => host.identifiedBy !== 'curl' && openPorts(host).some(({ port }) => Object.hasOwn(USUAL_PORTS, port))).map(({ host }) => host.name) },
+    { type: 'ran', command: onlyHosts ? 'nmap-sn' : 'nmap-ports', dst: names[0], ok: heard.length > 0 },
     ...probed.map(({ ip }) => ({ type: 'ran', command: 'nmap-versions', dst: formatIp(ip), ok: true })),
   ]);
 }

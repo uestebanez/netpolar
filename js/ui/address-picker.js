@@ -57,7 +57,7 @@ export function addressText(before, { address, prefixLen }, system) {
     }
     return /^\s*nmap\b/i.test(before) ? cidr : address;
   }
-  return /^\s*(ping|traceroute|ssh|curl)\b|\bget\b|\bvia\s*$/.test(before) ? address : cidr;
+  return /^\s*(ping|traceroute|ssh|curl|whois)\b|\bget\b|\bvia\s*$/.test(before) ? address : cidr;
 }
 
 /**

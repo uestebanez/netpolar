@@ -9,13 +9,13 @@ import { parseIp } from '../engine/ip.js';
 import { DROP_TYPES } from '../engine/network.js';
 
 /** First words, always all of them: leaving one out would give away what a challenge needs. */
-const COMMANDS = ['ip', 'nmap', 'curl', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
+const COMMANDS = ['ip', 'nmap', 'curl', 'whois', 'ping', 'traceroute', 'sysctl', 'ssh', 'exit', 'help'];
 const ROUTE_VERBS = ['show', 'add', 'del', 'replace', 'get'];
 /** Always the same tables and priorities, needed or not, so they give nothing away. */
 const TABLES = ['main', '100', '200', '300'];
 const PRIORITIES = ['50', '100', '150', '200', '250', '300'];
 /** Masks start with "/", which joins them to the address before them (see joinWords). */
-const MASKS = ['/8', '/16', '/20', '/21', '/22', '/23', '/24', '/32'];
+const MASKS = ['/8', '/16', '/20', '/21', '/22', '/23', '/24', '/25', '/26', '/27', '/28', '/32'];
 /** An address can be given any mask that leaves room for some machines. */
 const ADDRESS_MASKS = ['/8', '/16', ...Array.from({ length: 11 }, (_, i) => `/${20 + i}`)];
 const FORWARD_KEY = 'net.ipv4.ip_forward';
@@ -125,7 +125,14 @@ function nextNmapWords(rest, context) {
   if (at !== -1) {
     return at === rest.length - 1 ? MASKS : [];
   }
-  const options = rest.length === 0 ? ['-sn', '-p-', '-sV'] : rest.length === 1 && rest[0] === '-sV' ? [...(context.ports.length > 0 ? ['-p'] : []), '-p-'] : [];
+  const portOptions = [...(context.ports.length > 0 ? ['-p'] : []), '-p-'];
+  const options = {
+    '': ['-sn', '-p-', '-sV', '-Pn'],
+    '-sV': [...portOptions, '-Pn'],
+    '-Pn': [...portOptions, '-sV'],
+    '-Pn -sV': portOptions,
+    '-sV -Pn': portOptions,
+  }[rest.join(' ')] ?? [];
   return [...options, ...context.addresses];
 }
 
@@ -204,6 +211,7 @@ export function nextWords(words, context) {
     case 'ping':
     case 'traceroute':
     case 'ssh':
+    case 'whois':
       return words.length === 1 ? context.addresses : [];
     case 'nmap':
       return nextNmapWords(words.slice(1), context);

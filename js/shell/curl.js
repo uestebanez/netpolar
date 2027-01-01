@@ -4,7 +4,7 @@
  */
 
 import { formatIp, parseIp } from '../engine/ip.js';
-import { findHostByIp, ping } from '../engine/network.js';
+import { findHostByIp, reach } from '../engine/network.js';
 import { t } from '../i18n.js';
 import { LOCAL_ERRORS, resolveHost, result } from './common.js';
 
@@ -136,7 +136,7 @@ export function runCurl(args, ctx) {
     return result(`curl: (6) Could not resolve host: ${url.host}`);
   }
   const dst = formatIp(dstIp);
-  const outcome = ping(ctx.network, ctx.hostName, dstIp);
+  const outcome = reach(ctx.network, ctx.hostName, dstIp);
   const isLocal = Object.hasOwn(LOCAL_ERRORS, outcome.request.outcome);
   const effect = { type: 'animate', request: outcome.request, reply: outcome.reply, ok: outcome.ok, silent: !outcome.ok && !isLocal };
   const refuse = (ms) => `curl: (${ms > 1000 ? 28 : 7}) Failed to connect to ${url.host} port ${url.port} after ${ms} ms: Could not connect to server`;
@@ -145,6 +145,9 @@ export function runCurl(args, ctx) {
   }
   const owner = findHostByIp(ctx.network, dstIp)?.host ?? ctx.network.hosts.find((host) => host.name === ctx.hostName);
   const service = owner.services.find(({ port }) => port === url.port);
+  if (service === undefined && owner.silent && owner.name !== ctx.hostName) {
+    return result(refuse(134208), [{ ...effect, ok: false, silent: true }]);
+  }
   if (service === undefined) {
     return result(refuse(1), [{ ...effect, refused: true }]);
   }

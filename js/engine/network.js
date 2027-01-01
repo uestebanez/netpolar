@@ -241,20 +241,25 @@ const MAX_TRACE_STEPS = 80;
  * @property {string} title - Level title (Spanish).
  * @property {string} console - Name of the host whose console the player uses.
  * @property {{id: string, label: string, from: number[], to: number[], knownWith?: string}[]} segments - Segments with drawing coordinates. One that
- *   only joins routers is drawn once the player has found the machine named in `knownWith`.
+ *   only joins routers is drawn once the player has found the machine named in `knownWith`. With `labelWhenAsked`, its label is not written until
+ *   `whois` tells it.
  * @property {number[]} [size] - Width and height of the drawing (760 x 400 by default).
- * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string, nat?: boolean}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. `shape` fixes its outline. A `disguised` machine is drawn as an unknown one until the player finds out what it is: a router, by seeing that it forwards packets, and the others, by their open ports. `services` is what it offers (Service), `kind` the text under its name (a key of i18n) and `emblem` its drawing.
+ * @property {{name: string, pos: number[], forward: boolean, hidden?: boolean, connectedRoutes?: boolean, system?: string, interfaces: {name: string, address?: string, segment: string, nat?: boolean}[], routes: string[], rules?: string[]}[]} hosts - Hosts. `connectedRoutes: false` starts the host without the routes of its own networks, as if someone had deleted them. A `hidden` host is not drawn at all until it is discovered. `ssh: false` makes it refuse `ssh`. A `silent` one drops what comes without being asked for: `ping`, and ports with nothing behind. `identifiedBy: "curl"` leaves it unknown until its page is read. `shape` fixes its outline. A `disguised` machine is drawn as an unknown one until the player finds out what it is: a router, by seeing that it forwards packets, and the others, by their open ports. `services` is what it offers (Service), `kind` the text under its name (a key of i18n) and `emblem` its drawing.
  *   An interface without `address` starts without one. A route may end in "table 100"; `rules` are written like the arguments of
  *   `ip rule add`, with their priority. `system` fixes the operating system of a host whatever the player chose.
  * @property {{title: string, body: string}[]} intro - Intro cards (basic HTML bodies).
  * @property {Goal[]} goals - Goals; all must hold.
  * @property {string[]} [reveals] - Machines the player ends up knowing what they are when the level is solved (all of them by default).
- * @property {string[]} [staysHidden] - Machines that solving the level does not show, because a later one is about them.
+ * @property {string[]} [staysHidden] - Machines and labels of segments that solving the level does not show, because a later one is about them.
  * @property {string} [finale] - Picture shown when the level is solved, by the names of js/ui/scene.js.
  * @property {string[]} goalText - Spanish text of each goal.
  * @property {import('../ui/mask-lab.js').MaskLabData} [maskLab] - Shows the mask control under the goals, with these addresses.
  * @property {string} hint - Spanish hint.
  * @property {string} outro - Spanish closing sentence.
+ * @property {{block: string, name: string, owner: string}[]} [registry] - Whose each block of public addresses is, for `whois`. Without it there is no way
+ *   out to ask.
+ * @property {{id: string, label: string, pos: number[], half: number[]}[]} [boxes] - Parts of the network drawn as a single box. The hosts and segments with
+ *   `inside` set to its id are in it: they work as always, but are not drawn.
  * @property {{text: string, waiting: string, done: string[]}} [task] - What the player is trying to do in the story:
  *   the task, why it is stuck and what happens, line by line, when the goals are met.
  * @property {string} [logTitle] - Small title over the text of the log in the victory card ("Registro recuperado" by default).
@@ -340,13 +345,15 @@ function parseRuleText(text) {
 export function createNetwork(level) {
   const segments = level.segments.map((s) => ({ id: s.id, label: s.label }));
   /** @type {Network} */
-  const network = { segments, hosts: [] };
+  const network = { segments, registry: structuredClone(level.registry), hosts: [] };
 
   for (const def of level.hosts) {
     /** @type {Host} */
     const host = {
       name: def.name,
       refusesSsh: def.ssh === false,
+      silent: def.silent === true,
+      identifiedBy: def.identifiedBy,
       services: structuredClone(def.services ?? []),
       interfaces: [],
       routes: [],
@@ -1045,15 +1052,32 @@ export function trace(network, fromName, dstIp, source = null, connection = []) 
 }
 
 /**
- * Simulates one echo request and its reply. It succeeds only when the request is
- * delivered and the reply (sent from the destination host to the request's source
- * address) is delivered too.
+ * Simulates one echo request and its reply. A machine whose firewall drops the probes takes it without a word.
  * @param {Network} network - The network.
  * @param {string} fromName - Name of the pinging host.
  * @param {number} dstIp - Destination address.
  * @returns {PingResult} Request path, reply path and overall success.
  */
 export function ping(network, fromName, dstIp) {
+  const outcome = reach(network, fromName, dstIp);
+  const { request } = outcome;
+  const destination = request.hops[request.hops.length - 1].host;
+  if (!outcome.ok || destination === fromName || !getHost(network, destination).silent) {
+    return outcome;
+  }
+  return { ...outcome, ok: false, request: { ...request, outcome: 'dropped' }, reply: null, errorHeard: false };
+}
+
+/**
+ * Sends a packet to an address and brings its answer back, whatever a firewall thinks of it. It succeeds only when the request is
+ * delivered and the reply (sent from the destination host to the request's source
+ * address) is delivered too.
+ * @param {Network} network - The network.
+ * @param {string} fromName - Name of the sending host.
+ * @param {number} dstIp - Destination address.
+ * @returns {PingResult} Request path, reply path and overall success.
+ */
+export function reach(network, fromName, dstIp) {
   const origin = getHost(network, fromName);
   const src = sourceFor(origin, dstIp);
   const request = trace(network, fromName, dstIp);
@@ -1086,6 +1110,6 @@ export function probePath(network, fromName, dstIp) {
   const last = request.outcome === 'delivered' ? request.hops.length - 1 : -1;
   const replies = request.hops.map((hop, i) => (
     i === 0 ? null : trace(network, hop.host, hop.src, i === last ? dstIp : null, request.translations.filter((change) => change.hop < i))));
-  const answers = replies.map((reply) => reply === null || reply.outcome === 'delivered');
+  const answers = replies.map((reply, i) => reply === null || (reply.outcome === 'delivered' && !(i === last && getHost(network, request.hops[i].host).silent)));
   return { request, answers, replies };
 }
