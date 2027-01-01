@@ -2086,6 +2086,14 @@ html[lang="en"] .flag-uk {
   font-size: 15px;
 }
 
+.one-screen .pane-topology:not(.enlarged) .network-box-name {
+  font-size: 19px;
+}
+
+.one-screen .pane-topology:not(.enlarged) .network-box-note {
+  display: none;
+}
+
 .one-screen .link-ip.lowered {
   transform: translateY(23px);
 }
@@ -2496,6 +2504,11 @@ html[lang="en"] .flag-uk {
   .scene-view-fibre {
     --base: 32% 89%;
   }
+
+  /* The nose of the ship is to the right of the middle. */
+  .scene-view-hangar img {
+    object-position: 68% 50%;
+  }
 }
 
 .agents .dialog {
@@ -2663,4 +2676,45 @@ html[lang="en"] .flag-uk {
   from {
     opacity: 0;
   }
+}
+
+/* The box that stands for a part of the network already explored. */
+.network-box rect {
+  fill: rgba(77, 232, 255, 0.05);
+  stroke: #4f6f82;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.network-box text {
+  font-family: var(--sans);
+  paint-order: stroke;
+  stroke: var(--net-bg);
+  stroke-width: 3px;
+}
+
+.network-box-name {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--net-text);
+}
+
+.network-box-note {
+  font-size: 11px;
+  fill: #9fb6c6;
+}
+
+/* The lights of the ship try twice before they stay on. */
+.scene-view-hangar.running .scene-on {
+  animation: hangar-wake 2.8s ease-in;
+}
+
+@keyframes hangar-wake {
+  0% { opacity: 0; }
+  8% { opacity: 0.5; }
+  14% { opacity: 0.05; }
+  40% { opacity: 0.1; }
+  46% { opacity: 0.7; }
+  54% { opacity: 0.25; }
+  100% { opacity: 1; }
 }

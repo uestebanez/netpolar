@@ -39,7 +39,7 @@ import {
 } from './i18n.js';
 
 /** What sounds after a command that only reads the machine it runs on, by the name the shells report in both systems. */
-const READING_SOUNDS = { 'ip-addr': 'listed', 'ip-route-show': 'listed', 'ip-rule-show': 'listed', 'ip-route-get': 'queried' };
+const READING_SOUNDS = { 'ip-addr': 'listed', 'ip-route-show': 'listed', 'ip-rule-show': 'listed', 'ip-route-get': 'queried', whois: 'queried' };
 /** What sounds when something happens to the packet of a ping, of a trace and of an ssh. */
 const PING_SOUNDS = { sent: 'sent', returned: 'returned', lost: 'failed' };
 const TRACE_SOUNDS = { hop: 'scanned', returned: 'located', lost: 'failed' };
@@ -662,10 +662,10 @@ function keypadContext() {
     return { addresses: [], devices: [] };
   }
   const { hosts } = currentView.network;
-  const known = shownLevel.hosts.filter((host) => !currentView.hiddenHosts.includes(host.name));
+  const known = shownLevel.hosts.filter((host) => host.inside === undefined && !currentView.hiddenHosts.includes(host.name));
   const drawn = [
     // As in the drawing: nothing of a segment nobody knows about, not even the address a router has there.
-    ...shownLevel.segments.filter((segment) => currentView.knownSegments.has(segment.id)).map((segment) => segment.label),
+    ...shownLevel.segments.filter(({ id, inside }) => inside === undefined && currentView.knownSegments.has(id) && !currentView.unlabelledSegments.includes(id)).map((segment) => segment.label),
     ...hosts.filter((host) => known.some(({ name }) => name === host.name))
       .flatMap((host) => host.interfaces.filter((iface) => currentView.knownSegments.has(iface.segment)).flatMap((iface) => iface.addresses.map(({ ip }) => formatIp(ip)))),
   ];
@@ -889,6 +889,7 @@ function applyView(view, options = {}) {
   currentView = view;
   // While an animation plays, the drawing reveals each machine when it answers and applies this at the end.
   topology.setHidden(view.hiddenHosts, view.disguisedHosts);
+  topology.setUnlabelled(view.unlabelledSegments);
   topology.setAddresses(view.network.hosts);
   topology.setRouters(view.network.hosts.filter(isForwarding).map((host) => host.name));
   if (pendingHostMoves === 0) {

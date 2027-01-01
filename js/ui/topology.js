@@ -113,11 +113,11 @@ function boxEdge(center, half, target) {
  * @returns {string} String key.
  */
 function kindKey(shape, forward, kind) {
-  if (forward || shape === 'router') {
-    return 'topology.router';
-  }
   if (kind !== undefined && shape !== 'unknown') {
     return kind;
+  }
+  if (forward || shape === 'router') {
+    return 'topology.router';
   }
   return { terminal: 'topology.terminal', unknown: 'topology.unknown' }[shape] ?? 'topology.server';
 }
@@ -209,6 +209,10 @@ export function createTopology(root) {
   let hostViews = {};
   /** Bar and label of each segment. */
   let segmentViews = [];
+  /** Functions that write the texts of the boxes that stand for a part of the network. */
+  let boxWriters = [];
+  /** Ids of the segments drawn without their label. */
+  let unlabelled = new Set();
   /** Names of the hosts the drawing hides now. */
   let hidden = new Set();
   /** Names of the hosts it has to hide once no animation is playing. */
@@ -334,6 +338,8 @@ export function createTopology(root) {
     hostGroups = {};
     hostViews = {};
     segmentViews = [];
+    boxWriters = [];
+    unlabelled = new Set(level.segments.filter(({ labelWhenAsked }) => labelWhenAsked).map(({ id }) => id));
     drawn = level;
     hidden = new Set(level.hosts.filter((host) => host.hidden).map((host) => host.name));
     hiddenDue = new Set(hidden);
@@ -351,9 +357,11 @@ export function createTopology(root) {
     for (const segment of level.segments) {
       segmentsById[segment.id] = segment;
     }
+    const boxesById = Object.fromEntries((level.boxes ?? []).map((box) => [box.id, box]));
     for (const host of level.hosts) {
-      hostPos[host.name] = host.pos;
-      hostBoxes[host.name] = { half: halfSize(shapeNow(host)), nameAbove: host.nameSide === 'top' };
+      const box = boxesById[host.inside];
+      hostPos[host.name] = box?.pos ?? host.pos;
+      hostBoxes[host.name] = { half: box?.half ?? halfSize(shapeNow(host)), nameAbove: host.nameSide === 'top' };
     }
 
     const segmentLayer = svgEl('g', { class: 'layer-segments' });
@@ -362,7 +370,7 @@ export function createTopology(root) {
     const labelLayer = svgEl('g', { class: 'layer-labels' });
     overlay = svgEl('g', { class: 'layer-overlay' });
 
-    for (const segment of level.segments) {
+    for (const segment of level.segments.filter(({ inside }) => inside === undefined)) {
       const bar = svgEl('line', {
         x1: segment.from[0], y1: segment.from[1], x2: segment.to[0], y2: segment.to[1], class: 'segment-bar',
       });
@@ -372,10 +380,19 @@ export function createTopology(root) {
       labelLayer.append(labels);
     }
 
-    for (const host of level.hosts) {
+    for (const box of Object.values(boxesById)) {
+      const group = drawBox(box);
+      hostLayer.append(group);
+      for (const host of level.hosts.filter(({ inside }) => inside === box.id)) {
+        hostGroups[host.name] = group;
+        for (const { name, segment } of host.interfaces) {
+          anchors[`${host.name}/${name}`] = anchorOf(segmentsById[segment], box.pos, boxesById);
+        }
+      }
+    }
+    for (const host of level.hosts.filter(({ inside }) => inside === undefined)) {
       const links = host.interfaces.map((iface) => {
-        const segment = segmentsById[iface.segment];
-        const anchor = projectOnSegment(segment.from, segment.to, host.pos);
+        const anchor = anchorOf(segmentsById[iface.segment], host.pos, boxesById);
         anchors[`${host.name}/${iface.name}`] = anchor;
         const line = svgEl('line', { x1: host.pos[0], y1: host.pos[1], x2: anchor[0], y2: anchor[1], class: 'link-line' });
         linkLayer.append(line);
@@ -395,6 +412,49 @@ export function createTopology(root) {
     root.append(svg);
     relabel(level);
     setConsoleHost(level.console);
+  }
+
+  /**
+   * Finds where the cable of a machine ends: at its segment, or at the edge of the box that holds it.
+   * @param {{from: number[], to: number[], inside: (string|undefined)}} segment - Segment of the cable.
+   * @param {number[]} pos - Centre of the machine.
+   * @param {Object<string, {pos: number[], half: number[]}>} boxes - Boxes of the drawing, by id.
+   * @returns {number[]} Point [x, y].
+   */
+  function anchorOf(segment, pos, boxes) {
+    const box = boxes[segment.inside];
+    if (box === undefined) {
+      return projectOnSegment(segment.from, segment.to, pos);
+    }
+    return pos === box.pos ? pos : boxEdge(box.pos, box.half, pos);
+  }
+
+  /**
+   * Draws the box that stands for a part of the network.
+   * @param {{label: string, note: string, pos: number[], half: number[]}} box - Box as defined in the level.
+   * @returns {SVGElement} The box, with its texts.
+   */
+  function drawBox({ label, note, pos: [x, y], half: [halfWidth, halfHeight] }) {
+    const group = svgEl('g', { class: 'network-box' });
+    const texts = [[label, y - 2, 'network-box-name'], [note, y + 15, 'network-box-note']].map(([key, at, className]) => {
+      const text = svgEl('text', { x, y: at, 'text-anchor': 'middle', class: className });
+      return { text, key };
+    });
+    group.append(svgEl('rect', { x: x - halfWidth, y: y - halfHeight, width: halfWidth * 2, height: halfHeight * 2, rx: 10 }), ...texts.map(({ text }) => text));
+    boxWriters.push(() => texts.forEach(({ text, key }) => {
+      text.textContent = t(key);
+    }));
+    return group;
+  }
+
+  /**
+   * Says which segments are drawn without their label, because the player has not asked what addresses they have.
+   * @param {string[]} ids - Ids of the segments.
+   * @returns {void}
+   */
+  function setUnlabelled(ids) {
+    unlabelled = new Set(ids);
+    segmentViews.forEach(paintSegment);
   }
 
   /**
@@ -518,7 +578,7 @@ export function createTopology(root) {
     const unknown = !knownSegments(drawn, hidden).has(segment.id);
     bar.classList.toggle('unknown', unknown);
     labels.textContent = '';
-    if (!unknown) {
+    if (!unknown && !unlabelled.has(segment.id)) {
       drawSegmentLabel(labels, segment);
     }
   }
@@ -601,6 +661,7 @@ export function createTopology(root) {
       return;
     }
     svg.setAttribute('aria-label', t('topology.diagram', { title: level.title }));
+    boxWriters.forEach((write) => write());
     for (const view of Object.values(hostViews)) {
       view.write();
     }
@@ -630,7 +691,7 @@ export function createTopology(root) {
    * @returns {void}
    */
   function setAddresses(hosts) {
-    for (const host of hosts) {
+    for (const host of hosts.filter(({ name }) => hostViews[name] !== undefined)) {
       const view = hostViews[host.name];
       // The same address with two masks is written once.
       view.addresses = Object.fromEntries(host.interfaces.map(({ name, addresses }) => (
@@ -689,6 +750,10 @@ export function createTopology(root) {
       const length = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
       lengths.push(length);
       total += length;
+    }
+    if (total === 0) {
+      // From one machine to another inside the same box.
+      return Promise.resolve();
     }
     return new Promise((resolve) => {
       const start = performance.now();
@@ -762,13 +827,14 @@ export function createTopology(root) {
     const pos = hostPos[hostName];
     const { half, nameAbove } = hostBoxes[hostName];
     const width = text.length * 6.4 + indent + 6;
-    let left = Math.max(4, Math.min(VIEW_WIDTH - width - 4, pos[0] - width / 2));
+    const [viewWidth] = drawn.size ?? [VIEW_WIDTH];
+    let left = Math.max(4, Math.min(viewWidth - width - 4, pos[0] - width / 2));
     // Over the machine, clear of its name; under it when there is no room.
     const over = pos[1] - half[1] - 22 - (nameAbove ? KIND_GAP : 0);
     let y = over >= 14 ? over : pos[1] + half[1] + 20 + (nameAbove ? 0 : KIND_GAP);
     if (beside) {
       const right = pos[0] + half[0] + 12;
-      left = right + width + 4 <= VIEW_WIDTH ? right : pos[0] - half[0] - 12 - width;
+      left = right + width + 4 <= viewWidth ? right : pos[0] - half[0] - 12 - width;
       y = pos[1];
     }
     const group = svgEl('g', { class: `${kind}-mark` });
@@ -885,7 +951,7 @@ export function createTopology(root) {
     group.append(box, text);
     overlay.append(group);
     const update = ([x, y], ttl) => {
-      const left = Math.max(TTL_WIDTH / 2 + 2, Math.min(VIEW_WIDTH - TTL_WIDTH / 2 - 2, x));
+      const left = Math.max(TTL_WIDTH / 2 + 2, Math.min((drawn.size ?? [VIEW_WIDTH])[0] - TTL_WIDTH / 2 - 2, x));
       // Over the packet; under it at the top edge of the drawing.
       const top = y - TTL_GAP >= TTL_HEIGHT / 2 + 2 ? y - TTL_GAP : y + TTL_GAP;
       group.setAttribute('transform', `translate(${left} ${top})`);
@@ -1027,8 +1093,11 @@ export function createTopology(root) {
   function drawHopBadge(hostName, ttl) {
     const [x, y] = hostPos[hostName];
     const { half } = hostBoxes[hostName];
-    const [cx, cy] = [x - half[0], y - half[1]];
-    const group = svgEl('g', { class: 'hop-badge' });
+    // The machines of a box share its corner, so their numbers go one after another.
+    const place = `${x} ${y}`;
+    const before = [...overlay.querySelectorAll('.hop-badge')].filter((badge) => badge.dataset.place === place).length;
+    const [cx, cy] = [x - half[0] + before * 25, y - half[1]];
+    const group = svgEl('g', { class: 'hop-badge', 'data-place': place });
     group.append(svgEl('circle', { cx, cy, r: 11 }));
     group.append(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle' }, String(ttl)));
     overlay.append(group);
@@ -1163,5 +1232,5 @@ export function createTopology(root) {
     });
   }
 
-  return { render, animate, showTrace, showScan, clearAnimation, setConsoleHost, setRouters, setAddresses, setHidden, showLookup, clearLookup, relabel, targetAt };
+  return { render, animate, showTrace, showScan, clearAnimation, setConsoleHost, setRouters, setAddresses, setHidden, setUnlabelled, showLookup, clearLookup, relabel, targetAt };
 }

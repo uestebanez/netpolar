@@ -52,6 +52,7 @@ const SHELLS = { linux, windows };
  * @property {boolean} kept - True when the level was solved in an earlier visit: it is shown solved, with its whole network, until it is reset.
  * @property {string[]} disguisedHosts - Names of the hosts marked `disguised` in the level that the player does not know what they are yet.
  * @property {Set<string>} knownSegments - Ids of the segments the player knows exist.
+ * @property {string[]} unlabelledSegments - Ids of the segments whose addresses the player has not asked about yet.
  */
 
 /**
@@ -274,6 +275,8 @@ export function createGame(options = {}) {
   let discovered = new Set();
   /** Names of the machines the player knows what they are in the current level; kept like `discovered`. */
   let exposed = new Set();
+  /** Blocks of addresses that `whois` has told in the current level; kept like `discovered`. */
+  let askedBlocks = new Set();
 
   /**
    * Finds the console dialect of a host: the one of the system being played, unless the level gives that host another one.
@@ -394,6 +397,11 @@ export function createGame(options = {}) {
     for (const name of level.reveals ?? level.hosts.map((host) => host.name)) {
       exposed.add(name);
     }
+    for (const { label } of level.segments) {
+      if (!level.staysHidden?.includes(label)) {
+        askedBlocks.add(label);
+      }
+    }
   }
 
   /**
@@ -444,6 +452,7 @@ export function createGame(options = {}) {
       kept,
       disguisedHosts: level.hosts.filter((host) => host.disguised && !exposed.has(host.name)).map((host) => host.name),
       knownSegments: knownSegments(level, hiddenHosts),
+      unlabelledSegments: level.segments.filter(({ label, labelWhenAsked }) => labelWhenAsked && !askedBlocks.has(label)).map(({ id }) => id),
     };
   }
 
@@ -462,6 +471,7 @@ export function createGame(options = {}) {
     triedMasks = [];
     discovered = new Set();
     exposed = new Set();
+    askedBlocks = new Set();
     refreshGoals(false);
   }
 
@@ -587,6 +597,9 @@ export function createGame(options = {}) {
       }
       for (const name of exposedHosts(outcome.effects)) {
         exposed.add(name);
+      }
+      for (const effect of outcome.effects.filter(({ type }) => type === 'block')) {
+        askedBlocks.add(effect.block);
       }
       const justSolved = refreshGoals(true);
       return { output, effects: outcome.effects, view: getView(justSolved) };
