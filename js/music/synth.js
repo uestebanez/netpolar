@@ -15,7 +15,7 @@ const SIDES = { bass: -0.35, arp: 0.6, lead: -0.45, drums: 0.3 };
 const FADE = 0.006;
 
 /** Level of each instrument. */
-const LEVELS = { bass: 0.42, arp: 0.13, lead: 0.2, drums: 0.5, round: 0.5, glass: 0.2, flute: 0.26, hollow: 0.15, chime: 0.24, reed: 0.2, growl: 0.36, brass: 0.19 };
+const LEVELS = { bass: 0.42, arp: 0.13, lead: 0.2, drums: 0.5, glass: 0.2, hollow: 0.15 };
 
 /**
  * Rounds a sample to eight bits.
@@ -57,22 +57,10 @@ function makeWaves(context) {
     arp: wave((x) => (x < 0.25 ? 0.9 : -0.3)),
     // Half saw, half sine: it sings over the rest without hurting.
     lead: wave((x) => 0.5 * (1 - 2 * x) + 0.45 * Math.sin(2 * Math.PI * x) + 0.1 * Math.sin(6 * Math.PI * x)),
-    // Almost only the note itself: soft and deep.
-    round: wave((x) => 0.8 * Math.sin(2 * Math.PI * x) + 0.18 * Math.sin(4 * Math.PI * x)),
     // High overtones over a clean note, like a small bell.
     glass: wave((x) => 0.6 * Math.sin(2 * Math.PI * x) + 0.22 * Math.sin(8 * Math.PI * x) + 0.12 * Math.sin(14 * Math.PI * x)),
-    // Air and little else.
-    flute: wave((x) => 0.75 * Math.sin(2 * Math.PI * x) + 0.16 * Math.sin(4 * Math.PI * x) + 0.08 * Math.sin(6 * Math.PI * x)),
     // A square: bright and hollow.
     hollow: wave((x) => (x < 0.5 ? 0.75 : -0.75)),
-    // The comb of a music box: the note and overtones far above it.
-    chime: wave((x) => 0.62 * Math.sin(2 * Math.PI * x) + 0.2 * Math.sin(12 * Math.PI * x) + 0.14 * Math.sin(20 * Math.PI * x)),
-    // Only odd overtones, softer and softer: wood and breath.
-    reed: wave((x) => 0.7 * Math.sin(2 * Math.PI * x) + 0.24 * Math.sin(6 * Math.PI * x) + 0.12 * Math.sin(10 * Math.PI * x)),
-    // A saw that folds over itself: an engine that does not want to start.
-    growl: wave((x) => 0.8 * Math.sin(2 * Math.PI * x + 1.6 * Math.sin(2 * Math.PI * x)) + 0.18 * (1 - 2 * x)),
-    // Overtones that fall slowly, like a horn.
-    brass: wave((x) => [1, 2, 3, 4, 5, 6].reduce((sum, k) => sum + (0.5 / k ** 0.8) * Math.sin(2 * Math.PI * k * x), 0)),
   };
 }
 

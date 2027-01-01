@@ -9,10 +9,8 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 /** Semitones over the root of each kind of chord. */
 const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], x: [0, 3, 7, 11], j: [0, 4, 7, 11], n: [0, 3, 7, 10], s: [0, 5, 7, 12] };
 
-/** Bass figures: "semitones over the root:rows". Those of a song in 6/8 or in 3/4 have bars of 12 rows instead of 16, and
- * those of a song in 7/8 have 14. */
+/** Bass figures: "semitones over the root:rows". */
 const BASS = {
-  rest: '-:16',
   hold: '0:16',
   walk: '0:6 0:2 7:4 12:4',
   drive: '0:2 0:2 12:1 0:1 0:2 0:2 7:1 12:1 0:2 7:2',
@@ -20,14 +18,11 @@ const BASS = {
   creep: '0:3 0:3 1:2 0:3 0:3 -1:2',
   engine: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 6:1 0:1 0:1 12:1 0:1 0:1 7:1 6:1',
   pulse: '0:1 0:1 12:1 0:1 0:1 12:1 0:1 12:1 0:1 0:1 12:1 0:1 0:1 12:1 7:1 12:1',
-  bounce: '-:2 0:2 -:2 0:2 -:2 0:2 -:2 0:1 12:1',
-  swell: '0:12',
-  sway: '0:6 7:6',
-  skip: '0:4 7:2 12:4 7:2',
-  waltz: '0:4 -:8',
-  stride: '0:4 7:4 12:4',
-  limp: '0:2 0:2 12:2 0:2 0:2 7:1 12:1 10:2',
-  stagger: '0:1 0:1 0:1 -:1 12:2 0:1 0:1 0:1 -:1 7:2 10:1 12:1',
+  stalk: '0:2 0:2 0:2 0:2 0:2 0:2 1:2 0:2',
+  lurch: '0:2 0:2 0:2 0:2 3:2 3:2 1:2 1:2',
+  motor: '0:1 0:1 -:1 0:1 12:1 0:1 -:1 0:1 0:1 0:1 -:1 0:1 1:2 0:2',
+  octaves: '0:2 12:2 0:2 12:2 0:2 12:2 0:2 12:2',
+  gallop: '0:2 0:1 0:1 12:2 0:1 0:1 0:2 0:1 0:1 7:2 12:2',
 };
 
 /** Rhythms of the arpeggios: "x" starts the chord, "." lets it sound, "-" silences it. A digit plays a single note of the chord. */
@@ -38,14 +33,9 @@ const ARPS = {
   offbeat: '--x.--x.--x.--xx',
   stabs: 'x-x-x..-x-x-x..-',
   uneven: 'x.-x.-x.-x.-x-x-',
-  spark: '0123120301231203',
-  drift: '3.....1.....',
-  bells: '0..2..3..2..',
-  rise: '0.1.2.3.2.1.',
-  turns: '-...2...3...',
-  crank: '0.2.1.3.2.1.',
-  cogs: '0.20.10.20.123',
-  shouts: 'x-..x-..x-..xx',
+  needle: '2...2...2...2.1.',
+  siren: '0.1.0.1.0.1.0.1.',
+  stab: 'x-----x---------',
 };
 
 /** Drum bars: kick, snare, closed hat, open hat and tom, one at a time. */
@@ -60,15 +50,10 @@ const DRUMS = {
   hunt: 'k.hkh.s.hkh.s.hh',
   rush: 'k.hks.hkk.hks.oh',
   alarm: 'k.kks.kkk.kksskk',
-  floor: 'k.o.k.oskho.k.os',
-  climb: 'k.o.k.oskssktsts',
-  breath: 'k.....h..h..',
-  swing: 'k..h.hs..h..',
-  dust: 'k.......h...',
-  waltz: 'k...h.h.s...',
-  seven: 'k.h.s.h.k.s.hh',
-  sprint: 'k.hks.h.kks.ts',
-  topple: 'k.s.k.s.ststtt',
+  clock: 'k.h.h.h.k.h.h.hh',
+  motor: 'k..hk.h.s..hk.hh',
+  build: 'k.k.t.t.ktktsstt',
+  go: 'k.h.s.h.k.k.s.hh',
 };
 
 /**
@@ -178,130 +163,115 @@ const VAULT_PARTS = {
 };
 
 /**
- * Level 3: the base finds out that it is not alone. A slow song in 6/8 and in a major key, open like the sky, and a bright race with the
- * same chords.
+ * Level 3: the base finds out that it is not alone, and somebody may be listening. The bass runs like an engine and the melody insists on two
+ * neighbouring notes, like an alarm.
  */
 const SIGNAL_PARTS = {
   intro: [
-    ['A j', 'swell', 'drift', '-', '-:12'],
-    ['D j', 'swell', 'drift', '-', '-:12'],
-    ['A j', 'swell', 'bells', '-', '-:12'],
-    ['E s', 'swell', 'bells', '-', '-:6 B4:6'],
+    ['G m', 'motor', 'rest', 'motor', '-:16'],
+    ['G m', 'motor', 'rest', 'motor', '-:12 D5:2 C#5:2'],
   ],
-  call: [
-    ['A j', 'sway', 'rise', 'breath', 'C#5:6 B4:2 A4:4'],
-    ['D j', 'sway', 'rise', 'breath', 'F#4:4 A4:2 C#5:6'],
-    ['F# n', 'sway', 'rise', 'breath', 'E5:6 C#5:4 B4:2'],
-    ['E s', 'sway', 'rise', 'breath', 'B4:10 -:2'],
-    ['A j', 'sway', 'rise', 'breath', 'C#5:6 E5:4 F#5:2'],
-    ['D j', 'sway', 'rise', 'breath', 'A5:6 F#5:6'],
-    ['B n', 'sway', 'rise', 'breath', 'D5:4 C#5:2 B4:6'],
-    ['E s', 'sway', 'rise', 'breath', 'E5:10 -:2'],
+  alarm: [
+    ['G m', 'motor', 'siren', 'motor', 'D5:2 C#5:2 D5:2 -:10'],
+    ['G# M', 'motor', 'siren', 'motor', 'D#5:2 D5:2 D#5:2 -:6 C5:4'],
+    ['G m', 'motor', 'siren', 'motor', 'D5:2 C#5:2 D5:2 A#4:2 G4:8'],
+    ['C# M', 'motor', 'siren', 'motor', 'G#4:2 C#5:2 F5:2 C#5:2 G#4:8'],
+    ['D# M', 'motor', 'offbeat', 'motor', 'G5:3 F#5:3 G5:2 D#5:8'],
+    ['C m', 'motor', 'offbeat', 'motor', 'G5:3 F5:3 D#5:2 C5:8'],
+    ['G# M', 'motor', 'stabs', 'motor', 'C5:2 D#5:2 G#5:4 G5:4 D#5:4'],
+    ['D M', 'motor', 'stabs', 'build', 'F#5:4 D#5:4 D5:4 C5:4'],
   ],
-  answer: [
-    ['G j', 'skip', 'rise', 'swing', 'B4:4 D5:2 F#5:6'],
-    ['D j', 'skip', 'rise', 'swing', 'E5:4 F#5:2 A5:6'],
-    ['A j', 'skip', 'rise', 'swing', 'G#5:4 E5:2 C#5:6'],
-    ['E s', 'skip', 'rise', 'swing', 'B4:4 C#5:2 E5:6'],
-    ['G j', 'skip', 'rise', 'swing', 'B5:6 A5:2 F#5:4'],
-    ['D j', 'skip', 'rise', 'swing', 'A5:6 E5:2 F#5:4'],
-    ['B n', 'skip', 'rise', 'swing', 'D5:4 F#5:2 A5:6'],
-    ['E s', 'skip', 'rise', 'swing', 'B5:10 -:2'],
+  watch: [
+    ['G m', 'motor', 'rest', 'motor', '-:8 G4:2 G#4:2 G4:4'],
+    ['C# M', 'motor', 'rest', 'motor', '-:8 F4:2 G4:2 G#4:4'],
+    ['G m', 'motor', 'siren', 'motor', '-:8 A#4:2 C5:2 C#5:4'],
+    ['D M', 'motor', 'siren', 'build', 'D5:12 -:4'],
   ],
-  horizon: [
-    ['A j', 'swell', 'bells', '-', 'E5:12'],
-    ['G j', 'swell', 'bells', '-', 'F#5:12'],
-    ['D j', 'swell', 'drift', '-', 'C#5:6 A4:6'],
-    ['E s', 'swell', 'drift', '-', '-:12'],
+  wall: [
+    ['C m', 'motor', 'stabs', 'motor', 'D#5:4 D5:4 C5:4 G4:4'],
+    ['G# M', 'motor', 'stabs', 'motor', 'D#5:4 C5:4 G#4:8'],
+    ['D# M', 'motor', 'stabs', 'motor', 'G5:4 F5:4 D#5:4 A#4:4'],
+    ['D M', 'motor', 'stabs', 'build', 'F#5:2 G5:2 F#5:2 D#5:2 D5:8'],
   ],
 };
 
 const SIGNAL_RUSH_PARTS = {
   intro: [
-    ['F# n', 'rest', 'spark', 'ticks', '-:16'],
-    ['D j', 'rest', 'spark', 'ticks', '-:16'],
-    ['A M', 'bounce', 'spark', 'floor', '-:16'],
-    ['E s', 'bounce', 'spark', 'climb', '-:8 E5:2 F#5:2 G#5:2 B5:2'],
+    ['G n', 'gallop', 'rest', 'ticks', '-:16'],
+    ['C M', 'gallop', 'offbeat', 'fill', '-:8 D5:2 F5:2 G5:2 A5:2'],
   ],
   race: [
-    ['F# n', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 F#5:2 A5:4 C#6:4'],
-    ['D j', 'bounce', 'spark', 'floor', 'B5:3 A5:3 F#5:2 A5:8'],
-    ['A M', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 E5:2 A5:4 B5:4'],
-    ['E s', 'bounce', 'spark', 'floor', 'G#5:3 B5:3 E5:2 B5:8'],
-    ['F# n', 'bounce', 'spark', 'floor', 'C#6:3 A5:3 F#5:2 A5:4 C#6:4'],
-    ['D j', 'bounce', 'spark', 'floor', 'D6:3 C#6:3 A5:2 F#5:8'],
-    ['B n', 'bounce', 'spark', 'floor', 'F#5:2 A5:2 B5:2 D6:6 C#6:4'],
-    ['E s', 'bounce', 'spark', 'climb', 'B5:4 G#5:4 B5:4 E6:4'],
+    ['G n', 'gallop', 'offbeat', 'go', 'G5:2 F5:1 G5:1 D5:4 F5:2 G5:2 A#5:4'],
+    ['C M', 'gallop', 'offbeat', 'go', 'G5:2 E5:2 C5:4 D5:2 E5:2 G5:4'],
+    ['G n', 'gallop', 'offbeat', 'go', 'G5:2 F5:1 G5:1 D5:4 F5:2 G5:2 A#5:4'],
+    ['C M', 'gallop', 'offbeat', 'go', 'A5:2 G5:2 E5:4 G5:8'],
+    ['D# M', 'gallop', 'offbeat', 'go', 'A#5:4 G5:2 D#5:2 G5:4 A#5:4'],
+    ['F M', 'gallop', 'offbeat', 'go', 'C6:4 A5:2 F5:2 A5:4 C6:4'],
+    ['G n', 'gallop', 'offbeat', 'go', 'A#5:2 A5:2 G5:4 F5:2 D5:2 G5:4'],
+    ['D M', 'gallop', 'offbeat', 'fill', 'F#5:4 A5:4 D6:4 A5:4'],
   ],
   flight: [
-    ['D j', 'bounce', 'stabs', 'floor', 'F#5:6 A5:6 C#6:4'],
-    ['E M', 'bounce', 'stabs', 'floor', 'B5:6 G#5:6 E5:4'],
-    ['F# n', 'bounce', 'stabs', 'floor', 'A5:6 C#6:6 E6:4'],
-    ['A M', 'bounce', 'stabs', 'climb', 'C#6:8 B5:4 A5:4'],
+    ['C m', 'gallop', 'stabs', 'go', 'C5:2 D#5:2 G5:4 F5:2 D#5:2 C5:4'],
+    ['G n', 'gallop', 'stabs', 'go', 'D5:2 G5:2 A#5:4 A5:2 G5:2 D5:4'],
+    ['D# M', 'gallop', 'stabs', 'go', 'G5:4 A#5:4 G5:4 D#5:4'],
+    ['D M', 'gallop', 'stabs', 'fill', 'F#5:4 A5:4 C6:4 A5:4'],
   ],
 };
 
-/**
- * Level 4: a hangar where nobody works any more. A slow waltz in F minor, like a music box that somebody left wound up, and a limping race
- * in bars of seven, which never lets the player settle.
- */
+/** Level 4: an abandoned spaceport. A bass like steps behind the player and a low melody of notes that clash; then it breaks into a run. */
 const HANGAR_PARTS = {
   intro: [
-    ['F m', 'swell', 'turns', '-', '-:12'],
-    ['C# j', 'swell', 'turns', '-', '-:12'],
-    ['F m', 'swell', 'turns', 'dust', '-:12'],
-    ['C M', 'swell', 'turns', 'dust', '-:8 G4:4'],
+    ['C m', 'stalk', 'rest', 'rest', '-:16'],
+    ['C m', 'stalk', 'needle', 'clock', '-:16'],
   ],
-  box: [
-    ['F m', 'waltz', 'turns', 'dust', 'G#4:4 C5:4 F5:4'],
-    ['D# M', 'waltz', 'turns', 'dust', 'D#5:8 A#4:4'],
-    ['C# j', 'waltz', 'turns', 'dust', 'C5:4 C#5:4 F5:4'],
-    ['G# M', 'waltz', 'turns', 'dust', 'D#5:12'],
-    ['A# m', 'waltz', 'turns', 'dust', 'C#5:6 C5:2 A#4:4'],
-    ['F m', 'waltz', 'turns', 'dust', 'C5:8 G#4:4'],
-    ['G d', 'waltz', 'turns', 'dust', 'A#4:4 G4:4 C#5:4'],
-    ['C M', 'waltz', 'turns', 'dust', 'C5:6 A#4:2 G4:4'],
+  stalk: [
+    ['C m', 'stalk', 'needle', 'clock', 'C4:3 D#4:3 D4:2 C4:8'],
+    ['C# M', 'stalk', 'needle', 'clock', 'C#4:3 F4:3 D#4:2 C#4:8'],
+    ['C m', 'stalk', 'needle', 'clock', 'G4:3 F#4:3 G4:2 C5:4 B4:4'],
+    ['F# d', 'lurch', 'needle', 'clock', 'A4:6 F#4:2 D#4:8'],
+    ['C m', 'stalk', 'stab', 'clock', 'C5:3 D#5:3 D5:2 C5:4 G4:4'],
+    ['C# M', 'stalk', 'stab', 'clock', 'G#4:3 C#5:3 F5:2 D#5:4 C#5:4'],
+    ['F# d', 'lurch', 'siren', 'clock', 'C5:4 D#5:4 F#5:4 D#5:4'],
+    ['G M', 'stalk', 'siren', 'build', 'B4:4 D5:4 F5:4 G5:4'],
   ],
-  dance: [
-    ['F m', 'stride', 'crank', 'waltz', 'F5:6 G5:2 G#5:4'],
-    ['C# j', 'stride', 'crank', 'waltz', 'G#5:4 F5:4 C5:4'],
-    ['D# M', 'stride', 'crank', 'waltz', 'G5:6 F5:2 D#5:4'],
-    ['C m', 'stride', 'crank', 'waltz', 'D#5:8 C5:4'],
-    ['A# m', 'stride', 'crank', 'waltz', 'F5:4 C#5:4 A#4:4'],
-    ['G# M', 'stride', 'crank', 'waltz', 'C5:4 D#5:4 G#5:4'],
-    ['C# j', 'stride', 'crank', 'waltz', 'F5:8 C#5:4'],
-    ['C M', 'stride', 'crank', 'waltz', 'E5:4 G5:4 -:4'],
+  lurk: [
+    ['C m', 'stalk', 'rest', 'clock', '-:12 C5:2 C#5:2'],
+    ['F# d', 'stalk', 'stab', 'clock', 'C5:12 -:4'],
+    ['C m', 'stalk', 'rest', 'clock', '-:12 D#5:2 D5:2'],
+    ['C# M', 'lurch', 'stab', 'build', 'C#5:12 -:4'],
   ],
-  empty: [
-    ['F m', 'swell', 'turns', '-', '-:4 C5:8'],
-    ['C# j', 'swell', 'turns', '-', '-:12'],
-    ['A# m', 'swell', 'turns', 'dust', '-:4 C#5:8'],
-    ['C s', 'swell', 'turns', 'dust', '-:12'],
+  close: [
+    ['C m', 'stalk', 'siren', 'clock', 'G4:3 G#4:3 G4:2 D#4:8'],
+    ['G# M', 'stalk', 'siren', 'clock', 'C5:3 C#5:3 C5:2 G#4:8'],
+    ['C# M', 'stalk', 'siren', 'clock', 'F5:3 D#5:3 C#5:2 G#4:8'],
+    ['G M', 'stalk', 'siren', 'clock', 'F5:3 D#5:3 D5:2 B4:8'],
+    ['C m', 'lurch', 'siren', 'clock', 'C5:3 D#5:3 D5:2 C5:4 G4:4'],
+    ['F# d', 'lurch', 'siren', 'clock', 'D#5:4 C5:4 A4:4 F#4:4'],
+    ['C# M', 'stalk', 'stab', 'clock', 'F5:3 G#5:3 F5:2 C#5:8'],
+    ['G M', 'stalk', 'siren', 'build', 'B4:4 D5:4 G5:4 F5:4'],
   ],
 };
 
 const HANGAR_RUSH_PARTS = {
   intro: [
-    ['F m', 'limp', 'cogs', '-', '-:14'],
-    ['F m', 'limp', 'cogs', 'seven', '-:14'],
-    ['C# M', 'limp', 'cogs', 'seven', '-:14'],
-    ['C M', 'limp', 'cogs', 'topple', '-:8 C5:2 C#5:2 E5:2'],
+    ['C m', 'octaves', 'rest', 'clock', '-:16'],
+    ['G M', 'octaves', 'stab', 'fill', '-:8 G4:2 B4:2 D5:2 F5:2'],
   ],
-  limp: [
-    ['F m', 'limp', 'cogs', 'seven', 'F5:2 G#5:2 C6:4 A#5:2 G#5:2 G5:2'],
-    ['F m', 'limp', 'cogs', 'seven', 'F5:6 C5:2 D#5:2 F5:4'],
-    ['D# M', 'limp', 'cogs', 'seven', 'G5:2 A#5:2 D#6:4 C#6:2 A#5:2 G5:2'],
-    ['D# M', 'limp', 'cogs', 'seven', 'A#5:8 G5:2 D#5:4'],
-    ['C# M', 'limp', 'cogs', 'seven', 'F5:2 G#5:2 C#6:4 C6:2 G#5:2 F5:2'],
-    ['A# m', 'limp', 'cogs', 'seven', 'C#6:4 A#5:4 F5:2 C#5:4'],
-    ['G d', 'limp', 'cogs', 'seven', 'G5:2 A#5:2 C#6:2 A#5:2 G5:2 A#5:4'],
-    ['C M', 'limp', 'cogs', 'topple', 'C6:4 G5:4 E5:2 G5:4'],
+  race: [
+    ['C m', 'octaves', 'offbeat', 'go', 'C5:2 D5:2 D#5:4 D5:2 C5:2 G4:4'],
+    ['G# M', 'octaves', 'offbeat', 'go', 'C5:2 D#5:2 G#5:4 G5:2 D#5:2 C5:4'],
+    ['D# M', 'octaves', 'offbeat', 'go', 'A#4:2 D#5:2 G5:4 F5:2 D#5:2 A#4:4'],
+    ['A# M', 'octaves', 'offbeat', 'go', 'D5:2 F5:2 A#5:4 G#5:2 F5:2 D5:4'],
+    ['C m', 'octaves', 'offbeat', 'go', 'C5:2 D5:2 D#5:4 D5:2 C5:2 G5:4'],
+    ['G# M', 'octaves', 'offbeat', 'go', 'C5:2 D#5:2 G#5:4 G5:2 D#5:2 C5:4'],
+    ['F m', 'octaves', 'offbeat', 'go', 'G#5:4 G5:2 F5:2 G#5:4 C6:4'],
+    ['G M', 'octaves', 'offbeat', 'fill', 'B5:6 G5:2 D5:4 G5:4'],
   ],
-  engine: [
-    ['F m', 'stagger', 'shouts', 'sprint', 'C6:1 -:1 C6:1 -:1 G#5:4 F5:2 G#5:4'],
-    ['F# M', 'stagger', 'shouts', 'sprint', 'C#6:1 -:1 C#6:1 -:1 A#5:4 F#5:2 A#5:4'],
-    ['F m', 'stagger', 'shouts', 'sprint', 'C6:1 -:1 C6:1 -:1 G#5:4 C6:2 F6:4'],
-    ['C M', 'stagger', 'shouts', 'topple', 'E6:4 C6:4 A#5:2 G5:4'],
+  trap: [
+    ['C m', 'octaves', 'stabs', 'go', 'C5:1 -:1 C5:1 -:1 C#5:2 C5:2 -:8'],
+    ['F# d', 'octaves', 'stabs', 'go', 'D#5:1 -:1 D#5:1 -:1 F#5:2 D#5:2 -:8'],
+    ['C m', 'octaves', 'stabs', 'go', 'G5:1 -:1 G5:1 -:1 G#5:2 G5:2 -:8'],
+    ['G M', 'octaves', 'stabs', 'build', 'B4:4 D5:4 F5:4 G5:4'],
   ],
 };
 
@@ -354,7 +324,7 @@ function timeline(text) {
  * @returns {NoteEvent[][]} One list per row.
  */
 function compileBar([chord, bass, arp, drums, lead], voices) {
-  // Four beats of four rows, three of four, two of six or seven of two.
+  // Four beats of four rows.
   const rows = Array.from({ length: ARPS[arp].length }, () => []);
   const [root, kind] = chord.split(' ');
   for (const { what, row, rows: length } of timeline(BASS[bass])) {
@@ -405,8 +375,8 @@ export const SONGS = {
   countdown: compileSong(148, COUNTDOWN_PARTS, ['intro', 'theme', 'chase', 'theme', 'chase', 'chase'], 1),
   vault: compileSong(92, VAULT_PARTS, ['intro', 'whisper', 'hollow', 'whisper', 'hollow'], 1),
   vaultHunt: compileSong(132, VAULT_PARTS, ['intro', 'chase', 'alarm', 'chase', 'whisper', 'alarm'], 1),
-  signal: compileSong(88, SIGNAL_PARTS, ['intro', 'call', 'answer', 'horizon', 'call', 'answer', 'answer', 'horizon'], 1, { bass: 'round', arp: 'glass', lead: 'flute' }),
-  signalRush: compileSong(128, SIGNAL_RUSH_PARTS, ['intro', 'race', 'flight', 'race', 'flight', 'flight'], 1, { arp: 'glass', lead: 'hollow' }),
-  hangar: compileSong(112, HANGAR_PARTS, ['intro', 'box', 'dance', 'empty', 'box', 'dance', 'dance', 'empty'], 1, { bass: 'round', arp: 'chime', lead: 'reed' }),
-  hangarRush: compileSong(156, HANGAR_RUSH_PARTS, ['intro', 'limp', 'engine', 'limp', 'engine', 'engine'], 1, { bass: 'growl', arp: 'arp', lead: 'brass' }),
+  signal: compileSong(124, SIGNAL_PARTS, ['intro', 'alarm', 'watch', 'alarm', 'wall', 'watch'], 1, { arp: 'glass' }),
+  signalRush: compileSong(136, SIGNAL_RUSH_PARTS, ['intro', 'race', 'flight', 'race', 'flight'], 1),
+  hangar: compileSong(116, HANGAR_PARTS, ['intro', 'stalk', 'lurk', 'stalk', 'close', 'lurk'], 1, { lead: 'hollow' }),
+  hangarRush: compileSong(142, HANGAR_RUSH_PARTS, ['intro', 'race', 'trap', 'race', 'trap'], 1),
 };
