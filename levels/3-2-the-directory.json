@@ -71,7 +71,8 @@
         1000,
         400
       ],
-      "knownWith": "ifconfig.me"
+      "knownWith": "ifconfig.me",
+      "labelWhenAsked": true
     },
     {
       "id": "services",
@@ -665,6 +666,23 @@
       "nameSide": "top"
     }
   ],
+  "registry": [
+    {
+      "block": "203.0.113.64/27",
+      "name": "PLANET-FIBRE",
+      "owner": "Planetary Fibre Link"
+    },
+    {
+      "block": "198.51.100.128/26",
+      "name": "PUBLIC-SERVICES",
+      "owner": "Planetary Public Services"
+    },
+    {
+      "block": "192.0.2.32/28",
+      "name": "SPACEPORT",
+      "owner": "Spaceport"
+    }
+  ],
   "intro": [
     {
       "title": "¿Quién más hay en este planeta?",
@@ -704,6 +722,9 @@
     "Pide el directorio, en 198.51.100.150, y mira qué contesta.",
     "Si añades tu dirección y te sigue rechazando, averigua por qué.",
     "Añade la dirección correcta y entra en el directorio."
+  ],
+  "staysHidden": [
+    "203.0.113.64/27"
   ],
   "finale": "fibre",
   "hint": "El directorio dice cómo añadir una dirección: curl -X POST http://198.51.100.150/allow/ y detrás la dirección. La de ip addr no sirve, porque no es la que le llega. Pregunta cuál ven desde fuera con curl ifconfig.me y añade esa.",

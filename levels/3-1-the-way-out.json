@@ -71,7 +71,8 @@
         1000,
         400
       ],
-      "knownWith": "ifconfig.me"
+      "knownWith": "ifconfig.me",
+      "labelWhenAsked": true
     },
     {
       "id": "services",
@@ -667,6 +668,23 @@
       "nameSide": "top"
     }
   ],
+  "registry": [
+    {
+      "block": "203.0.113.64/27",
+      "name": "PLANET-FIBRE",
+      "owner": "Planetary Fibre Link"
+    },
+    {
+      "block": "198.51.100.128/26",
+      "name": "PUBLIC-SERVICES",
+      "owner": "Planetary Public Services"
+    },
+    {
+      "block": "192.0.2.32/28",
+      "name": "SPACEPORT",
+      "owner": "Spaceport"
+    }
+  ],
   "intro": [
     {
       "title": "Ha vuelto la energía",
@@ -699,7 +717,8 @@
   "staysHidden": [
     "203.0.113.65",
     "198.51.100.150",
-    "ifconfig.me"
+    "ifconfig.me",
+    "203.0.113.64/27"
   ],
   "hint": "Las redes de la base están en el dibujo. Explora cada una con nmap -sn y compara lo que sale con las máquinas que ya tenías. Cuando aparezca la nueva, mira sus puertos con nmap y léela con curl.",
   "outro": "<p>Hemos encontrado la salida: un router que une los domos con el resto del planeta. Y nos da una dirección, la de un directorio de instalaciones.</p><p>Lo que averiguaste de una red puede no valer al día siguiente. Quien cuida una red también la explora a menudo: así ve enseguida si ha aparecido una máquina que no debería estar.</p>",

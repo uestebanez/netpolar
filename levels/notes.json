@@ -69,6 +69,12 @@
         "from": "3-1-the-way-out",
         "example": "nmap -sn 192.168.5.0/24",
         "text": "<b>Otra vez.</b> Solo sale lo que está encendido en ese momento. Repítelo de vez en cuando: una red cambia."
+      },
+      {
+        "from": "4-2-the-silent-one",
+        "example": "nmap -Pn 192.168.5.20",
+        "text": "<b>Aunque no conteste.</b> Mira los puertos sin comprobar antes si la máquina está encendida. Úsalo cuando <code>nmap</code> diga <b>Host seems down</b> y creas que está ahí. Tarda más. <b>filtered</b> es un puerto del que no llega respuesta: un cortafuegos se la queda.",
+        "output": "Not shown: 999 filtered tcp ports (no-response)\nPORT    STATE SERVICE\n443/tcp open  https"
       }
     ]
   },
@@ -114,6 +120,18 @@
         "example": "curl http://192.168.5.20",
         "text": "<b>403 Forbidden.</b> La web te ha entendido, pero no tienes permiso. Puede que solo atienda a las direcciones de una lista.",
         "output": "403 Forbidden"
+      }
+    ]
+  },
+  {
+    "command": "whois",
+    "about": "Dice de quién es una dirección pública.",
+    "uses": [
+      {
+        "from": "4-1-whose-is-it",
+        "example": "whois 192.0.2.200",
+        "text": "<b>CIDR</b> es el bloque al que pertenece, con su máscara: lo que mide la red de su dueño. Las direcciones privadas, como las de <code>10.0.0.0/8</code>, no son de nadie. Pruébalo también en tu ordenador; puede que tengas que instalarlo.",
+        "output": "NetRange:       192.0.2.192 - 192.0.2.223\nCIDR:           192.0.2.192/27\nOrganization:   ..."
       }
     ]
   }

@@ -59,14 +59,16 @@
       "id": "fibre",
       "label": "203.0.113.64/27",
       "from": [
-        860,
-        400
+        95,
+        432
       ],
       "to": [
         1000,
-        400
+        432
       ],
-      "knownWith": "ifconfig.me"
+      "knownWith": "ifconfig.me",
+      "labelSide": "top",
+      "labelWhenAsked": true
     },
     {
       "id": "services",
@@ -80,6 +82,20 @@
         190
       ],
       "labelSide": "top"
+    },
+    {
+      "id": "port",
+      "label": "192.0.2.32/28",
+      "from": [
+        800,
+        516
+      ],
+      "to": [
+        1060,
+        516
+      ],
+      "labelSide": "top",
+      "labelWhenAsked": true
     }
   ],
   "hosts": [
@@ -462,10 +478,139 @@
       "kind": "kind.mirror",
       "emblem": "eye",
       "nameSide": "top"
+    },
+    {
+      "name": "203.0.113.74",
+      "pos": [
+        170,
+        516
+      ],
+      "forward": true,
+      "ssh": false,
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.74/27",
+          "segment": "fibre"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.mineEast"
+    },
+    {
+      "name": "203.0.113.81",
+      "pos": [
+        340,
+        516
+      ],
+      "forward": true,
+      "ssh": false,
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.81/27",
+          "segment": "fibre"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.mineWest"
+    },
+    {
+      "name": "203.0.113.86",
+      "pos": [
+        510,
+        516
+      ],
+      "forward": true,
+      "ssh": false,
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.86/27",
+          "segment": "fibre"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.station"
+    },
+    {
+      "name": "203.0.113.90",
+      "pos": [
+        690,
+        516
+      ],
+      "forward": true,
+      "ssh": false,
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "203.0.113.90/27",
+          "segment": "fibre"
+        },
+        {
+          "name": "eth1",
+          "address": "192.0.2.33/28",
+          "segment": "port"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.spaceport"
+    },
+    {
+      "name": "192.0.2.37",
+      "pos": [
+        860,
+        582
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "192.0.2.37/28",
+          "segment": "port"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.web",
+      "emblem": "page"
+    },
+    {
+      "name": "192.0.2.45",
+      "pos": [
+        990,
+        582
+      ],
+      "forward": false,
+      "ssh": false,
+      "shape": "server",
+      "disguised": true,
+      "identifiedBy": "curl",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "address": "192.0.2.45/28",
+          "segment": "port"
+        }
+      ],
+      "routes": [],
+      "kind": "kind.ships",
+      "emblem": "dock"
     }
   ],
   "size": [
     1112,
-    425
+    690
   ]
 }

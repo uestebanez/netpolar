@@ -69,6 +69,12 @@
         "from": "3-1-the-way-out",
         "example": "nmap -sn 192.168.5.0/24",
         "text": "<b>Again.</b> It only shows what is on at that moment. Repeat it from time to time: a network changes."
+      },
+      {
+        "from": "4-2-the-silent-one",
+        "example": "nmap -Pn 192.168.5.20",
+        "text": "<b>Even if it does not answer.</b> Looks at the ports without checking first whether the machine is on. Use it when <code>nmap</code> says <b>Host seems down</b> and you think it is there. It takes longer. <b>filtered</b> is a port that sends no answer: a firewall keeps it.",
+        "output": "Not shown: 999 filtered tcp ports (no-response)\nPORT    STATE SERVICE\n443/tcp open  https"
       }
     ]
   },
@@ -114,6 +120,18 @@
         "example": "curl http://192.168.5.20",
         "text": "<b>403 Forbidden.</b> The website understood you, but you are not allowed. It may only answer the addresses on a list.",
         "output": "403 Forbidden"
+      }
+    ]
+  },
+  {
+    "command": "whois",
+    "about": "Tells whose a public address is.",
+    "uses": [
+      {
+        "from": "4-1-whose-is-it",
+        "example": "whois 192.0.2.200",
+        "text": "<b>CIDR</b> is the block it belongs to, with its mask: how big the network of its owner is. Private addresses, like those of <code>10.0.0.0/8</code>, belong to nobody. Try it on your own computer too; you may have to install it.",
+        "output": "NetRange:       192.0.2.192 - 192.0.2.223\nCIDR:           192.0.2.192/27\nOrganization:   ..."
       }
     ]
   }

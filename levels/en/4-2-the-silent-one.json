@@ -1,0 +1,24 @@
+{
+  "title": "The one that does not answer",
+  "intro": [
+    {
+      "title": "The website of the spaceport",
+      "body": "<p>The router of the spaceport leads us to its website, at <b>192.0.2.37</b>. Read it with <code>curl</code>: it may say whether there is a ship left.</p>"
+    },
+    {
+      "title": "Silent is not the same as off",
+      "body": "<p>Before looking at the ports of a machine, <code>nmap</code> checks whether it answers. If it does not, nmap takes it for switched off and looks no further.</p><p>But it may have a <b>firewall</b>: a filter that decides which messages get through and throws the rest away without saying so. The ones of that check too.</p>"
+    },
+    {
+      "title": "Looking at the ports anyway",
+      "body": "<p><code>nmap -Pn</code> and an address skip the check and look at the ports straight away.</p><p>It takes longer: a filtered port does not answer, and you have to wait a little before giving it up for lost.</p>"
+    }
+  ],
+  "goalText": [
+    "Read the website of the spaceport, at 192.0.2.37.",
+    "Find an open port on the machine that controls the ships.",
+    "Read what it offers and see whether there is a ship left."
+  ],
+  "hint": "The website says that the ships are controlled from 192.0.2.45. That machine does not answer the probes of nmap, so use nmap -Pn 192.0.2.45. The port that shows up goes after the address: curl http://192.0.2.45:8080.",
+  "outro": "<p>There is a ship left: an automatic freighter with fuel for a single trip. We all fit. We cannot give it orders yet, but now we know where it is.</p><p>A machine that does not answer may still be there. Throwing <code>ping</code> away hides it from a quick look, but does not protect it: its port was still open to anyone. The firewall should only let through those who need it.</p>"
+}

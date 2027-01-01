@@ -1,6 +1,6 @@
 /**
- * Window with a picture that changes while the terminal tells what is going on: the reactor of the base that lights up, or the link that
- * joins the installations of the planet.
+ * Window with a picture that changes while the terminal tells what is going on: the reactor of the base that lights up, the link that
+ * joins the installations of the planet, or the ship that is left in the hangar.
  * @module ui/scene
  */
 
@@ -14,6 +14,7 @@ import { showDialog } from './dialog.js';
 const LINES = {
   reactor: ['reactor.on', 'reactor.checked', 'reactor.routing'],
   fibre: ['fibre.added', 'fibre.linked', 'fibre.others'],
+  hangar: ['hangar.found', 'hangar.awake', 'hangar.fuel'],
 };
 const STATES = ['off', 'on'];
 /** Times in ms: before the picture changes, before the first line, between letters and between lines. */

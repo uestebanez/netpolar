@@ -1,0 +1,24 @@
+{
+  "title": "Whose is it?",
+  "intro": [
+    {
+      "title": "Where is the spaceport?",
+      "body": "<p>The directory names a spaceport, but it does not give its address. If there is a ship left on this planet, it may be there.</p><p>We are looking outside now, so the base is folded into a box on the drawing. You can see all of it in \"Map\".</p>"
+    },
+    {
+      "title": "We are not the only ones on the fibre",
+      "body": "<p>From outside they see us as <b>203.0.113.70</b>, the address of our router on the fibre. The routers of the other installations are connected to it too, so they will have addresses of the same network.</p><p>What we do not know is how many addresses that network has.</p>"
+    },
+    {
+      "title": "Whose is an address?",
+      "body": "<p>Every public address has an owner, and there is a registry that anyone can ask. <code>whois</code> and an address tell you whose it is and which block it belongs to.</p><p>Look at the <b>CIDR</b> line: it is the whole block, with its mask. You can give it to <code>nmap</code> like that.</p>"
+    }
+  ],
+  "goalText": [
+    "Find out which block our outside address, 203.0.113.70, belongs to.",
+    "Find the routers of the other installations in that block.",
+    "Read their pages until you find the one of the spaceport."
+  ],
+  "hint": "whois 203.0.113.70 tells you the block on the CIDR line: 203.0.113.64/27. Explore it with nmap -sn 203.0.113.64/27 and read the page of each new router with curl http:// and its address.",
+  "outro": "<p>First you find out whose a network is and where it ends. Then you explore it, and never beyond: on the other side of the limit there is another owner.</p><p>Reading the pages of the routers was enough to know who is who. The page of a router should not be in sight of the whole network.</p><p>The one of the spaceport leads to another address: <b>192.0.2.37</b>.</p>"
+}
