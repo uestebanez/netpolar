@@ -9,7 +9,8 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 /** Semitones over the root of each kind of chord. */
 const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], x: [0, 3, 7, 11], j: [0, 4, 7, 11], n: [0, 3, 7, 10], s: [0, 5, 7, 12] };
 
-/** Bass figures: "semitones over the root:rows". Those of a song in 6/8 have bars of 12 rows instead of 16. */
+/** Bass figures: "semitones over the root:rows". Those of a song in 6/8 or in 3/4 have bars of 12 rows instead of 16, and
+ * those of a song in 7/8 have 14. */
 const BASS = {
   rest: '-:16',
   hold: '0:16',
@@ -23,6 +24,10 @@ const BASS = {
   swell: '0:12',
   sway: '0:6 7:6',
   skip: '0:4 7:2 12:4 7:2',
+  waltz: '0:4 -:8',
+  stride: '0:4 7:4 12:4',
+  limp: '0:2 0:2 12:2 0:2 0:2 7:1 12:1 10:2',
+  stagger: '0:1 0:1 0:1 -:1 12:2 0:1 0:1 0:1 -:1 7:2 10:1 12:1',
 };
 
 /** Rhythms of the arpeggios: "x" starts the chord, "." lets it sound, "-" silences it. A digit plays a single note of the chord. */
@@ -37,6 +42,10 @@ const ARPS = {
   drift: '3.....1.....',
   bells: '0..2..3..2..',
   rise: '0.1.2.3.2.1.',
+  turns: '-...2...3...',
+  crank: '0.2.1.3.2.1.',
+  cogs: '0.20.10.20.123',
+  shouts: 'x-..x-..x-..xx',
 };
 
 /** Drum bars: kick, snare, closed hat, open hat and tom, one at a time. */
@@ -55,6 +64,11 @@ const DRUMS = {
   climb: 'k.o.k.oskssktsts',
   breath: 'k.....h..h..',
   swing: 'k..h.hs..h..',
+  dust: 'k.......h...',
+  waltz: 'k...h.h.s...',
+  seven: 'k.h.s.h.k.s.hh',
+  sprint: 'k.hks.h.kks.ts',
+  topple: 'k.s.k.s.ststtt',
 };
 
 /**
@@ -228,6 +242,70 @@ const SIGNAL_RUSH_PARTS = {
 };
 
 /**
+ * Level 4: a hangar where nobody works any more. A slow waltz in F minor, like a music box that somebody left wound up, and a limping race
+ * in bars of seven, which never lets the player settle.
+ */
+const HANGAR_PARTS = {
+  intro: [
+    ['F m', 'swell', 'turns', '-', '-:12'],
+    ['C# j', 'swell', 'turns', '-', '-:12'],
+    ['F m', 'swell', 'turns', 'dust', '-:12'],
+    ['C M', 'swell', 'turns', 'dust', '-:8 G4:4'],
+  ],
+  box: [
+    ['F m', 'waltz', 'turns', 'dust', 'G#4:4 C5:4 F5:4'],
+    ['D# M', 'waltz', 'turns', 'dust', 'D#5:8 A#4:4'],
+    ['C# j', 'waltz', 'turns', 'dust', 'C5:4 C#5:4 F5:4'],
+    ['G# M', 'waltz', 'turns', 'dust', 'D#5:12'],
+    ['A# m', 'waltz', 'turns', 'dust', 'C#5:6 C5:2 A#4:4'],
+    ['F m', 'waltz', 'turns', 'dust', 'C5:8 G#4:4'],
+    ['G d', 'waltz', 'turns', 'dust', 'A#4:4 G4:4 C#5:4'],
+    ['C M', 'waltz', 'turns', 'dust', 'C5:6 A#4:2 G4:4'],
+  ],
+  dance: [
+    ['F m', 'stride', 'crank', 'waltz', 'F5:6 G5:2 G#5:4'],
+    ['C# j', 'stride', 'crank', 'waltz', 'G#5:4 F5:4 C5:4'],
+    ['D# M', 'stride', 'crank', 'waltz', 'G5:6 F5:2 D#5:4'],
+    ['C m', 'stride', 'crank', 'waltz', 'D#5:8 C5:4'],
+    ['A# m', 'stride', 'crank', 'waltz', 'F5:4 C#5:4 A#4:4'],
+    ['G# M', 'stride', 'crank', 'waltz', 'C5:4 D#5:4 G#5:4'],
+    ['C# j', 'stride', 'crank', 'waltz', 'F5:8 C#5:4'],
+    ['C M', 'stride', 'crank', 'waltz', 'E5:4 G5:4 -:4'],
+  ],
+  empty: [
+    ['F m', 'swell', 'turns', '-', '-:4 C5:8'],
+    ['C# j', 'swell', 'turns', '-', '-:12'],
+    ['A# m', 'swell', 'turns', 'dust', '-:4 C#5:8'],
+    ['C s', 'swell', 'turns', 'dust', '-:12'],
+  ],
+};
+
+const HANGAR_RUSH_PARTS = {
+  intro: [
+    ['F m', 'limp', 'cogs', '-', '-:14'],
+    ['F m', 'limp', 'cogs', 'seven', '-:14'],
+    ['C# M', 'limp', 'cogs', 'seven', '-:14'],
+    ['C M', 'limp', 'cogs', 'topple', '-:8 C5:2 C#5:2 E5:2'],
+  ],
+  limp: [
+    ['F m', 'limp', 'cogs', 'seven', 'F5:2 G#5:2 C6:4 A#5:2 G#5:2 G5:2'],
+    ['F m', 'limp', 'cogs', 'seven', 'F5:6 C5:2 D#5:2 F5:4'],
+    ['D# M', 'limp', 'cogs', 'seven', 'G5:2 A#5:2 D#6:4 C#6:2 A#5:2 G5:2'],
+    ['D# M', 'limp', 'cogs', 'seven', 'A#5:8 G5:2 D#5:4'],
+    ['C# M', 'limp', 'cogs', 'seven', 'F5:2 G#5:2 C#6:4 C6:2 G#5:2 F5:2'],
+    ['A# m', 'limp', 'cogs', 'seven', 'C#6:4 A#5:4 F5:2 C#5:4'],
+    ['G d', 'limp', 'cogs', 'seven', 'G5:2 A#5:2 C#6:2 A#5:2 G5:2 A#5:4'],
+    ['C M', 'limp', 'cogs', 'topple', 'C6:4 G5:4 E5:2 G5:4'],
+  ],
+  engine: [
+    ['F m', 'stagger', 'shouts', 'sprint', 'C6:1 -:1 C6:1 -:1 G#5:4 F5:2 G#5:4'],
+    ['F# M', 'stagger', 'shouts', 'sprint', 'C#6:1 -:1 C#6:1 -:1 A#5:4 F#5:2 A#5:4'],
+    ['F m', 'stagger', 'shouts', 'sprint', 'C6:1 -:1 C6:1 -:1 G#5:4 C6:2 F6:4'],
+    ['C M', 'stagger', 'shouts', 'topple', 'E6:4 C6:4 A#5:2 G5:4'],
+  ],
+};
+
+/**
  * One note of a score.
  * @typedef {Object} NoteEvent
  * @property {'bass'|'arp'|'lead'|'drums'} channel - Channel that plays it.
@@ -276,7 +354,7 @@ function timeline(text) {
  * @returns {NoteEvent[][]} One list per row.
  */
 function compileBar([chord, bass, arp, drums, lead], voices) {
-  // Four beats of four rows, or two of six.
+  // Four beats of four rows, three of four, two of six or seven of two.
   const rows = Array.from({ length: ARPS[arp].length }, () => []);
   const [root, kind] = chord.split(' ');
   for (const { what, row, rows: length } of timeline(BASS[bass])) {
@@ -329,4 +407,6 @@ export const SONGS = {
   vaultHunt: compileSong(132, VAULT_PARTS, ['intro', 'chase', 'alarm', 'chase', 'whisper', 'alarm'], 1),
   signal: compileSong(88, SIGNAL_PARTS, ['intro', 'call', 'answer', 'horizon', 'call', 'answer', 'answer', 'horizon'], 1, { bass: 'round', arp: 'glass', lead: 'flute' }),
   signalRush: compileSong(128, SIGNAL_RUSH_PARTS, ['intro', 'race', 'flight', 'race', 'flight', 'flight'], 1, { arp: 'glass', lead: 'hollow' }),
+  hangar: compileSong(112, HANGAR_PARTS, ['intro', 'box', 'dance', 'empty', 'box', 'dance', 'dance', 'empty'], 1, { bass: 'round', arp: 'chime', lead: 'reed' }),
+  hangarRush: compileSong(156, HANGAR_RUSH_PARTS, ['intro', 'limp', 'engine', 'limp', 'engine', 'engine'], 1, { bass: 'growl', arp: 'arp', lead: 'brass' }),
 };
