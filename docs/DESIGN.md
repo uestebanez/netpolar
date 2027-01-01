@@ -51,13 +51,13 @@ How the sketch does it:
 - A window explains the AI agents on entering the first challenge, once per visit, and again by pressing the clock (decided by Unai): when the
   time runs out they detect the player, lock the doors and leave everybody trapped, at the mercy of the mercenaries. So the clock is only seen in
   challenges with a limit.
-- A level with `timeLimit` (seconds) counts down. The challenges have 180, and the last ones of levels 2 and 3, which are longer, 240.
+- A level with `timeLimit` (seconds) counts down. The challenges have 180, and the last ones of levels 2, 3 and 4, which are longer, 240.
 - The addresses of a level are always the same (decided by Unai: changing them in each attempt was confusing).
 - The hall of fame is shared by all players (see below).
 - Every level has music of its own (decided by Unai on 2026-12-28): a calm song and another one for the countdown, which speeds up in the last
   30 seconds. They are scores in `js/music/songs.js`, and `songs` in `levels/index.json` says which ones each level uses: `explore` and
-  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension, and `signal` and `signalRush` in level 3, in a major
-  key and with other instruments. A new level needs its pair, and it must not sound like the others (Unai, 2026-12-29: they were too much
+  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension, `signal` and `signalRush` in level 3, in a major
+  key and with other instruments, and `hangar` (a waltz like a music box) and `hangarRush` (bars of seven eighths) in level 4, in F minor. A new level needs its pair, and it must not sound like the others (Unai, 2026-12-29: they were too much
   alike): change key, speed, metre and instruments, not only the melody.
 
 ## Players and shared times
@@ -107,7 +107,7 @@ The game is in Spanish and in English. Spanish is the reference, and a text with
 | 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
 | 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `nmap -sV`, `curl` | Two challenges made |
 | 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Finds the way out of the base and gets into a directory that only serves the addresses on its list | `curl ifconfig.me` | Two challenges made |
-| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Finds the spaceport, whose address nobody tells, and the ship that is left | `whois`, `nmap -Pn` | Two challenges agreed, to be made |
+| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Finds the spaceport, whose address nobody tells, and the ship that is left | `whois`, `nmap -Pn` | Two challenges made |
 | 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and gives the ship its order from the own terminal | `ssh -L` | Topic agreed, story to be adapted |
 | 6. What is wrong with it? | To tell which program a machine runs and look for its known faults | Finds a system of the troops with a vulnerable program | Open | Topic agreed |
 | 7. Breaking in | To exploit a fault with a console like Metasploit's | Enters that system and misleads the troops until the ship arrives | Open | Topic agreed |
@@ -195,13 +195,18 @@ ship left. The spaceport is abandoned (decided by Unai): its machines are still 
 The upper part is what the player already knows, without changes. The lower one is new: the routers of the other installations, in the network of the
 fibre, and the network of the spaceport behind its router.
 
+The drawing of the challenges collapses the base into one box, so that the rest can be read on a phone (agreed with Unai on 2027-01-01). Only the
+terminal and the router of the fibre stay out of it. The machines inside still work: they answer `nmap` and count as hops in `traceroute`. "Mapa"
+always shows everything, as in the picture above. In the level files, `boxes` defines the box, and `inside` says which machines and segments it
+holds.
+
 Challenge 1, "¿De quién es?". The only clue is the address that `ifconfig.me` told, 203.0.113.70. If the router of the base is on the fibre, those of
 the other installations are too. `whois` tells whose that address is and how big its block is: 203.0.113.64/27. `nmap -sn` on it finds four new
 routers, and `curl` reads the page of each one, which says whose it is. The one of the spaceport, 203.0.113.90, gives the address of its web,
 192.0.2.37. Lesson: first find out whose a network is and where it ends, then explore it, and never beyond.
 
 - In level 3 the drawing tells the size of the network of the fibre, which is the answer to the first step. The cable stays there, but its label
-  must not be seen until `whois` tells it.
+  is not seen until `whois` tells it (`labelWhenAsked`), neither in the drawing nor in "Mapa".
 
 Challenge 2, "La que no contesta". The web of the spaceport says that the ships are controlled from 192.0.2.45. `nmap` says that the host seems down
 and suggests `-Pn` itself, like the real one: a firewall drops the probes. `nmap -Pn` finds port 8080, and `curl` reads the state of the hangar.
@@ -212,9 +217,10 @@ Lesson: no answer does not mean no machine, and ignoring `ping` hides a machine 
   The player cannot give it orders yet: that is level 5.
 - The level ends with a picture of the freighter in the dark hangar, with its lights coming on.
 
-Chosen without asking, for Unai to review: the new addresses, and that every router of the fibre has a page with the name of its installation.
+Chosen without asking, for Unai to review: the new addresses, the texts of the pages, the names in `whois` ("Planetary Fibre Link", "Spaceport") and
+that every router of the fibre has a page with the name of its installation.
 
-Accepted simplification: `whois` always gives the exact block (in reality it is sometimes the provider's).
+Accepted simplifications: `whois` only looks for addresses, answers in the format of the North American registry whatever the block, and always gives the exact block (in reality it is sometimes the provider's).
 
 Dropped: a challenge in another site of the same owner, which only repeated `whois` and `traceroute`, and one about outside machines not being able
 to start a connection to the player.
@@ -319,7 +325,7 @@ netlab's packets only carry addresses. Needed, by level:
 | 1 | Done: `nmap -sn` and machines that appear out of nothing. |
 | 2 | Done: services with ports on each machine; `nmap` for ports and for the programs behind them; `curl`, also with `-X POST`. |
 | 3 | Done: NAT (the router changes the source address and remembers each connection to return the replies); web services with a list of addresses. |
-| 4 | `whois`; machines that drop the probes of `ping` and `nmap`; `nmap -Pn`; a segment whose label is learnt later than its cable. |
+| 4 | Done: `whois`; machines that drop the probes of `ping` and `nmap`; `nmap -Pn`; a segment whose label is learnt later than its cable; part of the network drawn as a single box. |
 | 5 | Accounts in `ssh`; tunnels with `-L`. |
 
 New commands must also be added to the phone keypad.

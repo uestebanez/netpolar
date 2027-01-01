@@ -2,7 +2,7 @@
 
 Browser game to learn how to explore an unknown network. It continues the story of [netlab](https://netlab.estebanez.me).
 
-Work in progress: levels 1 and 2 can be played, with two challenges each, in Spanish and English.
+Work in progress: levels 1 to 4 can be played, with two challenges each, in Spanish and English.
 
 ## Run it
 
@@ -28,7 +28,7 @@ The first command creates the database and is needed only once. Without this ser
 | `levels/` | The challenges and the story, as JSON. The format is described in `js/engine/network.js` (`Level`, `Goal`). |
 | `levels/en/` | Their English texts. See "Languages" in `docs/DESIGN.md`. |
 | `js/engine/` | The simulated network. |
-| `js/shell/` | The commands (`nmap` in `nmap.js`, `curl` in `curl.js`). |
+| `js/shell/` | The commands (`nmap` in `nmap.js`, `curl` in `curl.js`, `whois` in `whois.js`). |
 | `js/music/`, `js/music.js` | The songs, the synthesiser and the player. |
 | `js/sounds.js` | The sound effects. |
 | `js/player.js` | The player: login, progress and best times. |
