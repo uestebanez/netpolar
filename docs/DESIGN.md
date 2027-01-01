@@ -174,7 +174,7 @@ one with `curl -X POST`. The player adds the one of `ip addr` and is still refus
 203.0.113.70, the router's. With that one on the list, the directory opens.
 
 - `ifconfig.me` is a real service with its real name (decided by Unai: the player must be able to use it outside the game).
-- The clue for the next levels is in the directory: there is a cargo port, which may have ships.
+- The clue for the next levels is in the directory: there is a spaceport, which may have ships. It is not called a port, so that nobody takes it for a network port (Unai, 2027-01-01).
 - When the directory lets the base in, a window shows the planet from outside, with the base very small and the fibre lighting up from it to the
   other installations (idea of Unai; `js/ui/scene.js`, scene in `art/fibre/`).
 - The drawing never tells the outer address of the router before `ifconfig.me` does. Until then the segment of the fibre is not drawn (`knownWith`).
@@ -187,7 +187,7 @@ Accepted simplification: a real directory would refuse a private address such as
 
 ### Level 4
 
-Its story was written before the polar base. Draft (2026-12-29): the player looks for the network of the cargo port of the directory and confirms
+Its story was written before the polar base. Draft (2026-12-29): the player looks for the network of the spaceport of the directory and confirms
 that there is a ship left. The router with NAT is now the one of the fibre, already on the map, and the known server is the directory.
 
 ![Network of level 4](img/level-4-network.svg)

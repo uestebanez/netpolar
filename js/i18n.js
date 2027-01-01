@@ -108,7 +108,7 @@ const STRINGS = {
       '- Explotación minera del este',
       '- Explotación minera del oeste',
       '- Estación científica del norte',
-      '- Puerto de carga',
+      '- Astropuerto',
       '- Base polar',
     ].join('\n'),
     'page.directoryDenied': [
@@ -527,7 +527,7 @@ const STRINGS = {
       '- Eastern mine',
       '- Western mine',
       '- Northern science station',
-      '- Cargo port',
+      '- Spaceport',
       '- Polar base',
     ].join('\n'),
     'page.directoryDenied': [

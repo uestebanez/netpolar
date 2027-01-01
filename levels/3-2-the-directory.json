@@ -707,6 +707,6 @@
   ],
   "finale": "fibre",
   "hint": "El directorio dice cómo añadir una dirección: curl -X POST http://198.51.100.150/allow/ y detrás la dirección. La de ip addr no sirve, porque no es la que le llega. Pregunta cuál ven desde fuera con curl ifconfig.me y añade esa.",
-  "outro": "<p>El directorio no ve la dirección de tu terminal. El router de la fibra cambia la dirección de todo lo que sale por la suya, y apunta cada cambio para saber a quién devolver la respuesta. Eso se llama <b>NAT</b>, y el router de tu casa hace lo mismo.</p><p>Por eso, quien autoriza la dirección de un router autoriza a todos los que salen por él. Y una lista en la que cualquiera puede apuntarse no protege nada.</p><p>En el directorio hay un puerto de carga. Si queda alguna nave en este planeta, quizá esté allí.</p>",
+  "outro": "<p>El directorio no ve la dirección de tu terminal. El router de la fibra cambia la dirección de todo lo que sale por la suya, y apunta cada cambio para saber a quién devolver la respuesta. Eso se llama <b>NAT</b>, y el router de tu casa hace lo mismo.</p><p>Por eso, quien autoriza la dirección de un router autoriza a todos los que salen por él. Y una lista en la que cualquiera puede apuntarse no protege nada.</p><p>En el directorio hay un astropuerto. Si queda alguna nave en este planeta, quizá esté allí.</p>",
   "optimal": 0
 }
