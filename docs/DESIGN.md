@@ -56,8 +56,9 @@ How the sketch does it:
 - The hall of fame is shared by all players (see below).
 - Every level has music of its own (decided by Unai on 2026-12-28): a calm song and another one for the countdown, which speeds up in the last
   30 seconds. They are scores in `js/music/songs.js`, and `songs` in `levels/index.json` says which ones each level uses: `explore` and
-  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension, `signal` and `signalRush` in level 3, in a major
-  key and with other instruments, and `hangar` (a waltz like a music box) and `hangarRush` (bars of seven eighths) in level 4, in F minor. A new level needs its pair, and it must not sound like the others (Unai, 2026-12-29: they were too much
+  `countdown` in level 1, `vault` and `vaultHunt` in level 2, with mystery and tension, `signal` and `signalRush` in level 3, like an alarm, and `hangar` and
+  `hangarRush` in level 4, like steps behind the player. The calm song must be tense too (Unai, 2027-01-01: quiet ones were discarded, and so
+  were waltzes and odd metres): the player is always in danger. A new level needs its pair, and it must not sound like the others (Unai, 2026-12-29: they were too much
   alike): change key, speed, metre and instruments, not only the melody.
 
 ## Players and shared times
