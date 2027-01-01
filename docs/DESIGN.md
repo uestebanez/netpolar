@@ -107,7 +107,7 @@ The game is in Spanish and in English. Spanish is the reference, and a text with
 | 1. Who is there? | To find which machines answer in a network | Explores an unknown internal network, with no NAT on the way | `nmap -sn` | Two challenges sketched |
 | 2. What does each one offer? | A machine has several services, each on its port | Looks at the ports and works out what each machine is | `nmap`, `nmap -p-`, `nmap -sV`, `curl` | Two challenges made |
 | 3. Which address do I go out with? | NAT: outside they see the router's address, not yours | Finds the way out of the base and gets into a directory that only serves the addresses on its list | `curl ifconfig.me` | Two challenges made |
-| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Explores through a router with NAT that cannot be entered | `whois`, `nmap -Pn` | Challenges agreed, story to be adapted |
+| 4. What is on the other side? | To find which networks are outside, how big they are and whose | Finds the spaceport, whose address nobody tells, and the ship that is left | `whois`, `nmap -Pn` | Two challenges agreed, to be made |
 | 5. Tunnels | To reach a private network through another machine | Enters a machine, finds the private network and gives the ship its order from the own terminal | `ssh -L` | Topic agreed, story to be adapted |
 | 6. What is wrong with it? | To tell which program a machine runs and look for its known faults | Finds a system of the troops with a vulnerable program | Open | Topic agreed |
 | 7. Breaking in | To exploit a fault with a console like Metasploit's | Enters that system and misleads the troops until the ship arrives | Open | Topic agreed |
@@ -187,28 +187,37 @@ Accepted simplification: a real directory would refuse a private address such as
 
 ### Level 4
 
-Its story was written before the polar base. Draft (2026-12-29): the player looks for the network of the spaceport of the directory and confirms
-that there is a ship left. The router with NAT is now the one of the fibre, already on the map, and the known server is the directory.
+Agreed with Unai on 2027-01-01. The player looks for the spaceport of the directory, whose address nobody tells, and finds out that there is a
+ship left. The spaceport is abandoned (decided by Unai): its machines are still on, but there is nobody to ask for help.
 
-![Network of level 4](img/level-4-network.svg)
+![Network of level 4](img/level-4-network.png)
 
-The player is at the top and explores downwards. The router does NAT and refuses `ssh`. At the start only the own terminal,
-that router and one outside server (198.51.100.150) are known. Masks are never assumed to be `/24`: `whois` tells whose
-block an address belongs to and how big it is.
+The upper part is what the player already knows, without changes. The lower one is new: the routers of the other installations, in the network of the
+fibre, and the network of the spaceport behind its router.
 
-1. **The own block.** The known server says the player goes out as 203.0.113.70. `whois` gives the block, from .64 to .95: a
-   `/27`. Exploring it finds the machine wanted.
-2. **The other site.** The machine wanted is not in that block. `whois` of the known server gives another block, a `/26`.
-   `traceroute` shows the way there and `whois` shows that the routers in between belong to the provider, another company:
-   they are not explored.
-3. **The one that does not answer.** A web page mentions a machine that did not show up. `nmap` says it seems down and suggests
-   `-Pn`, which looks at the ports even without an answer. An open service appears. Lesson: no answer does not mean no machine.
+Challenge 1, "¿De quién es?". The only clue is the address that `ifconfig.me` told, 203.0.113.70. If the router of the base is on the fibre, those of
+the other installations are too. `whois` tells whose that address is and how big its block is: 203.0.113.64/27. `nmap -sn` on it finds four new
+routers, and `curl` reads the page of each one, which says whose it is. The one of the spaceport, 203.0.113.90, gives the address of its web,
+192.0.2.37. Lesson: first find out whose a network is and where it ends, then explore it, and never beyond.
 
-Accepted simplifications: `whois` always gives the exact block (in reality it is sometimes the provider's), and most machines
-answer. One hop of `traceroute` could stay silent.
+- In level 3 the drawing tells the size of the network of the fibre, which is the answer to the first step. The cable stays there, but its label
+  must not be seen until `whois` tells it.
 
-Dropped: a challenge about outside machines not being able to start a connection to the player. The solution would be to
-connect from the inside, which the player always does. It can be one sentence at the end of a challenge.
+Challenge 2, "La que no contesta". The web of the spaceport says that the ships are controlled from 192.0.2.45. `nmap` says that the host seems down
+and suggests `-Pn` itself, like the real one: a firewall drops the probes. `nmap -Pn` finds port 8080, and `curl` reads the state of the hangar.
+Lesson: no answer does not mean no machine, and ignoring `ping` hides a machine but does not protect it.
+
+- It has 240 seconds: with `-Pn` the ports that are filtered do not answer, and `nmap` waits for each one.
+- The ship is an automatic freighter with fuel for a single trip (decided by Unai): everybody fits, it needs no crew and there is only one chance.
+  The player cannot give it orders yet: that is level 5.
+- The level ends with a picture of the freighter in the dark hangar, with its lights coming on.
+
+Chosen without asking, for Unai to review: the new addresses, and that every router of the fibre has a page with the name of its installation.
+
+Accepted simplification: `whois` always gives the exact block (in reality it is sometimes the provider's).
+
+Dropped: a challenge in another site of the same owner, which only repeated `whois` and `traceroute`, and one about outside machines not being able
+to start a connection to the player.
 
 ### Level 5
 
@@ -217,7 +226,7 @@ Draft (2026-12-29): the private network is the one the ship is controlled from, 
 
 ![Network of level 5](img/level-5-network.svg)
 
-It is the map of level 4 plus one private network. The machine in the middle ("Mantenimiento") has a connection in both.
+It was drawn before the map of level 4 changed, so it has to be drawn again. It is the map of level 4 plus one private network. The machine in the middle ("Mantenimiento") has a connection in both.
 
 ![What an SSH tunnel does](img/ssh-tunnel.svg)
 
@@ -310,7 +319,7 @@ netlab's packets only carry addresses. Needed, by level:
 | 1 | Done: `nmap -sn` and machines that appear out of nothing. |
 | 2 | Done: services with ports on each machine; `nmap` for ports and for the programs behind them; `curl`, also with `-X POST`. |
 | 3 | Done: NAT (the router changes the source address and remembers each connection to return the replies); web services with a list of addresses. |
-| 4 | `whois`; a router that refuses `ssh`; machines that do not answer `ping`; `nmap -Pn`. |
+| 4 | `whois`; machines that drop the probes of `ping` and `nmap`; `nmap -Pn`; a segment whose label is learnt later than its cable. |
 | 5 | Accounts in `ssh`; tunnels with `-L`. |
 
 New commands must also be added to the phone keypad.
@@ -340,7 +349,7 @@ A short card, the first time each tool appears, says how to get it on a real com
 
 1. The challenges of levels 5, 6 and 7, and whether levels 1 and 2 need a third one.
    What the covered lines of the logbook say.
-2. The details of the story of levels 4 to 7. Levels 4 and 5 were designed before the polar base existed: they assume a router and two
-   blocks that belong to the corporation and an account given by it. That has to be reconciled with a base of unknown owner.
+2. The details of the story of levels 5 to 7. Level 5 was designed before the polar base existed: it assumes an account given by the
+   corporation. That has to be reconciled with an abandoned spaceport.
 3. Whether Windows mode stays. It doubles the versions of each text; `whois` is no longer a reason to drop it.
 4. How long each countdown lasts, and which challenges have one.
