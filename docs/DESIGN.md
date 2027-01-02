@@ -209,6 +209,9 @@ routers, and `curl` reads the page of each one, which says whose it is. The one 
 - In level 3 the drawing tells the size of the network of the fibre, which is the answer to the first step. The cable stays there, but its label
   is not seen until `whois` tells it (`labelWhenAsked`), neither in the drawing nor in "Mapa".
 
+- The word CIDR in the introduction opens a window that explains it (asked by Unai on 2027-01-02). Other words can have theirs: add them to
+  `js/ui/concept.js`, with an example that gives nothing of the game away.
+
 Challenge 2, "La que no contesta". The web of the spaceport says that the ships are controlled from 192.0.2.45. `nmap` says that the host seems down
 and suggests `-Pn` itself, like the real one: a firewall drops the probes. `nmap -Pn` finds port 8080, and `curl` reads the state of the hangar.
 Lesson: no answer does not mean no machine, and ignoring `ping` hides a machine but does not protect it.

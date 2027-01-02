@@ -2718,3 +2718,98 @@ html[lang="en"] .flag-uk {
   54% { opacity: 0.25; }
   100% { opacity: 1; }
 }
+
+/* A word of a challenge that opens its explanation. */
+.concept-link {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dotted var(--accent);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: help;
+}
+
+.concept-link::after {
+  content: " ?";
+}
+
+.concept-link:hover,
+.concept-link:focus-visible {
+  border-bottom-style: solid;
+}
+
+.concept-window .dialog {
+  width: min(640px, 100%);
+}
+
+.concept-drawing {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  font-family: var(--mono);
+}
+
+.concept-example {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.concept-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin-bottom: 8px;
+}
+
+.concept-address code {
+  min-width: 13ch;
+}
+
+.concept-bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.concept-fixed {
+  color: #93b2c2;
+}
+
+.concept-free {
+  color: #ffb000;
+  font-weight: 700;
+}
+
+.concept-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.concept-legend span::before {
+  content: "\25A0  ";
+}
+
+.concept-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concept-sizes li {
+  padding: 3px 10px;
+  border: 1px solid #4f6f82;
+}
+
+.concept-sizes .concept-current {
+  border-color: #ffb000;
+}

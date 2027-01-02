@@ -21,6 +21,7 @@ import { createTimesTable, showHall } from './ui/hall.js';
 import { showMap } from './ui/map.js';
 import { learntNotes, showNotes } from './ui/notes.js';
 import { preloadScene, showScene } from './ui/scene.js';
+import { wireConceptLinks } from './ui/concept.js';
 import { showLogin, showPlayer } from './ui/account.js';
 import { playerName, playerStorage, watchSaving, saveRecord, fetchRecords } from './player.js';
 import { countVisit, countLevelStarted, countLevelSolved } from './stats.js';
@@ -256,6 +257,7 @@ document.getElementById('rotate-dismiss').addEventListener('click', () => {
   document.getElementById('rotate-notice').hidden = true;
 });
 
+wireConceptLinks(document.getElementById('tutor'));
 const tutor = createTutor(document.getElementById('tutor'), {
   onUndo() {
     topology.clearLookup();

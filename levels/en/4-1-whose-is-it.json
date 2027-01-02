@@ -11,7 +11,7 @@
     },
     {
       "title": "Whose is an address?",
-      "body": "<p>Every public address has an owner, and there is a registry that anyone can ask. <code>whois</code> and an address tell you whose it is and which block it belongs to.</p><p>Look at the <b>CIDR</b> line: it is the whole block, with its mask. You can give it to <code>nmap</code> like that.</p>"
+      "body": "<p>Every public address has an owner, and there is a registry that anyone can ask. <code>whois</code> and an address tell you whose it is and which block it belongs to.</p><p>Look at the <button type=\"button\" class=\"concept-link\" data-concept=\"cidr\">CIDR</button> line: it is the whole block, with its mask. You can give it to <code>nmap</code> like that.</p>"
     }
   ],
   "goalText": [

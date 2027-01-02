@@ -972,7 +972,7 @@
     },
     {
       "title": "¿De quién es una dirección?",
-      "body": "<p>Cada dirección pública tiene un dueño, y hay un registro que cualquiera puede consultar. <code>whois</code> y una dirección te dicen de quién es y a qué bloque pertenece.</p><p>Mira la línea <b>CIDR</b>: es el bloque entero, con su máscara. Así puedes dárselo a <code>nmap</code>.</p>"
+      "body": "<p>Cada dirección pública tiene un dueño, y hay un registro que cualquiera puede consultar. <code>whois</code> y una dirección te dicen de quién es y a qué bloque pertenece.</p><p>Mira la línea <button type=\"button\" class=\"concept-link\" data-concept=\"cidr\">CIDR</button>: es el bloque entero, con su máscara. Así puedes dárselo a <code>nmap</code>.</p>"
     }
   ],
   "goals": [
